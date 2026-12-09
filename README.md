@@ -3,9 +3,11 @@
 **mica** is a small C99 library — `string.h`, `ctype.h`, `stdlib.h`, `inttypes.h`, `stdio.h` (streams,
 files, temporary files and the `printf` and `scanf` families with exact floating conversions), `math.h` (the exact functions and
 the transcendental ones, each within 1 ulp, the float forms in float arithmetic of their own), `setjmp.h`, `assert.h`, `signal.h`, `locale.h` (the "C" locale), `time.h` (UTC, with a 64-bit `time_t`), `wchar.h` (its wide input and output and the wprintf and wscanf families among it) and `wctype.h` (UTF-8 multibyte characters of the Basic Multilingual Plane, ASCII classified) and the freestanding headers —
-written as a portable core and a port for each target. It is the C library of the Bitty8 toolchain,
-which builds it as `libc.b8a`; `docs/libc.md` describes it as Bitty8 builds it, and its § Porting is
-the full account of what follows.
+written as a portable core and a port for each target. It is the C library of the
+[Bitty8](https://github.com/sysl-lang/bitty8) toolchain, which carries it as a submodule at `libc/`
+and builds it as `libc.b8a`; Bitty8's `docs/libc.md` describes it as Bitty8 builds it, and its
+§ Porting is the full account of what follows. Below, `docs/…`, `cc/…` and `libccheck/…` are paths
+in the Bitty8 repository.
 
 ## Layout
 
@@ -120,3 +122,7 @@ wide characters — `stdlib.h`'s multibyte functions, `wchar.h` and `wctype.h` �
 written from C99 alone, the numeric conversions through mica's own `strtol` and `strtod` cores, the
 wprintf and wscanf families through mica's own printf and scanf cores compiled a second time over
 `wchar_t`, and `wcsftime` its own `strftime` compiled so.
+
+## License
+
+ISC (`LICENSE`). The files adapted from PDCLib keep their CC0 credit headers.
