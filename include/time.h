@@ -1,5 +1,5 @@
 /* Date and time (C99 §7.23, docs/libc.md § Time). The one time zone is UTC: localtime is gmtime and
-   mktime reads its structure as UTC. Each function is its own member of libc.b8a. */
+   mktime reads its structure as UTC, as timegm does. Each function is its own member of libc.b8a. */
 #ifndef _TIME_H
 #define _TIME_H
 
@@ -43,5 +43,12 @@ struct tm *gmtime(const time_t *timer);
 struct tm *localtime(const time_t *timer);
 size_t strftime(char *restrict s, size_t maxsize, const char *restrict format,
                 const struct tm *restrict timeptr);
+
+/* POSIX.1-2024's and C23's (docs/libc.md § Time): the broken-down time in the caller's structure,
+   the calendar time of a structure read as UTC, and the parse of a date and time. */
+struct tm *gmtime_r(const time_t *restrict timer, struct tm *restrict result);
+struct tm *localtime_r(const time_t *restrict timer, struct tm *restrict result);
+time_t timegm(struct tm *timeptr);
+char *strptime(const char *restrict buf, const char *restrict format, struct tm *restrict tm);
 
 #endif

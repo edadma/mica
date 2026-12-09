@@ -4,8 +4,9 @@
 files, temporary files and the `printf` and `scanf` families with exact floating conversions), `math.h` (the exact functions and
 the transcendental ones, each within 1 ulp, the float forms in float arithmetic of their own), `setjmp.h`, `assert.h`, `signal.h`, `locale.h` (the "C" locale), `time.h` (UTC, with a 64-bit `time_t`), `wchar.h` (its wide input and output and the wprintf and wscanf families among it) and `wctype.h` (UTF-8 multibyte characters of the Basic Multilingual Plane, ASCII classified) and the freestanding headers,
 with POSIX.1-2024's functions that need no system — `strings.h`, `endian.h`, `arpa/inet.h` with the
-OS-free parts of `netinet/in.h` and `sys/socket.h`, and the additions to `string.h`, `stdlib.h` (the
-environment, `drand48`, `posix_memalign`) and `stdio.h` (`getline`, `asprintf`, memory streams) —
+OS-free parts of `netinet/in.h` and `sys/socket.h`, `libgen.h`, `search.h`, `fnmatch.h`, `unistd.h`'s
+`getopt`, and the additions to `string.h`, `stdlib.h` (the environment, `drand48`, `posix_memalign`),
+`stdio.h` (`getline`, `asprintf`, memory streams) and `time.h` (`gmtime_r`, `strptime`, `timegm`) —
 written as a portable core and a port for each target. It is the C library of the
 [Bitty8](https://github.com/sysl-lang/bitty8) toolchain, which carries it as a submodule at `libc/`
 and builds it as `libc.b8a`; Bitty8's `docs/libc.md` describes it as Bitty8 builds it, and its
@@ -18,7 +19,7 @@ in the Bitty8 repository.
 | --- | --- |
 | `include/` | the public headers, portable templates: a `@NAME@` is written in by the port's sysroot builder — `int`'s width, the types of `size_t`, `intptr_t` and `int16_t`, the limits and scanf length modifiers that go with them, `BUFSIZ`, `FOPEN_MAX`, `FILENAME_MAX`, and `@CONFIG_HEADER@`, the port's configuration header |
 | `include/sys/`, `include/netinet/`, `include/arpa/` | POSIX's `sys/socket.h`, `netinet/in.h` and `arpa/inet.h`, the parts that need no system |
-| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/endian/`, `src/arpa/`, `src/netinet/` | each header's functions, one to a file, with the internals only that header uses |
+| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/unistd/` | each header's functions, one to a file, with the internals only that header uses |
 | `src/internal/` | what several headers share: `__fp.h`, `__stdio.h`, `__mica_pack.c`, `__mica_unpack.c`, `__mica_fpwork.c` |
 | `arch/bitty8/` | the Bitty8 port: `include/` (`errno.h`, `setjmp.h`, `sys/b8stubs.h`), `src/__port.h`, `src/*.s` and `src/int32/` |
 
@@ -133,8 +134,10 @@ wprintf and wscanf families through mica's own printf and scanf cores compiled a
 POSIX.1-2024's functions are mica's own, every file of them, written from POSIX.1-2024, RFC 4291 and
 RFC 5952 alone: the string functions and `strings.h`, the environment, `rand_r` and the `drand48`
 family, `posix_memalign`, `reallocarray`, `qsort_r`, `getline` and `getdelim`, `asprintf` and
-`vasprintf`, the memory streams, `endian.h`, and `arpa/inet.h` with `netinet/in.h` and
-`sys/socket.h`. Nothing is taken from PDCLib or any other library.
+`vasprintf`, the memory streams, `endian.h`, `arpa/inet.h` with `netinet/in.h` and
+`sys/socket.h`, `libgen.h`, `search.h`, `fnmatch.h`, `unistd.h`'s `getopt`, and `time.h`'s
+`gmtime_r`, `localtime_r`, `strptime` and C23's `timegm`. Nothing is taken from PDCLib or any other
+library.
 
 ## License
 
