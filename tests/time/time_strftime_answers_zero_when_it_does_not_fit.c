@@ -2,7 +2,7 @@
 // without it when they do; a maxsize of 0 is written nothing. A conversion C99 does not define is
 // written as it stands, and a lone % at the end as itself.
 #include "test.h"
-#include "time_time_prelude.h"
+#include "tm_prelude.h"
 int main(void) {
     struct tm t = mk(124, 1, 29, 13, 5, 9, 0);
     char b[32];

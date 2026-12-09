@@ -5,7 +5,7 @@
 // minute of -1441, C99's 1973-09-16 01:03:52, 9999-12-31 23:59:59, 1 BC, and a month of -25 with a
 // day of 400.
 #include "test.h"
-#include "time_time_prelude.h"
+#include "tm_prelude.h"
 static void mt(struct tm t) { pll(mktime(&t)); ptm(&t); nl(); }
 int main(void) {
     mt(mk(123, 12, 1, 0, 0, 0, 0)); mt(mk(124, 2, 0, 0, 0, 0, 0)); mt(mk(124, 0, -1, 0, 0, 0, 0));

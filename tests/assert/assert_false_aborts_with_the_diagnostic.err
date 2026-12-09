@@ -1,0 +1,2 @@
+before
+assert_false_aborts_with_the_diagnostic.c:7: check: assertion failed: x < 2

@@ -1,0 +1,1 @@
+assert_ndebug_switched_by_including_again_2.c:12: main: assertion failed: n == 1

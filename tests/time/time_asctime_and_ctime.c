@@ -2,7 +2,7 @@
 // ctime is asctime of localtime, NULL where gmtime is. A field outside its range is written in full
 // and a day or month with no name as "???" (`docs/libc.md` § Time).
 #include "test.h"
-#include "time_time_prelude.h"
+#include "tm_prelude.h"
 static void at(struct tm t) { mktime(&t); ps(asctime(&t)); }
 int main(void) {
     time_t t = 0;

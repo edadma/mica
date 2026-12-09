@@ -2,7 +2,7 @@
 // tm_year 32767, the next one past a 16-bit int; a 32-bit int reaches the last second of year
 // 2147485547. localtime answers the same as gmtime, in the same structure.
 #include "test.h"
-#include "time_time_prelude.h"
+#include "tm_prelude.h"
 int main(void) {
     time_t t = 1000000000000000LL;
     gm(1031849193599LL); gm(1031849193600LL); gm(1000000000000000LL);

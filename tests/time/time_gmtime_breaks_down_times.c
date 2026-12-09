@@ -3,7 +3,7 @@
 // 1900-03-01 and 2100-03-01 (no leap day in either year), 2024-02-29 and 2024-12-31 (day 365),
 // 2023-12-31's last second, 0001-01-01 and the day before it, in year 0, a leap year.
 #include "test.h"
-#include "time_time_prelude.h"
+#include "tm_prelude.h"
 int main(void) {
     gm(0); gm(-1); gm(86399); gm(86400); gm(2147483647LL); gm(2147483648LL); gm(-2147483648LL);
     gm(951782400); gm(951868800); gm(-2203891200LL); gm(4107542400LL); gm(1709164800); gm(1735603200);

@@ -3,7 +3,7 @@
 // stands, %C the year over 100 truncated, two digits at least, %y the last two digits of its
 // magnitude.
 #include "test.h"
-#include "time_time_prelude.h"
+#include "tm_prelude.h"
 int main(void) {
     int h[6] = {0, 1, 11, 12, 13, 23}, i;
     struct tm t;

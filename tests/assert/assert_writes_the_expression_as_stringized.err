@@ -1,0 +1,1 @@
+assert_writes_the_expression_as_stringized.c:8: main: assertion failed: strcmp(s, "x\n") == 0 && LIMIT > 3

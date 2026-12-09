@@ -1,7 +1,7 @@
 // time answers the calendar time and stores it through a non-null pointer; with the emulator's time
 // fixed it is that time, a second later every 300,000 instructions.
 #include "test.h"
-#include "time_time_prelude.h"
+#include "tm_prelude.h"
 int main(void) {
     time_t t = 0, u;
     volatile long i;

@@ -1,7 +1,7 @@
 // Every conversion of C99 §7.23.3.5 on 2024-02-29 13:05:09, a Thursday, in the "C" locale (p7), %z
 // and %Z UTC's; each E and O modifier p4 allows is ignored.
 #include "test.h"
-#include "time_time_prelude.h"
+#include "tm_prelude.h"
 int main(void) {
     struct tm t = mk(124, 1, 29, 13, 5, 9, 0);
     char b[256];
