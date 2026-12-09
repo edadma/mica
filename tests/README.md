@@ -19,7 +19,10 @@ A program may have, beside it:
 | `<name>.signed-char.out` | what it prints when plain `char` is signed; a toolchain that can sign plain `char` runs it that way too |
 | `<name>.time` | the calendar time `time()` answers, in seconds since the Epoch |
 | `<name>.err` | exactly what it writes on stderr; with no file, nothing |
+| `<name>.merged.out` | exactly what it writes on stdout and stderr together, in the order the bytes were written; it takes the place of `<name>.out` and `<name>.err`, for a program whose point is how the two streams interleave |
+| `<name>.ttys` | the standard streams told they are terminals, one name a line (`stdin`, `stdout`, `stderr`); with no file none is. Whether a stream is line-buffered follows from it, which is the library's behaviour |
 | `<name>.nocompile` | (empty) the program must NOT compile: it passes where the compiler refuses it, and takes no `.out`; the diagnostic's text is the compiler's own and is not checked |
+| `<name>.int16.nocompile`, `<name>.int32.nocompile` | (empty) the program must not compile with that width of `int`; the other width takes its own `.out` or `.nocompile`, as `<name>.int16.out` and `<name>.int32.out` come together |
 | `<name>.files/` | the files its root directory starts with, each at its path beneath the directory |
 | `<name>.after/` | exactly the files its root holds when it has ended: a file missing, one of other bytes, or one left behind that the directory does not hold fails it |
 
@@ -42,10 +45,12 @@ numbers Linux's. A port that differs there gives those programs more expectation
 widths of `int` have theirs.
 
 A runner runs every program at every configuration its toolchain builds and fails on any difference
-in output, stderr, exit status or files left behind, naming the file. It refuses a suite with a `.c`
-and no `.out`, a plain `.out` beside a width's own, one width's `.out` without the other's, an
-expected output beside a `.nocompile`, an expectation, a `.files/` or an `.after/` with no program
-beside it, and a file of any other kind.
+in output, stderr, exit status or files left behind, naming the file. Every expectation is compared
+byte for byte, UTF-8 or not. It refuses a suite with a `.c` and no `.out`, a plain `.out` (or
+`.merged.out`) beside a width's own `.out` or `.nocompile`, one width's without the other's, a
+width's `.out` beside its own `.nocompile`, an expected output beside a `.nocompile`, a `.merged.out`
+beside an `.out` or an `.err`, a `.ttys` naming anything but a standard stream, an expectation, a
+`.files/` or an `.after/` with no program beside it, and a file of any other kind.
 
 Bitty8's runner is `libccheck/sh/sysl/bitty8/libccheck/mica_tests.sysl` in its repository: it runs
 each program with `int` 16 and 32 bits, each with b8cc's peephole pass on and off, then the binary32 and
