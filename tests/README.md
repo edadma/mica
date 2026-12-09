@@ -13,7 +13,7 @@ A program may have, beside it:
 | file | what it says |
 |---|---|
 | `<name>.int16.out`, `<name>.int32.out` | what it prints with a 16- and a 32-bit `int`, where the two differ; they take the place of `<name>.out`, and the two come together |
-| `<name>.exit` | its exit status, a decimal number on one line; with no file it is 0 |
+| `<name>.exit` | its exit status, a decimal number on one line; with no file it is 0. A program ended by `abort()` (a failing `assert` among them) has status 134, 128 + SIGABRT, as a shell reports it, so an abort never passes for a return of 0 |
 | `<name>.in` | what it reads from stdin; with no file stdin is empty |
 | `<name>.double32.out` | what it prints when `double` is IEEE binary32 as well as when it is binary64; a toolchain with a binary32 `double` runs it that way too |
 | `<name>.signed-char.out` | what it prints when plain `char` is signed; a toolchain that can sign plain `char` runs it that way too |
@@ -30,14 +30,47 @@ A program with a `.files/` or an `.after/` runs with a root directory of its own
 served beneath it; any other runs with no root, so its file paths are refused. (An empty directory
 cannot be committed, so a program needing a root starts or ends with at least one file.)
 
-What is the port's own — its system stubs (`sys/b8stubs.h` on Bitty8), its heap layout, its console —
-is tested beneath `arch/<port>/tests/` in the same format, with the same helpers. A runner reads
-`tests/` and the `arch/<port>/tests/` of the port it targets, never another port's.
+Each program is compiled under its own file's name, `<name>.c` without its directories, so `__FILE__`
+and `assert`'s diagnostic name it (`assert/`'s `.err` files hold `<name>.c` and the line as written).
 
-The headers at the top of `tests/` are the programs' helpers: `test.h`, which every program includes
+What is the port's own — its system stubs (`sys/b8stubs.h` on Bitty8), its heap layout, its console,
+the paths its sandbox refuses, the values its headers take at its widths — is tested beneath
+`arch/<port>/tests/` in the same format, with the same helpers, and with helpers of its own beside
+them (Bitty8's `heap_prelude.h` reads `_sbrk` and the heap's block layout for `malloc/`). A runner
+reads `tests/` and the `arch/<port>/tests/` of the port it targets, never another port's; a port's
+program may include the headers at the top of either.
+
+The headers at the top of `tests/` are the programs' helpers: `test.h`, which most programs include
 first (`pu`, `pd`, `ps`, `nl` print a 16-bit unsigned or signed value, a string and a newline; `sg`,
 `pp`, `pm` print a comparison's sign, a pointer's offset and bytes), and the `*_prelude.h` files some
-areas share. A runner puts `tests/` on the include path.
+areas share. A runner puts `tests/` on the include path. A program that checks itself, as
+`transcend/`'s do, includes what it needs and prints a report.
+
+## The oracles
+
+Some expectations are not written by hand but computed: every argument of `ctype.h`'s functions, the
+printf and strtod conversions' vectors, `math.h`'s exact functions, the transcendental functions'
+vectors, the `rand_r` and `drand48` sequences. The sysl program that computes them is the **oracle**,
+in `tests/gen/` (which a runner does not read): it writes each program and its `.out`, and those
+files are committed, so a port needs only them, not sysl. Each oracle is independent of mica's code —
+its values come from host clang's C library, captured once into its tables, from a high-precision
+reference, from the C standard's or POSIX's own generator, or from exact arithmetic in sysl — with
+one kind of exception, named in the oracle: `transcend.sysl`'s reports, the largest distance from the
+expected values that mica's own run printed, where the vectors alone decide whether a program passes.
+
+| oracle | writes |
+|---|---|
+| `gen/ctype.sysl` | `ctype/` |
+| `gen/printf_float.sysl` | `printf_float/` |
+| `gen/strtod.sysl` | `strtod/` |
+| `gen/math.sysl` | `math/`'s `mth_` sweeps (beside the hand-written programs there) |
+| `gen/transcend.sysl` | `transcend/` |
+| `gen/rand.sysl` | the `.out` of `posix_stdlib/`'s `rand_r` and 48-bit generator programs |
+
+To regenerate, run the oracle from mica's root, `sysl run tests/gen/<oracle>.sysl`, and commit what
+changed: a change to an oracle's tables or code is a change to what the tests expect, and `git diff`
+of `tests/` shows exactly which expectations it moved. A test of several programs is written as
+`<name>_1.c`, `<name>_2.c`, ….
 
 The outputs are written for mica's own assumptions (`README.md` § Layout) and, beyond them, for
 what the Bitty8 port fixes and a test prints: `long` 32 bits, `wchar_t` 16 bits, and `errno.h`'s
