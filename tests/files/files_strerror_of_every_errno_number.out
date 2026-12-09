@@ -1,0 +1,22 @@
+Operation not permitted
+Inappropriate ioctl for device
+No such file or directory
+No space left on device
+Input/output error
+Illegal seek
+Bad file descriptor
+Numerical argument out of domain
+Cannot allocate memory
+Result too large
+Permission denied
+File name too long
+File exists
+Function not implemented
+Not a directory
+Directory not empty
+Is a directory
+Value too large to be stored in data type
+Invalid argument
+Illegal byte sequence
+Too many open files
+Address family not supported by protocol family

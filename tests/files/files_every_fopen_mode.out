@@ -1,0 +1,15 @@
+r 0 1 0 104 0 0 0 hello
+w 1 0 0 -1 1 0 0 XY
+a 1 0 0 -1 1 0 0 helloXY
+r+ 1 0 0 108 0 0 0 XYllo
+w+ 1 0 0 -1 0 1 0 XY
+a+ 1 0 0 -1 0 1 0 helloXY
+rb 0 1 0 104 0 0 0 hello
+wb 1 0 0 -1 1 0 0 XY
+ab 1 0 0 -1 1 0 0 helloXY
+r+b 1 0 0 108 0 0 0 XYllo
+rb+ 1 0 0 108 0 0 0 XYllo
+w+b 1 0 0 -1 0 1 0 XY
+wb+ 1 0 0 -1 0 1 0 XY
+a+b 1 0 0 -1 0 1 0 helloXY
+ab+ 1 0 0 -1 0 1 0 helloXY
