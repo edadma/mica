@@ -1,5 +1,5 @@
-/* The string and memory functions (C99 §7.21, docs/libc.md). Each is its own member of libc.b8a.
-   Characters are compared as unsigned char. */
+/* The string and memory functions (C99 §7.21, POSIX.1-2024's string.h, docs/libc.md). Each is its own
+   member of libc.b8a. Characters are compared as unsigned char. */
 #ifndef _STRING_H
 #define _STRING_H
 
@@ -34,5 +34,18 @@ char *strpbrk(const char *s, const char *accept);
 char *strtok(char *restrict s, const char *restrict delim);
 int strcoll(const char *a, const char *b);
 size_t strxfrm(char *restrict dst, const char *restrict src, size_t n);
+
+/* POSIX.1-2024's functions of string.h that need no system (docs/libc.md § POSIX strings). */
+void *memccpy(void *restrict dst, const void *restrict src, int c, size_t n);
+void *memmem(const void *haystack, size_t haystacklen, const void *needle, size_t needlelen);
+char *stpcpy(char *restrict dst, const char *restrict src);
+char *stpncpy(char *restrict dst, const char *restrict src, size_t n);
+char *strdup(const char *s);
+char *strndup(const char *s, size_t size);
+int strerror_r(int errnum, char *strerrbuf, size_t buflen);
+size_t strlcat(char *restrict dst, const char *restrict src, size_t dstsize);
+size_t strlcpy(char *restrict dst, const char *restrict src, size_t dstsize);
+size_t strnlen(const char *s, size_t maxlen);
+char *strtok_r(char *restrict s, const char *restrict sep, char **restrict state);
 
 #endif

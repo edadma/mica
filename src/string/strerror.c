@@ -24,7 +24,9 @@ static const char messages[] =
     "\044" "File name too long\0"
     "\046" "Function not implemented\0"
     "\047" "Directory not empty\0"
+    "\113" "Value too large to be stored in data type\0"
     "\124" "Illegal byte sequence\0"
+    "\141" "Address family not supported by protocol family\0"
     "\377" "Unknown error";
 
 char *strerror(int n)

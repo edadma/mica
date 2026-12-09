@@ -15,7 +15,7 @@ long ftell(FILE *f)
 
     if (!(flags & __MICA_IN) && f->len && flags & __MICA_APP)
         whence = SEEK_END;
-    p = _lseek(f->fd, 0L, whence);
+    p = __mica_lseek(f->fd, 0L, whence);
     if (p < 0)
         return -1L;
     if (!(flags & __MICA_IN))

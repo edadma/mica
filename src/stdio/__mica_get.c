@@ -1,9 +1,12 @@
 /* __mica_get: up to n bytes of f into p (docs/libc.md § Buffering), ungetc's byte first, then the
-   buffer, refilled with one _read of the buffer's size each time it runs dry. Once the end-of-file
-   indicator is set nothing more is read until clearerr. Before stdin is refilled a line-buffered
-   stdout is flushed. Answers how many bytes it stored. */
+   buffer, refilled with one read of the buffer's size each time it runs dry — through __mica_read, the
+   _read stub, or the memory streams' reader once one is open. Once the end-of-file indicator is set
+   nothing more is read until clearerr. Before stdin is refilled a line-buffered stdout is flushed.
+   Answers how many bytes it stored. */
 #include "__port.h"
 #include "__stdio.h"
+
+__MICA_SYS_INT (*__mica_read)(__MICA_SYS_INT fd, void *p, __MICA_SYS_UINT n) = _read;
 
 size_t __mica_get(FILE *f, char *p, size_t n)
 {
@@ -23,7 +26,7 @@ size_t __mica_get(FILE *f, char *p, size_t n)
                 break;
             if (f == stdin && stdout->flags & __MICA_LBF)
                 __mica_flush(stdout);
-            k = _read(f->fd, f->buf, f->size);
+            k = __mica_read(f->fd, f->buf, f->size);
             if (k <= 0) {
                 f->flags |= k ? __MICA_ERR : __MICA_EOF;
                 break;

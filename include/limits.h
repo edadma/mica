@@ -40,4 +40,7 @@
 #define LLONG_MAX 9223372036854775807LL
 #define ULLONG_MAX 0xFFFFFFFFFFFFFFFFuLL
 
+/* POSIX's greatest ssize_t (stdio.h): size_t's signed type, 16 bits at either width of int. */
+#define SSIZE_MAX 32767
+
 #endif

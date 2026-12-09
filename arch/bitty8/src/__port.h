@@ -10,6 +10,11 @@
 #include <b8config.h>
 #include <sys/b8stubs.h>
 
+/* The types the stubs take and answer for a descriptor, a count or a status, and for a count of
+   bytes. */
+#define __MICA_SYS_INT __b8_word
+#define __MICA_SYS_UINT __b8_uword
+
 /* The bytes of stdin's and stdout's static buffers and of a buffer fopen takes from malloc. */
 #define __MICA_CONFIG_STREAM_BUFFER __B8_CONFIG_STREAM_BUFFER
 

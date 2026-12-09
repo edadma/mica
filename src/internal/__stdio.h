@@ -18,7 +18,8 @@
    file is tmpfile's, removed when it is closed. BYTE and WIDE are its orientation (C99 §7.19.2p4),
    neither until its first byte or wide operation: __mica_put and __mica_in refuse a WIDE stream and
    set BYTE, and a wide operation refuses a BYTE stream (__mica_wide). On a WIDE stream BACK says that
-   ungetwc's wide character waits in state.__wc. */
+   ungetwc's wide character waits in state.__wc. A memory stream, fmemopen's or open_memstream's, is
+   told by its fd, -1 - its slot (__mica_mem_open). */
 #define __MICA_R 1u
 #define __MICA_W 2u
 #define __MICA_IN 4u
@@ -33,6 +34,44 @@
 #define __MICA_TMP 2048u
 #define __MICA_BYTE 4096u
 #define __MICA_WIDE 8192u
+
+/* The stream core reaches a stream's file through these four, which are the system stubs _write,
+   _read, _lseek and _close until the first memory stream is opened (docs/libc.md § Memory streams):
+   it puts in their place the memory streams' own, which serve a negative fd, -1 - the stream's slot,
+   from its memory and hand any other fd to the stub. So a program with no memory stream calls the
+   stubs as before, through a pointer. __mica_flush.c, __mica_get.c, __mica_lseek.c and fclose.c hold
+   them. */
+extern __MICA_SYS_INT (*__mica_write)(__MICA_SYS_INT fd, const void *p, __MICA_SYS_UINT n);
+extern __MICA_SYS_INT (*__mica_read)(__MICA_SYS_INT fd, void *p, __MICA_SYS_UINT n);
+extern long (*__mica_lseek)(__MICA_SYS_INT fd, long offset, __MICA_SYS_INT whence);
+extern __MICA_SYS_INT (*__mica_close)(__MICA_SYS_INT fd);
+
+/* A memory stream's memory, one for each slot of the table: `base`, `cap` bytes, of which the
+   contents run to `end`, and the position `pos`; `kind` is its __MICA_MEM_ flags, and an
+   open_memstream's `bufp` and `sizep` are where it publishes the buffer and its size. */
+struct __mica_mem {
+    unsigned char *base;
+    size_t cap;
+    size_t end;
+    size_t pos;
+    char **bufp;
+    size_t *sizep;
+    unsigned char kind;
+};
+
+/* APPEND: every write goes to the end (fmemopen's a); GROW: the memory is open_memstream's, grown with
+   realloc and published at bufp and sizep; OWN: fmemopen allocated it, freed when the stream closes. */
+#define __MICA_MEM_APPEND 1u
+#define __MICA_MEM_GROW 2u
+#define __MICA_MEM_OWN 4u
+
+extern struct __mica_mem __mica_mems[FOPEN_MAX];
+
+/* Takes the first free slot of the table for a memory stream opened with `flags`, R and W:
+   unbuffered, its fd -1 - the slot and its memory's fields zeroed, with the memory streams' reader,
+   writer, lseek and close put in place of the stubs; answers it, or NULL with errno EMFILE when every
+   slot is taken. */
+FILE *__mica_mem_open(unsigned flags);
 
 /* Begins a wide operation on f (docs/libc.md § Streams): answers EOF, setting the error indicator and
    EBADF, when f is byte-oriented; else 0, with f's conversion state made initial when f was not yet

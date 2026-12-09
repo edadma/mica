@@ -19,7 +19,7 @@ int fseek(FILE *f, long offset, int whence)
         if (flags & __MICA_BACK)
             offset--;
     }
-    if (_lseek(f->fd, offset, whence) < 0)
+    if (__mica_lseek(f->fd, offset, whence) < 0)
         return -1;
     f->flags = flags & ~(__MICA_IN | __MICA_BACK | __MICA_EOF);
     f->len = 0;

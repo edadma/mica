@@ -1,4 +1,5 @@
-/* Streams, formatted output and input, temporary files (C99 §7.19, docs/libc.md § Streams). */
+/* Streams, formatted output and input, temporary files (C99 §7.19, docs/libc.md § Streams), and
+   POSIX.1-2024's memory streams, getline and asprintf. */
 #ifndef _STDIO_H
 #define _STDIO_H
 
@@ -7,6 +8,12 @@
 #ifndef __MICA_SIZE_T
 #define __MICA_SIZE_T
 typedef @SIZE_TYPE@ size_t;
+#endif
+
+/* POSIX's signed size, which getline and getdelim answer: size_t's signed type. */
+#ifndef __MICA_SSIZE_T
+#define __MICA_SSIZE_T
+typedef @PTRDIFF_TYPE@ ssize_t;
 #endif
 
 #define NULL ((void *)0)
@@ -128,5 +135,14 @@ int sscanf(const char *s, const char *format, ...);
 int vfscanf(FILE *stream, const char *format, __mica_va_list arg);
 int vscanf(const char *format, __mica_va_list arg);
 int vsscanf(const char *s, const char *format, __mica_va_list arg);
+
+/* POSIX.1-2024's functions of stdio.h that need no system (docs/libc.md § Memory streams, § POSIX
+   input and output). */
+ssize_t getdelim(char **restrict lineptr, size_t *restrict n, int delimiter, FILE *restrict stream);
+ssize_t getline(char **restrict lineptr, size_t *restrict n, FILE *restrict stream);
+int asprintf(char **restrict ptr, const char *restrict format, ...);
+int vasprintf(char **restrict ptr, const char *restrict format, __mica_va_list ap);
+FILE *fmemopen(void *restrict buf, size_t max_size, const char *restrict mode);
+FILE *open_memstream(char **bufp, size_t *sizep);
 
 #endif
