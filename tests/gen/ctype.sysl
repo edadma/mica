@@ -1,0 +1,90 @@
+// The oracle of `ctype.h`'s sweeps: writes `tests/ctype/lib_<function>_over_every_argument.c` and its
+// `.out` for each classifier and conversion, over every argument they take — EOF and each value of an
+// unsigned char — in the "C" locale. Each answer is what C99 §7.4 gives, computed here from the
+// classes written out below, not by mica: a class is a set of ASCII characters, and nothing from 128
+// up belongs to one. Run it from mica's root: `sysl run tests/gen/ctype.sysl` (`tests/README.md`).
+import sysl.buf.{Buf, buf}
+import sysl.fs.write_text
+
+val upper = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+val lower = b"abcdefghijklmnopqrstuvwxyz"
+
+// The program `tests/ctype/lib_<name>_over_every_argument.c`, `body` after `test.h`, and its `.out`,
+// `want`.
+emit(name: string, body: string, want: string)
+    val base = s"tests/ctype/lib_${name}_over_every_argument"
+
+    write_text(base + ".c", "#include \"test.h\"\n" + body).unwrap()
+    write_text(base + ".out", want).unwrap()
+
+// A classifier `name` answers 0 or not for each of EOF, 0, 1, … 255, printed as one line of `0`s and
+// `1`s: a `1` exactly for the bytes of `members`, which must number `count`.
+class_sweep(name: string, members: []const u8, count: usize)
+    var want = ""
+
+    for c in -1..255
+        want = want + (if c >= 0 && members.contains(u8(c)) then "1" else "0")
+
+    if members.len != count then panic(s"${name}: ${members.len} members, not ${count}")
+
+    emit(name, "static int f(int c) { return " + name + "(c); }\n" + raw"""
+        int main(void) {
+            int c;
+            for (c = EOF; c <= 255; c++) putchar(f(c) ? '1' : '0');
+            nl();
+            return 0;
+        }
+        """, want + "\n")
+end class_sweep
+
+// A conversion `name` over EOF, 0, 1, … 255, each result printed: `from`'s bytes become `to`'s at the
+// same place, and every other argument comes back as it was.
+conversion_sweep(name: string, from: []const u8, to: []const u8)
+    var want = ""
+
+    for c in -1..255
+        val v = if c < 0 then c else from.index_of(u8(c)) match
+            Some(i) -> int(to[i])
+            None -> c
+
+        want = want + s"${v} "
+
+        if (c & 15) == 15 then want = want + "\n"
+
+    emit(name, "static int f(int c) { return " + name + "(c); }\n" + raw"""
+        int main(void) {
+            int c;
+            for (c = EOF; c <= 255; c++) { pd(f(c)); if ((c & 15) == 15) nl(); }
+            nl();
+            return 0;
+        }
+        """, want + "\n")
+end conversion_sweep
+
+// The control characters are 0 to 31 and DEL; the printing ones space to `~`, and the graphic ones the
+// same without space (C99 §7.4p3, §7.4.1.4, §7.4.1.6, §7.4.1.8).
+range_of(from: int, to: int) -> Buf[u8]
+    var members: Buf[u8] = buf()
+
+    for c in from..<to do members.push(u8(c))
+
+    members
+
+class_sweep("isalpha", b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", 52)
+class_sweep("isdigit", b"0123456789", 10)
+class_sweep("isalnum", b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", 62)
+class_sweep("isspace", b" \t\n\x0B\x0C\r", 6)
+class_sweep("isupper", upper, 26)
+class_sweep("islower", lower, 26)
+class_sweep("isxdigit", b"0123456789ABCDEFabcdef", 22)
+class_sweep("ispunct", b"!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~", 32)
+class_sweep("isblank", b" \t", 2)
+
+var controls = range_of(0, 32)
+
+controls.push(127)
+class_sweep("iscntrl", controls.view(), 33)
+class_sweep("isprint", range_of(32, 127).view(), 95)
+class_sweep("isgraph", range_of(33, 127).view(), 94)
+conversion_sweep("toupper", lower, upper)
+conversion_sweep("tolower", upper, lower)
