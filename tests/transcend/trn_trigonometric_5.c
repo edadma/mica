@@ -1,0 +1,52 @@
+#include <stdio.h>
+#include <math.h>
+#include <errno.h>
+static const unsigned long long C[] = { 0x0, 0x8000000000000000, 0x1, 0x8000000000000001, 0x10000000000000, 0x8010000000000000, 0x3FF0000000000000, 0xBFF0000000000000, 0x3FE0000000000000, 0xBFE0000000000000, 0x4000000000000000, 0xC000000000000000, 0x7FEFFFFFFFFFFFFF, 0xFFEFFFFFFFFFFFFF, 0x7FF0000000000000, 0xFFF0000000000000, 0x7FF8000000000000, 0x3E10000000000000, 0xBE10000000000000 };
+static const unsigned long long X[] = {
+    0x3FF921FB54442D18, 0x3FF921FB54442D19, 0x3FE921FB54442D18, 0x4046C6CBC45DC8DE, 0x4480F0CF064DD592,
+    0x7E37E43C8800759C, 0x400921FB54442D18, 0x3E40000000000000, 0x3E30000000000000, 0x40EFFFFCCCCCCCCD,
+    0x52A8727ADA4D53C0, 0x52A8727ADA4D53BF, 0x40E02F9079EEC003, 0x40E02F9079EEC002, 0x40EA315639D5FD2F,
+    0x40EA315639D5FD2E, 0x40220B46D1CDF9EC, 0x5604AC1928D97091, 0x3FF7221996163730, 0x6631247132F28655,
+    0x64713BB2E1D30D95, 0x4811444B4813C631,
+};
+static const unsigned long long E[] = {
+    0x0, 0x8000000000000000, 0x1, 0x8000000000000001, 0x10000000000000,
+    0x8010000000000000, 0x3FF8EB245CBEE3A6, 0xBFF8EB245CBEE3A6, 0x3FE17B4F5BF3474A, 0xBFE17B4F5BF3474A,
+    0xC0017AF62E0950F8, 0x40017AF62E0950F8, 0xBF74530CFE729484, 0x3F74530CFE729484, 0x7FF8000000000000,
+    0x7FF8000000000000, 0x7FF8000000000000, 0x3E10000000000000, 0xBE10000000000000, 0x434D02967C31CDB5,
+    0xC33617A15494767A, 0x3FEFFFFFFFFFFFFF, 0xC3B66B9EBC4850C6, 0xBFFA0F79C1B6B257, 0x3FF6BE411F37AC77,
+    0xBCA1A62633145C07, 0x3E40000000000000, 0x3E30000000000000, 0xBFF2BFC4EFC6BF91, 0x3FADCFBF25C52739,
+    0xBFFA771810097996, 0xC25758A5FD1ED5D4, 0x4248573D7E0DDE4B, 0xBD7459682F07B7B1, 0xBDA28B2D05E0F6F6,
+    0xBFDB444786F9273E, 0xBFFA04C7E5CC59D8, 0x401FD730B187EF19, 0xBFFB8072CF3080F3, 0xBFE27C1653359910,
+    0x4003F4BBABECF5BE,
+};
+static const unsigned char K[] = {
+    0, 0, 33, 33, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 16, 16, 0, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+};
+
+static unsigned long long key(unsigned long long b) { return b & 0x8000000000000000 ? 0x8000000000000000 - (b & 0x7FFFFFFFFFFFFFFF) : 0x8000000000000000 + b; }
+int main(void) {
+    unsigned i, n = sizeof E / sizeof E[0], bad = 0;
+    unsigned long long worst = 0, d;
+    for (i = 0; i < n; i++) {
+        union { double v; unsigned long long b; } x, y, r;
+        int en;
+        x.b = i < 19 ? C[i] : X[i - 19];
+        y.b = 0;
+        errno = 0;
+        r.v = tan(x.v);
+        en = errno == ERANGE ? 2 : errno == EDOM ? 1 : 0;
+        if (r.v != r.v && (E[i] & 0x7FF0000000000000) == 0x7FF0000000000000 && (E[i] & 0x7FFFFFFFFFFFFFFF) != 0x7FF0000000000000)
+            d = 0;
+        else
+            d = key(r.b) > key(E[i]) ? key(r.b) - key(E[i]) : key(E[i]) - key(r.b);
+        if (d > (unsigned)(K[i] & 15) || en != K[i] >> 4) {
+            bad++;
+            printf("fail %u %llx %d\n", i, (unsigned long long)r.b, en);
+        }
+        if (d > worst) worst = d;
+    }
+    printf("tan: %u vectors, %u failed, max %llu ulp\n", n, bad, (unsigned long long)worst);
+    return 0;
+}

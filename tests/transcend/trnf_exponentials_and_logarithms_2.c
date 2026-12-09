@@ -1,0 +1,61 @@
+#include <stdio.h>
+#include <math.h>
+#include <errno.h>
+static const unsigned long C[] = { 0x0, 0x80000000, 0x0, 0x80000000, 0x0, 0x80000000, 0x3F800000, 0xBF800000, 0x3F000000, 0xBF000000, 0x40000000, 0xC0000000, 0x7F800000, 0xFF800000, 0x7F800000, 0xFF800000, 0x7FC00000, 0x30800000, 0xB0800000, 0x1, 0x7F7FFFFF };
+static const unsigned long X[] = {
+    0x32FFFFFF, 0x33000000, 0x33000001, 0xB3000001, 0xB3000000, 0xB2FFFFFF, 0x3D7FFFFF, 0x3D800000,
+    0x3D800001, 0xBD800001, 0xBD800000, 0xBD7FFFFF, 0x3FBFFFFF, 0x3FC00000, 0x3FC00001, 0xBFC00001,
+    0xBFC00000, 0xBFBFFFFF, 0xC2FC0001, 0xC2FC0000, 0xC2FBFFFF, 0x42FBFFFF, 0x42FC0000, 0x42FC0001,
+    0xC2FD0001, 0xC2FD0000, 0xC2FCFFFF, 0x42FCFFFF, 0x42FD0000, 0x42FD0001, 0x42FEFFFF, 0x42FF0000,
+    0x42FF0001, 0xC2FF0001, 0xC2FF0000, 0xC2FEFFFF, 0x403FFFFF, 0x40400000, 0x40400001, 0xC0400001,
+    0xC0400000, 0xC03FFFFF, 0xC1200001, 0xC1200000, 0xC11FFFFF, 0x411FFFFF, 0x41200000, 0x41200001,
+    0x4291EF0D, 0xC2A16E55, 0x3C57FF03, 0xC2B0B3D6, 0xB436D9EF, 0x34C05BF0, 0x4054F456, 0xB24D239B,
+    0x3B4AB7E1, 0x3FC75005, 0xB74037D1, 0x42E85A84, 0x33D57B1E, 0x3F8EBB4D, 0xBCEA3934, 0xB877F3B4,
+    0x39FD5E7E, 0x3FD44466, 0x3D5F060E, 0x36166C66, 0xBB8EFEE2, 0x35FE4242, 0xBE4CFDF7, 0xB975BDAB,
+    0xB57FB024, 0xBFB438FD,
+};
+static const unsigned long E[] = {
+    0x3F800000, 0x3F800000, 0x3F800000, 0x3F800000, 0x3F800000, 0x3F800000, 0x3F85AAC3, 0x3F85AAC3,
+    0x3F85AAC3, 0x3F75257D, 0x3F75257D, 0x3F75257D, 0x403504F2, 0x403504F3, 0x403504F4, 0x3EB504F2,
+    0x3EB504F3, 0x3EB504F4, 0x7FFFD4, 0x800000, 0x80002C, 0x7E7FFFA7, 0x7E800000, 0x7E80002C,
+    0x5A825A, 0x5A827A, 0x5A8299, 0x7EB504B4, 0x7EB504F3, 0x7EB50532, 0x7F3504B4, 0x7F3504F3,
+    0x7F350532, 0x2D412D, 0x2D413D, 0x2D414C, 0x40FFFFFD, 0x41000000, 0x41000001, 0x3DFFFFFD,
+    0x3E000000, 0x3E000001, 0x3A7FFFF5, 0x3A800000, 0x3A800006, 0x447FFFF5, 0x44800000, 0x44800006,
+    0x63FA3157, 0x171BE73F, 0x3F812CCE, 0x1348AE41, 0x3F7FFFFE, 0x3F800002, 0x41209C06, 0x3F800000,
+    0x3F804655, 0x403C54D5, 0x3F7FFF7B, 0x7990AFCA, 0x3F800001, 0x400AA12A, 0x3F7AF9FA, 0x3F7FFD51,
+    0x3F800AFA, 0x404A0483, 0x3F84EC57, 0x3F80000D, 0x3F7F3A11, 0x3F80000B, 0x3F5ED4FC, 0x3F7FF55B,
+    0x3F7FFFF5, 0x3EC0F0B9,
+};
+static const unsigned char K[] = {
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 33, 0, 1, 1, 0, 1, 33, 33, 33, 1, 1, 1, 1, 1,
+    1, 33, 33, 33, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+};
+
+static unsigned long key(unsigned long b) { return b & 0x80000000 ? 0x80000000 - (b & 0x7FFFFFFF) : 0x80000000 + b; }
+int main(void) {
+    unsigned i, n = sizeof E / sizeof E[0], bad = 0;
+    unsigned long worst = 0, d;
+    for (i = 0; i < n; i++) {
+        union { float v; unsigned long b; } x, y, r;
+        int en;
+        x.b = i < 0 ? C[i] : X[i - 0];
+        y.b = 0;
+        errno = 0;
+        r.v = exp2f(x.v);
+        en = errno == ERANGE ? 2 : errno == EDOM ? 1 : 0;
+        if (r.v != r.v && (E[i] & 0x7F800000) == 0x7F800000 && (E[i] & 0x7FFFFFFF) != 0x7F800000)
+            d = 0;
+        else
+            d = key(r.b) > key(E[i]) ? key(r.b) - key(E[i]) : key(E[i]) - key(r.b);
+        if (d > (unsigned)(K[i] & 15) || en != K[i] >> 4) {
+            bad++;
+            printf("fail %u %llx %d\n", i, (unsigned long long)r.b, en);
+        }
+        if (d > worst) worst = d;
+    }
+    printf("exp2f: %u vectors, %u failed, max %llu ulp\n", n, bad, (unsigned long long)worst);
+    return 0;
+}
