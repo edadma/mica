@@ -50,7 +50,7 @@ areas share. A runner puts `tests/` on the include path. A program that checks i
 
 Some expectations are not written by hand but computed: every argument of `ctype.h`'s functions, the
 printf and strtod conversions' vectors, `math.h`'s exact functions, the transcendental functions'
-vectors, the `rand_r` and `drand48` sequences. The sysl program that computes them is the **oracle**,
+vectors, the `rand`, `rand_r` and `drand48` sequences. The sysl program that computes them is the **oracle**,
 in `tests/gen/` (which a runner does not read): it writes each program and its `.out`, and those
 files are committed, so a port needs only them, not sysl. Each oracle is independent of mica's code —
 its values come from host clang's C library, captured once into its tables, from a high-precision
@@ -65,7 +65,7 @@ expected values that mica's own run printed, where the vectors alone decide whet
 | `gen/strtod.sysl` | `strtod/` |
 | `gen/math.sysl` | `math/`'s `mth_` sweeps (beside the hand-written programs there) |
 | `gen/transcend.sysl` | `transcend/` |
-| `gen/rand.sysl` | the `.out` of `posix_stdlib/`'s `rand_r` and 48-bit generator programs |
+| `gen/rand.sysl` | the `.out` of `stdlib/`'s `rand` and `srand` programs and `posix_stdlib/`'s `rand_r` and 48-bit generator programs |
 
 To regenerate, run the oracle from mica's root, `sysl run tests/gen/<oracle>.sysl`, and commit what
 changed: a change to an oracle's tables or code is a change to what the tests expect, and `git diff`
