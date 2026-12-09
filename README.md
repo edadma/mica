@@ -22,6 +22,7 @@ in the Bitty8 repository.
 | `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/unistd/` | each header's functions, one to a file, with the internals only that header uses |
 | `src/internal/` | what several headers share: `__fp.h`, `__stdio.h`, `__mica_pack.c`, `__mica_unpack.c`, `__mica_fpwork.c` |
 | `arch/bitty8/` | the Bitty8 port: `include/` (`errno.h`, `setjmp.h`, `sys/b8stubs.h`), `src/__port.h`, `src/*.s` and `src/int32/` |
+| `tests/` | mica's own suite: `tests/<area>/<name>.c` and the exact output it must print, with the helpers' headers at the top (`tests/README.md`) |
 
 The core is plain C99. Every internal name of it begins `__mica_` (`__MICA_` for a macro); a port's
 own names keep its target's prefix. It assumes an 8-bit `char`, two's complement, a 64-bit `long
@@ -74,7 +75,15 @@ Bitty8 suite also builds the library with none of the optional ones — the core
 — and holds printf's and strtod's hardest programs over it to the same output (`docs/libc.md`
 § Testing).
 
-The Bitty8 compiler carries every file of these directories, read whole while it is compiled, and
+**A port runs `tests/`** with a runner of its own (`tests/README.md` gives the format): it compiles
+each program with `tests/` on the include path, links it against mica, runs it at each configuration
+its toolchain builds, and compares what it prints and the status it exits with against the files
+beside it. Bitty8's runner, in `libccheck/` of the Bitty8 repository, runs each at `int` 16 and 32
+bits with b8cc's peephole pass on and off, plus the binary32-`double` and signed-`char` runs where a
+test asks for them. What a port's toolchain alone can see — sizes, the members a program links, the
+port's own layout — stays in the port's suite.
+
+The Bitty8 compiler carries every file of `arch/`, `include/` and `src/` (not `tests/`), read whole while it is compiled, and
 names each one it builds from by its path here, in member order (`cc/sh/sysl/bitty8/cc/libc_sources.sysl`).
 Its suite holds every file under them to being read by some configuration of the library, so a file
 added here is named there in the same change (`docs/libc.md` § Porting).
