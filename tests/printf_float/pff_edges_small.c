@@ -1,0 +1,120 @@
+#include "test.h"
+static double db(uint64_t u) { union { double d; uint64_t u; } x; x.u = u; return x.d; }
+
+int main(void) {
+    { volatile double v = db(0x0000000000000000ULL);
+      printf("[%f]", v);
+      printf("[%e]", v);
+      printf("[%g]", v);
+      printf("[%a]", v);
+      printf("[%.0f]", v);
+      printf("[%.1e]", v);
+      printf("[%.17g]", v);
+      printf("[%.3g]", v);
+      printf("[%#.0e]", v);
+      printf("[%+.2f]", v);
+      printf("[% .4e]", v);
+      printf("[%-14.3g]", v);
+      printf("[%014.2e]", v);
+      printf("[%G]", v);
+      printf("[%E]", v);
+      printf("[%A]", v);
+      printf("[%.20e]", v);
+      putchar('\n'); }
+    { volatile double v = db(0x8000000000000000ULL);
+      printf("[%f]", v);
+      printf("[%e]", v);
+      printf("[%g]", v);
+      printf("[%a]", v);
+      printf("[%.0f]", v);
+      printf("[%.1e]", v);
+      printf("[%.17g]", v);
+      printf("[%.3g]", v);
+      printf("[%#.0e]", v);
+      printf("[%+.2f]", v);
+      printf("[% .4e]", v);
+      printf("[%-14.3g]", v);
+      printf("[%014.2e]", v);
+      printf("[%G]", v);
+      printf("[%E]", v);
+      printf("[%A]", v);
+      printf("[%.20e]", v);
+      putchar('\n'); }
+    { volatile double v = db(0x3FF0000000000000ULL);
+      printf("[%f]", v);
+      printf("[%e]", v);
+      printf("[%g]", v);
+      printf("[%a]", v);
+      printf("[%.0f]", v);
+      printf("[%.1e]", v);
+      printf("[%.17g]", v);
+      printf("[%.3g]", v);
+      printf("[%#.0e]", v);
+      printf("[%+.2f]", v);
+      printf("[% .4e]", v);
+      printf("[%-14.3g]", v);
+      printf("[%014.2e]", v);
+      printf("[%G]", v);
+      printf("[%E]", v);
+      printf("[%A]", v);
+      printf("[%.20e]", v);
+      putchar('\n'); }
+    { volatile double v = db(0xBFF0000000000000ULL);
+      printf("[%f]", v);
+      printf("[%e]", v);
+      printf("[%g]", v);
+      printf("[%a]", v);
+      printf("[%.0f]", v);
+      printf("[%.1e]", v);
+      printf("[%.17g]", v);
+      printf("[%.3g]", v);
+      printf("[%#.0e]", v);
+      printf("[%+.2f]", v);
+      printf("[% .4e]", v);
+      printf("[%-14.3g]", v);
+      printf("[%014.2e]", v);
+      printf("[%G]", v);
+      printf("[%E]", v);
+      printf("[%A]", v);
+      printf("[%.20e]", v);
+      putchar('\n'); }
+    { volatile double v = db(0x7FF0000000000000ULL);
+      printf("[%f]", v);
+      printf("[%e]", v);
+      printf("[%g]", v);
+      printf("[%a]", v);
+      printf("[%.0f]", v);
+      printf("[%.1e]", v);
+      printf("[%.17g]", v);
+      printf("[%.3g]", v);
+      printf("[%#.0e]", v);
+      printf("[%+.2f]", v);
+      printf("[% .4e]", v);
+      printf("[%-14.3g]", v);
+      printf("[%014.2e]", v);
+      printf("[%G]", v);
+      printf("[%E]", v);
+      printf("[%A]", v);
+      printf("[%.20e]", v);
+      putchar('\n'); }
+    { volatile double v = db(0xFFF0000000000000ULL);
+      printf("[%f]", v);
+      printf("[%e]", v);
+      printf("[%g]", v);
+      printf("[%a]", v);
+      printf("[%.0f]", v);
+      printf("[%.1e]", v);
+      printf("[%.17g]", v);
+      printf("[%.3g]", v);
+      printf("[%#.0e]", v);
+      printf("[%+.2f]", v);
+      printf("[% .4e]", v);
+      printf("[%-14.3g]", v);
+      printf("[%014.2e]", v);
+      printf("[%G]", v);
+      printf("[%E]", v);
+      printf("[%A]", v);
+      printf("[%.20e]", v);
+      putchar('\n'); }
+    return 0;
+}
