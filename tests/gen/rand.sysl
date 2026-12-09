@@ -1,0 +1,95 @@
+// The oracle of the pseudo-random generators' tests: writes `tests/posix_stdlib/pstd_rand_rand_r.out` and
+// `tests/posix_stdlib/pstd_rand_the_48_bit_generator.out` from the generators as the C standard and
+// POSIX.1-2024 give them, computed here in sysl's own arithmetic rather than by mica or by the
+// compiler under test. Run it from mica's root: `sysl run tests/gen/rand.sysl` (`tests/README.md`).
+import sysl.fs.write_text
+
+// rand's generator, next = next * 25173 + 13849 (mod 65536), answering next >> 1 (`docs/libc.md`
+// § Pseudo-random numbers), from `seed`: `n` values and the state after them.
+rand_r_sequence(seed: u32, n: int) -> string
+    var next = seed & 0xFFFF
+    var s = ""
+
+    for _ in 0..<n
+        next = (next * 25173 + 13849) & 0xFFFF
+        s = s + s"${next >> 1} "
+
+    s + s"${next} "
+
+// The 48-bit generator: X stepped once with multiplier `a` and addend `c`, modulo 2^48.
+step48(x: u64, a: u64, c: u64) -> u64 = u64((u128(a) * u128(x) + u128(c)) & 0xFFFF_FFFF_FFFF)
+
+// The standard multiplier and addend, and drand48's X before any seeding.
+val A48: u64 = 0x5_DEEC_E66D
+val C48: u64 = 0xB
+val X0: u64 = 0x1234_ABCD_330E
+
+// lrand48's value of X, its top 31 bits; mrand48's, its top 32 as a signed 32-bit value.
+l48(x: u64) -> string = s"${x >> 17}"
+
+m48(x: u64) -> string
+    val v = i64((x >> 16) & 0xFFFF_FFFF)
+
+    if v >= 0x8000_0000 then s"${v - 0x1_0000_0000}" else s"${v}"
+
+// What `pstd_rand_the_48_bit_generator.c` prints, line by line as it calls the family.
+rand48_out() -> string
+    var x = X0
+    var s = ""
+
+    for _ in 0..<2
+        x = step48(x, A48, C48)
+        s = s + l48(x) + " "
+
+    for _ in 0..<2
+        x = step48(x, A48, C48)
+        s = s + m48(x) + " "
+
+    for _ in 0..<2
+        x = step48(x, A48, C48)
+        s = s + s"${x} "
+
+    s = s + "\n"
+    x = (u64(0x1234_5678) << 16) | 0x330E
+
+    for _ in 0..<2
+        x = step48(x, A48, C48)
+        s = s + l48(x) + " "
+
+    x = (u64(0xFFFF_FFFF) << 16) | 0x330E   // srand48(-1L): the low 32 bits of the seed
+    x = step48(x, A48, C48)
+    s = s + m48(x) + " \n"
+
+    // The caller's X {1, 2, 3}, the least significant short first.
+    var y: u64 = (u64(3) << 32) | (u64(2) << 16) | 1
+
+    y = step48(y, A48, C48)
+    s = s + l48(y) + " "
+    y = step48(y, A48, C48)
+    s = s + m48(y) + " "
+    y = step48(y, A48, C48)
+    s = s + s"${y} ${y & 0xFFFF} ${(y >> 16) & 0xFFFF} ${y >> 32} \n"
+
+    // seed48 answers drand48's X as it stood: after srand48(-1) and one mrand48.
+    s = s + s"${x & 0xFFFF} ${(x >> 16) & 0xFFFF} ${x >> 32} "
+    x = (u64(0x3333) << 32) | (u64(0x2222) << 16) | 0x1111
+    x = step48(x, A48, C48)
+    s = s + l48(x) + " \n"
+
+    // lcong48: X 1, a 3, c 5.
+    x = 1
+    for _ in 0..<3
+        x = step48(x, 3, 5)
+        s = s + s"${x} "
+
+    y = 1
+    y = step48(y, 3, 5)
+    s = s + s"${y} "
+    x = (u64(1) << 16) | 0x330E
+    x = step48(x, A48, C48)
+    s + l48(x) + " \n"
+end rand48_out
+
+write_text("tests/posix_stdlib/pstd_rand_rand_r.out",
+    rand_r_sequence(1, 4) + rand_r_sequence(0, 3) + rand_r_sequence(65535, 3) + "1 1 1 1 1 \n").unwrap()
+write_text("tests/posix_stdlib/pstd_rand_the_48_bit_generator.out", rand48_out()).unwrap()
