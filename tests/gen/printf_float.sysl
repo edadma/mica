@@ -10,8 +10,8 @@
 import sysl.buf.{Buf, buf}
 import sysl.fs.write_text
 
-// What host clang's C library printed for the programs of `tests_libc_printf_float.sysl`, each output's lines in order,
-// captured once (`docs/libc.md` § Testing) and written here; the tests hold this library to them.
+// What host clang's C library printed for the programs below, each output's lines in order, captured
+// once (`docs/libc.md` § Testing) and written here.
 
 // `pff_conversions_flags_widths_and_precisions`: 13 lines.
 val pff_conversions_flags_widths_and_precisions_out = [

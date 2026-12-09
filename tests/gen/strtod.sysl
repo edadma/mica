@@ -1,0 +1,559 @@
+// The oracle of `strtod`, `strtof`, `strtold` and `atof` (`docs/libc.md` § strtod): writes each program
+// under `tests/strtod/` and its `.out`. Each result is printed as its bits, with whether errno became
+// ERANGE and how far the end pointer moved; its expected line is what host clang's C library printed
+// for it, captured once into the tables below. That strtod is correctly rounded
+// (`std_correctly_rounded_against_exact_decimals` holds this one to exact decimals computed here), so
+// there is one right answer. Run it from mica's root: `sysl run tests/gen/strtod.sysl`
+// (`tests/README.md`).
+import sysl.buf.{Buf, buf}
+import sysl.fs.write_text
+
+// What host clang's C library printed for the programs below, each output's lines in order, captured
+// once (`docs/libc.md` § Testing) and written here.
+
+// `std_the_forms_and_the_end_pointer`: 45 lines.
+val std_the_forms_and_the_end_pointer_out = [
+    "0000000000000000 0 1 ",
+    "8000000000000000 0 2 ",
+    "3ff0000000000000 0 2 ",
+    "400a000000000000 0 10 ",
+    "3ff0000000000000 0 2 ",
+    "3fe0000000000000 0 2 ",
+    "bfa999999999999a 0 6 ",
+    "0000000000000000 0 7 ",
+    "3ff0000000000000 0 1 ",
+    "3ff0000000000000 0 1 ",
+    "3ff0000000000000 0 1 ",
+    "4059000000000000 0 4 ",
+    "0000000000000000 0 0 ",
+    "0000000000000000 0 0 ",
+    "0000000000000000 0 0 ",
+    "0000000000000000 0 0 ",
+    "0000000000000000 0 0 ",
+    "0000000000000000 0 0 ",
+    "0000000000000000 0 0 ",
+    "0000000000000000 0 0 ",
+    "4097700000000000 0 5 ",
+    "4097700000000000 0 6 ",
+    "3ff8000000000000 0 5 ",
+    "3ff0000000000000 0 10 ",
+    "45f8ee90ff6c373e 0 30 ",
+    "7ff0000000000000 1 12 ",
+    "0000000000000000 1 13 ",
+    "0000000000000000 0 12 ",
+    "7ff0000000000000 0 3 ",
+    "fff0000000000000 0 4 ",
+    "7ff0000000000000 0 8 ",
+    "7ff0000000000000 0 8 ",
+    "7ff0000000000000 0 8 ",
+    "7ff0000000000000 0 3 ",
+    "7ff0000000000000 0 3 ",
+    "0000000000000000 0 0 ",
+    "nan 0 3 ",
+    "nan 0 3 ",
+    "nan 0 4 ",
+    "nan 0 3 ",
+    "nan 0 5 ",
+    "nan 0 12 ",
+    "nan 0 3 ",
+    "nan 0 6 ",
+    "0000000000000000 0 0 "]
+
+// `std_hexadecimal_forms`: 30 lines.
+val std_hexadecimal_forms_out = [
+    "3fd0000000000000 0 6 ",
+    "3ff0000000000000 0 6 ",
+    "3ff0000000000000 0 3 ",
+    "3ff0000000000000 0 4 ",
+    "3fe0000000000000 0 4 ",
+    "3ff5000000000000 0 8 ",
+    "ffefffffffffffff 0 23 ",
+    "7fefffffffffffff 0 25 ",
+    "7ff0000000000000 1 23 ",
+    "7ff0000000000000 1 8 ",
+    "0000000000000001 0 9 ",
+    "0000000000000000 1 9 ",
+    "0000000000000001 1 23 ",
+    "0000000000000001 0 23 ",
+    "0010000000000000 0 24 ",
+    "0010000000000000 0 24 ",
+    "3ff0000000000000 0 20 ",
+    "3ff0000000000002 0 20 ",
+    "3ff0000000000001 0 21 ",
+    "3ff0000000000001 0 43 ",
+    "0000000000000000 0 15 ",
+    "0000000000000000 0 1 ",
+    "0000000000000000 0 1 ",
+    "0000000000000000 0 1 ",
+    "3ff0000000000000 0 3 ",
+    "3ff0000000000000 0 3 ",
+    "3ff0000000000000 0 3 ",
+    "3ff0000000000000 0 30 ",
+    "3ff0000000000000 0 29 ",
+    "403234567890abce 0 28 "]
+
+// `std_range_errors`: 19 lines.
+val std_range_errors_out = [
+    "7fefffffffffffff 0 22 ",
+    "7fefffffffffffff 0 22 ",
+    "7ff0000000000000 1 22 ",
+    "fff0000000000000 1 6 ",
+    "7ff0000000000000 1 5 ",
+    "0010000000000000 0 23 ",
+    "0010000000000000 0 23 ",
+    "0010000000000000 0 23 ",
+    "000fffffffffffff 1 27 ",
+    "00000000000007e8 1 6 ",
+    "0000000000000001 1 23 ",
+    "0000000000000000 1 23 ",
+    "0000000000000001 1 23 ",
+    "0000000000000000 1 6 ",
+    "8000000000000000 1 7 ",
+    "0000000000000000 0 6 ",
+    "0000000000000001 0 9 ",
+    "0000000000000001 1 6 ",
+    "0000000000000001 1 6 "]
+
+// `std_long_halfway_strings`: 21 lines.
+val std_long_halfway_strings_out = [
+    "3ff0000000000000 0 55 ",
+    "3ff0000000000001 0 856 ",
+    "3ff0000000000000 0 855 ",
+    "3ff0000000000002 0 55 ",
+    "3ff0000000000002 0 856 ",
+    "3ff0000000000001 0 855 ",
+    "0000000000000000 1 1077 ",
+    "0000000000000001 1 1878 ",
+    "0000000000000000 1 1877 ",
+    "0000000000000002 1 1077 ",
+    "0000000000000002 1 1878 ",
+    "0000000000000001 1 1877 ",
+    "0020000000000000 0 1077 ",
+    "0020000000000000 0 1878 ",
+    "001fffffffffffff 0 1877 ",
+    "7feffffffffffffe 0 309 ",
+    "7fefffffffffffff 0 1111 ",
+    "7feffffffffffffe 0 1110 ",
+    "7ff0000000000000 1 309 ",
+    "7ff0000000000000 1 1111 ",
+    "7fefffffffffffff 0 1110 "]
+
+// `std_paxsons_hard_cases`: 43 lines.
+val std_paxsons_hard_cases_out = [
+    "091d05244fe5066a 0 6 ",
+    "38a698ccdc60015a 0 6 ",
+    "554640a62f3a83df 0 8 ",
+    "77462644c61d41aa 0 9 ",
+    "60b7ca8e3d68578e 0 10 ",
+    "3c653a9985dbde6c 0 10 ",
+    "3c553a9985dbde6c 0 11 ",
+    "016e07320602056c 0 13 ",
+    "5b01b6231e18c5cb 0 14 ",
+    "6860d16bbb76c28d 0 15 ",
+    "6a4544e6daee2a18 0 16 ",
+    "5c210c20303fe0f1 0 17 ",
+    "6fc340a1c932c1ee 0 18 ",
+    "21bce77c2b3328fc 0 19 ",
+    "0e104273b18918b1 0 20 ",
+    "20e8823a57adbef9 0 21 ",
+    "11364981e39e66ca 0 22 ",
+    "7e6adf51fa055e03 0 23 ",
+    "5cc3220dcd5899fd 0 24 ",
+    "0fa4059af3db2a84 0 25 ",
+    "39640de48676653b 0 25 ",
+    "51c067047dbb38fe 0 26 ",
+    "3bed83c94fb6d2ac 0 5 ",
+    "4337cd9d4ffec000 0 6 ",
+    "43ab56d88fff8500 0 7 ",
+    "3804f13d0fffe4a1 0 8 ",
+    "3d989537afffffe1 0 9 ",
+    "380b21710ffffffb 0 10 ",
+    "3ab5c87fb0000000 0 11 ",
+    "3800729d90000000 0 12 ",
+    "3d9eeaf950000000 0 13 ",
+    "3802dd9e10000000 0 14 ",
+    "44cb753310000000 0 15 ",
+    "4687866490000000 0 16 ",
+    "00003e96a6e641c6 1 8 ",
+    "0010000000000000 0 23 ",
+    "3fb999999999999a 0 3 ",
+    "3fd3333333333333 0 3 ",
+    "4340000000000000 0 16 ",
+    "4340000000000002 0 16 ",
+    "44b52d02c7e14af6 0 4 ",
+    "7fe0000000000000 0 20 ",
+    "0000000000000001 1 46 "]
+
+// `std_round_trips_of_random_doubles`: 96 lines.
+val std_round_trips_of_random_doubles_out = [
+    "-1.7659539320759081e+152 1 ",
+    "-5.2278232857180347e-202 1 ",
+    "1.3664662982774998e-211 1 ",
+    "7.1818427926230977e-63 1 ",
+    "-1.3532291436673129e+202 1 ",
+    "-4.0691021227001657e+181 1 ",
+    "1.2846701758867267e-14 1 ",
+    "-2.3155989172224909e+19 1 ",
+    "1.5217230924417306e-15 1 ",
+    "22941909418370.5 1 ",
+    "1323678754447.113 1 ",
+    "-3.6910295175028076e-15 1 ",
+    "-7190479098393.3994 1 ",
+    "-1.3473708896609555e-12 1 ",
+    "-404434046713.16327 1 ",
+    "115673483.93031511 1 ",
+    "-7703623655.5563631 1 ",
+    "5931676.6221144572 1 ",
+    "-299917155563.58344 1 ",
+    "-3.9230700699740058e-14 1 ",
+    "-27803.851129997875 1 ",
+    "-5.0728305740805384e-15 1 ",
+    "3.5137392510188114e-15 1 ",
+    "1.3510598152859242e-05 1 ",
+    "6.1287860694689886e-07 1 ",
+    "-9.3205516607852755e-06 1 ",
+    "-4.1828129210993893e-14 1 ",
+    "-2.5462488299643278 1 ",
+    "1.2752926452170638e-08 1 ",
+    "12530208347858696 1 ",
+    "337639.05368011462 1 ",
+    "4.5938553504890315e-18 1 ",
+    "4.6540037349510444 1 ",
+    "-3.040385651971831e-13 1 ",
+    "-2.4749710740975099e-06 1 ",
+    "2.8948027798317102e-07 1 ",
+    "-1.93012605233471923327e+00 1 ",
+    "2.26904648524056780800e+19 1 ",
+    "1.44722877978038115058e-11 1 ",
+    "3.25980990076888128000e+17 1 ",
+    "-3.44468725955997407436e+07 1 ",
+    "-1.15755540007903931499e-01 1 ",
+    "1.01882651812453716993e+08 1 ",
+    "-2.39322059944551850087e-15 1 ",
+    "1.01798145498836919400e-17 1 ",
+    "9.74324497588738400000e+16 1 ",
+    "4.29870270744760254195e-08 1 ",
+    "-2.14245186013802276648e+03 1 ",
+    "-4.79618278949826257303e+05 1 ",
+    "-5.02418567678793581975e-18 1 ",
+    "9.03524913764232750000e+14 1 ",
+    "4.10647348705090800558e-02 1 ",
+    "9.19307648321011543274e+08 1 ",
+    "-4.08987529245959750099e-19 1 ",
+    "-1.04448568549859434366e+08 1 ",
+    "-1.02424423621753012722e-17 1 ",
+    "-0x1.0d5f9279475c5p+649 1 ",
+    "-0x1.346ed9a95effp+245 1 ",
+    "0x1.43ca36c7abe7fp-172 1 ",
+    "0x1.f535b8166fea2p-433 1 ",
+    "0x1.d96cb1b1ea1c9p-413 1 ",
+    "-0x1.aa4d7c409a8a4p-139 1 ",
+    "-0x1.66c310f378223p-95 1 ",
+    "0x1.368c35017be76p+157 1 ",
+    "0x1.767aab5be860dp+942 1 ",
+    "-0x1.fb0a34ff68498p+912 1 ",
+    "0x1.1756f9dfc3807p-172 1 ",
+    "-0x1.ad9278c9bd38ap+13 1 ",
+    "0x1.916f5140f2691p+366 1 ",
+    "0x1.84148809837ccp-312 1 ",
+    "-0x1.8350e1f93842bp-857 1 ",
+    "-0x1.3344c63ee11dep+733 1 ",
+    "0x1.72563f153c755p+89 1 ",
+    "0x1.005aa337db64p+365 1 ",
+    "-0x1.d3d7b752a4a8fp+816 1 ",
+    "-0x1.bb035640e8d72p-985 1 ",
+    "0x1.70504f17bec59p-54 1 ",
+    "-0x1.68819e03d33f4p+926 1 ",
+    "0x1.c9f396bf3af33p+550 1 ",
+    "0x1.889f3f1d69a46p-36 1 ",
+    "0x1.70e5c8367599dp-534 1 ",
+    "0x1.f754d1a6824e8p-435 1 ",
+    "-0x1.94080a10d1617p+869 1 ",
+    "0x1.50f38740ccc5ap-540 1 ",
+    "-0x1.535ed5f6a1321p-932 1 ",
+    "-0x1.e8fc64abf3d1cp-585 1 ",
+    "0x1.ad5cddba2233bp-318 1 ",
+    "0x1.295d707b8f7aep+90 1 ",
+    "-0x1.548e5e6105ce5p+660 1 ",
+    "0x1.8b46593a6709p+345 1 ",
+    "-0x1.af833c150ba9fp+170 1 ",
+    "0x1.79ed5d1b83042p-907 1 ",
+    "0x1.f9c40e322bae9p-250 1 ",
+    "0x1.4953e14d8f344p+953 1 ",
+    "-0x1.3a13208cd0043p-412 1 ",
+    "-0x1.886d44190ca16p-475 1 "]
+
+// `std_strtof_rounds_once`: 29 lines.
+val std_strtof_rounds_once_out = [
+    "3f800001 0 37 ",
+    "3f800000 0 26 ",
+    "3f800001 0 827 ",
+    "3f800000 0 826 ",
+    "7f7fffff 0 21 ",
+    "7f7fffff 0 13 ",
+    "7f800000 1 13 ",
+    "7f800000 1 4 ",
+    "00800000 0 14 ",
+    "007fffff 1 14 ",
+    "007fffff 1 13 ",
+    "00000001 1 7 ",
+    "00000000 1 5 ",
+    "00000001 1 7 ",
+    "00000000 1 5 ",
+    "7f7fffff 0 14 ",
+    "7f800000 1 14 ",
+    "00000001 0 8 ",
+    "00000000 1 8 ",
+    "00000001 1 15 ",
+    "007fffff 0 15 ",
+    "3dcccccd 0 3 ",
+    "4b800000 0 8 ",
+    "4b800002 0 8 ",
+    "80000000 0 2 ",
+    "7f800000 0 3 ",
+    "nan 0 3 ",
+    "3f800000 0 1 ",
+    "00000000 0 1 "]
+
+// -- writing the programs ----------------------------------------------------------------------------
+
+// The programs of the test being written: each one's text after `test.h`, and what it must print.
+var bodies: Buf[string] = buf()
+var wants: Buf[string] = buf()
+
+expect(body: string, want: string)
+    bodies.push(body)
+    wants.push(want)
+
+// The pending programs written as `tests/strtod/<name>.c` and `.out`, or as `<name>_1`, `<name>_2`, … when
+// there are several, in the order they were given.
+test(name: string)
+    for i in 0..<bodies.len()
+        val stem = if bodies.len() == 1 then name else s"${name}_${i + 1}"
+        val base = s"tests/strtod/${stem}"
+
+        write_text(base + ".c", "#include \"test.h\"\n" + bodies[i]).unwrap()
+        write_text(base + ".out", wants[i]).unwrap()
+
+    bodies.clear()
+    wants.clear()
+
+// `lines`, each ended by a newline.
+lines_text(lines: []const string) -> string
+    var s = ""
+
+    for l in lines do s = s + l + "\n"
+
+    s
+
+val std_prelude = raw"""
+    #include <errno.h>
+    static void hexn(uint64_t v, int n) { while (n-- > 0) putchar("0123456789abcdef"[(int)(v >> (4 * n)) & 15]); putchar(' '); }
+    static void sd(const char *s) {
+        char *e; union { double d; uint64_t u; } x;
+        errno = 0; x.d = strtod(s, &e);
+        if (x.d != x.d) ps("nan "); else hexn(x.u, 16);
+        pd(errno == ERANGE); pd((int16_t)(e - s)); nl();
+    }
+    static void sf(const char *s) {
+        char *e; union { float f; uint32_t u; } x;
+        errno = 0; x.f = strtof(s, &e);
+        if (x.f != x.f) ps("nan "); else hexn(x.u, 8);
+        pd(errno == ERANGE); pd((int16_t)(e - s)); nl();
+    }
+    """ + "\n"
+
+// A program calling `f` (`sd` or `sf`) on each of `inputs`, C string literals' contents.
+calls(f: string, inputs: []const string) -> string
+    var b = std_prelude + "int main(void) {\n"
+
+    for i in 0..<inputs.len do b = b + s"    ${f}(\"${inputs[i]}\");\n"
+
+    b + "    return 0;\n}\n"
+end calls
+
+// `inputs` read by `f`, held to `want`, a line for each input, in programs of at most `per` inputs.
+std_expect(f: string, inputs: []const string, per: usize, want: []const string)
+    assert_eq(want.len, inputs.len)
+
+    var i: usize = 0
+
+    while i < inputs.len
+        val end = if i + per < inputs.len then i + per else inputs.len
+
+        expect(calls(f, inputs[i..<end]), lines_text(want[i..<end]))
+        i = end
+end std_expect
+
+// The exact decimal of n · 2^p, all its digits, as an independent check on the halfway strings.
+exact_decimal(n: u8192, p: int) -> string
+    if p >= 0 then return s"${n << p}"
+
+    var m = n
+
+    for _ in 0..<-p do m *= 5
+
+    var d = s"${m}"
+
+    while d.len <= usize(-p) do d = "0" + d
+
+    val at = d.len - usize(-p)
+
+    d[0..<at] + "." + d[at..<d.len]
+end exact_decimal
+
+// `s` followed by `k` copies of `c`.
+padded(s: string, c: string, k: int) -> string
+    var b = s
+
+    for _ in 0..<k do b = b + c
+
+    b
+end padded
+
+// -- exact decimals -------------------------------------------------------------------------------
+
+// This strtod rounds the exact halfway point between 1 and its successor to even, and a digit 800
+// places on decides it either way; the halfway point between 0 and the least subnormal likewise; and
+// the classic hard input 2.2250738585072011e-308 gives the greatest subnormal. Host clang's strtod
+// read the same when the vectors were captured, which is what makes its captured answers right ones.
+std_correctly_rounded_against_exact_decimals()
+    val tie = exact_decimal(u8192(0x20_0000_0000_0001), -53)
+
+    assert_eq(tie, "1.00000000000000011102230246251565404236316680908203125")
+
+    expect(calls("sd", [tie, padded(tie, "0", 800) + "1", "2.2250738585072011e-308",
+        exact_decimal(1, -1075), padded(exact_decimal(1, -1075), "0", 50) + "1"]),
+        "3ff0000000000000 0 55 \n3ff0000000000001 0 856 \n000fffffffffffff 1 23 \n0000000000000000 1 1077 \n" +
+        "0000000000000001 1 1128 \n")
+
+// -- the design ----------------------------------------------------------------------------------
+
+// The subject sequence of C99 §7.20.1.3: leading white space, a sign, then a decimal with an optional
+// point and exponent, a hexadecimal one with an optional binary exponent, `inf` or `infinity`, or
+// `nan` with an optional n-char-sequence, each in either case; the end pointer just past the longest
+// such prefix, and at the start of the whole string when there is none.
+std_the_forms_and_the_end_pointer()
+    std_expect("sd", ["0", "-0", "+1", " \\t\\n\\v\\f\\r3.25x", "1.", ".5", "-.5e-1", "00.00e0", "1e", "1e+", "1e-x", "1e+2x", ".e1", ".",
+        "+", "-", "", "x", "+-3", "- 3", "1.5e3", "1.5E+3", "15e-1", "0.000001e6", "123456789012345678901234567890", "1e5000000000",
+        "1e-5000000000", "0e5000000000", "inf", "-INF", "infinity", "Infinity", "iNfInItY", "infin", "infx", "in", "nan", "NAN", "-nan",
+        "nan(", "nan()", "nan(abc_123)", "nan(x", "nAn(Z)z", "na"], 50, std_the_forms_and_the_end_pointer_out)
+
+std_hexadecimal_forms()
+    std_expect("sd", ["0x1p-2", "0X.8P1", "0x1", "0x1.", "0x.8", "0xA.8p-3", "-0x1.fffffffffffffp1023", "0x1.fffffffffffff7ffp1023",
+        "0x1.fffffffffffff8p1023", "0x1p1024", "0x1p-1074", "0x1p-1075", "0x1.0000000000001p-1075", "0x0.0000000000001p-1022",
+        "0x1.fffffffffffff8p-1023", "0x1.fffffffffffff7p-1023", "0x1.00000000000008p0", "0x1.00000000000018p0",
+        "0x1.000000000000081p0", "0x1.0000000000000800000000000000000000001p0", "0x0p99999999999", "0x", "0x.p1", "0xp1", "0x1p",
+        "0x1p+", "0x1p-x", "0x00000000000000000000000001p0", "0x.00000000000000000000001p92", "0x1234567890abcdefABCDEFp-80"], 50, std_hexadecimal_forms_out)
+
+// Overflow is ±HUGE_VAL and ERANGE; a result that is subnormal or zero and not exact sets ERANGE too
+// (C99 leaves that to the implementation; this library and the host agree), an exact subnormal and an
+// exact zero do not, and a value just below DBL_MIN that rounds up to it does not either.
+std_range_errors()
+    std_expect("sd", ["1.7976931348623157e308", "1.7976931348623158e308", "1.7976931348623159e308", "-1e309", "1e400",
+        "2.2250738585072014e-308", "2.2250738585072013e-308", "2.2250738585072012e-308", "2.22507385850720113605e-308", "1e-320",
+        "4.9406564584124654e-324", "2.4703282292062327e-324", "2.4703282292062328e-324", "1e-400", "-1e-400", "0e-400",
+        "0x1p-1074", "3e-324", "7e-324"], 20, std_range_errors_out)
+
+// Rounding is once, to nearest with ties to even, whatever the number of digits: each halfway point
+// below — between 1 and its successor, at the edge of the subnormals, between the two greatest doubles,
+// and between DBL_MAX and the overflow threshold — exactly, then with a nonzero digit 800 places on,
+// then with its last digit lowered and 800 nines after it. These strings have 760 to 1600 digits; past
+// 768 significant ones a digit only says whether anything follows.
+std_long_halfway_strings()
+    val ties = [exact_decimal(u8192(0x20_0000_0000_0001), -53), exact_decimal(u8192(0x20_0000_0000_0003), -53),
+        exact_decimal(1, -1075), exact_decimal(3, -1075), exact_decimal(u8192(0x3F_FFFF_FFFF_FFFF), -1075),
+        exact_decimal(u8192(0x3F_FFFF_FFFF_FFFD), 970), exact_decimal(u8192(0x3F_FFFF_FFFF_FFFF), 970)]
+    var inputs: Buf[string] = buf()
+
+    for i in 0..<ties.len
+        val t = ties[i]
+        // A fraction ends in 5 and goes on after its point; an integer (2^970 times an odd number) ends
+        // in an even digit and takes a point first.
+        val point = if t.contains(".") then "" else "."
+        val last = t[t.len - 1..<t.len]
+
+        inputs.push(t)
+        inputs.push(padded(t + point, "0", 800) + "1")
+        inputs.push(padded(t[0..<t.len - 1] + (if point == "" then "4" else s"${u8(last.bytes[0]) - u8('1')}") + point, "9", 800))
+
+    std_expect("sd", inputs.view(), 3, std_long_halfway_strings_out)
+end std_long_halfway_strings
+
+// Vern Paxson's hard inputs for double (A Program for Testing IEEE Decimal–Binary Conversion, 1991):
+// each lies very close to a halfway point, so it takes many digits to round, and the others close to the
+// edges of the exponent range.
+val paxsons_hard_cases = ["9e-265", "85e-37", "623e+100", "3571e+263", "81661e+153", "920657e-23", "4603285e-24",
+    "87575437e-309", "245540327e+122", "6138508396e+185", "83356057653e+193", "619534293513e+124", "2335141086879e+218",
+    "36167929443327e-159", "609610927149051e-255", "3743626360493413e-165", "94080055902682397e-242", "899810892172646163e+283",
+    "7120190517612959703e+120", "25188282901709339043e-252", "308984926168550152811e-52", "6372891218502368041059e+64",
+    "5e-20", "67e+14", "985e+15", "7693e-42", "55895e-16", "996622e-44", "7038531e-32", "60419369e-46", "702990899e-20",
+    "6930161142e-48", "25933168707e+13", "596428896559e+20", "3.4e-310", "2.2250738585072012e-308", "0.1", "0.3",
+    "9007199254740993", "9007199254740995", "1e23", "8.98846567431158e307", "4.940656458412465441765687928682213723651e-324"]
+
+// Round trips: a double printed with %.17g, %.20e or %a reads back as itself, for random doubles of
+// any exponent and of exponents near 1. Both libraries print and read, so the strings are compared too.
+std_round_trips_of_random_doubles()
+    val want = std_round_trips_of_random_doubles_out
+    var at: usize = 0
+
+    for (seed, wide, count, format) in [(11, true, 6, "%.17g"), (12, false, 30, "%.17g"), (13, false, 20, "%.20e"), (14, true, 40, "%a")]
+        val text = std_prelude + s"""
+            static uint64_t state = ${seed}u;
+            int main(void) {
+                int i = 0;
+                while (i < ${count}) {
+                    union { double d; uint64_t u; } x, y;
+                    char b[64];
+                    state = state * 6364136223846793005ull + 1442695040888963407ull;
+                    x.u = state;
+                    if (!${if wide then 1 else 0}) x.u = (x.u & 0x800FFFFFFFFFFFFFull) | ((uint64_t)(1023 - 64 + (int)((state >> 40) % 129)) << 52);
+                    if ((x.u >> 52 & 0x7FF) == 0x7FF) continue;
+                    sprintf(b, "${format}", x.d);
+                    y.d = strtod(b, 0);
+                    ps(b); putchar(' '); pd(y.u == x.u); nl();
+                    i++;
+                }
+                return 0;
+            }
+            """
+        val lines = want[at..<at + usize(count)]
+
+        // Every string read back as the double it was printed from.
+        for l in lines do assert(l.ends_with(" 1 "))
+
+        expect(text, lines_text(lines))
+        at += usize(count)
+
+    assert_eq(at, want.len)
+end std_round_trips_of_random_doubles
+
+// strtof rounds the decimal once into binary32: through a double it would round twice, and
+// 1.00000005960464477539062500000000001 — just above a float halfway point, but rounding to a double
+// that lies exactly on it — would come out 1.0 rather than 1.0000001.
+std_strtof_rounds_once()
+    val tie = exact_decimal(u8192(0x100_0001), -24)
+
+    std_expect("sf", ["1.00000005960464477539062500000000001", tie, padded(tie, "0", 800) + "1", padded(tie[0..<tie.len - 1] + "4", "9", 800),
+        "3.4028234663852886e38", "3.40282356e38", "3.40282357e38", "1e39", "1.17549435e-38", "1.17549421e-38", "1.1754942e-38",
+        "1.4e-45", "7e-46", "7.1e-46", "1e-46", "0x1.fffffep127", "0x1.ffffffp127", "0x1p-149", "0x1p-150", "0x1.000001p-150",
+        "0x1.fffffcp-127", "0.1", "16777217", "16777219", "-0", "inf", "nan", "1e", "0x"], 30, std_strtof_rounds_once_out)
+
+// -- the programs ---------------------------------------------------------------------------------
+
+std_correctly_rounded_against_exact_decimals()
+test("std_correctly_rounded_against_exact_decimals")
+std_the_forms_and_the_end_pointer()
+test("std_the_forms_and_the_end_pointer")
+std_hexadecimal_forms()
+test("std_hexadecimal_forms")
+std_range_errors()
+test("std_range_errors")
+std_long_halfway_strings()
+test("std_long_halfway_strings")
+std_expect("sd", paxsons_hard_cases, 15, std_paxsons_hard_cases_out)
+test("std_paxsons_hard_cases")
+std_round_trips_of_random_doubles()
+test("std_round_trips_of_random_doubles")
+std_strtof_rounds_once()
+test("std_strtof_rounds_once")
