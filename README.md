@@ -9,8 +9,8 @@ OS-free parts of `netinet/in.h` and `sys/socket.h`, `libgen.h`, `search.h`, `fnm
 `stdio.h` (`getline`, `asprintf`, memory streams) and `time.h` (`gmtime_r`, `strptime`, `timegm`) —
 and the POSIX functions over a port's system stubs: `unistd.h`'s `read`, `write`, `close`, `lseek`,
 `isatty`, `unlink`, `_exit` and `sleep`, `fcntl.h`'s `open` and `creat`, `stdio.h`'s `fileno` and
-`fdopen`, and `time.h`'s clocks and sleeps (`clock_gettime`, `clock_getres`, `clock_nanosleep`,
-`nanosleep`, C17's `timespec_get`) — written as a portable core and a port for each target. It is the C library of the
+`fdopen`, `time.h`'s clocks and sleeps (`clock_gettime`, `clock_getres`, `clock_nanosleep`,
+`nanosleep`, C17's `timespec_get`), and `sys/stat.h`'s `fstat`, `stat` and `lstat` — written as a portable core and a port for each target. It is the C library of the
 [Bitty8](https://github.com/sysl-lang/bitty8) toolchain, which carries it as a submodule at `libc/`
 and builds it as `libc.b8a`; Bitty8's `docs/libc.md` describes it as Bitty8 builds it, and its
 § Porting is the full account of what follows. Below, `docs/…`, `cc/…` and `libccheck/…` are paths
@@ -21,8 +21,8 @@ in the Bitty8 repository.
 | Directory | What is in it |
 | --- | --- |
 | `include/` | the public headers, portable templates: a `@NAME@` is written in by the port's sysroot builder — `int`'s width, the types of `size_t`, `intptr_t` and `int16_t`, the limits and scanf length modifiers that go with them, `BUFSIZ`, `FOPEN_MAX`, `FILENAME_MAX`, and `@CONFIG_HEADER@`, the port's configuration header |
-| `include/sys/`, `include/netinet/`, `include/arpa/` | POSIX's `sys/socket.h`, `netinet/in.h` and `arpa/inet.h`, the parts that need no system |
-| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/` | each header's functions, one to a file, with the internals only that header uses |
+| `include/sys/`, `include/netinet/`, `include/arpa/` | POSIX's `sys/socket.h`, `netinet/in.h` and `arpa/inet.h`, the parts that need no system, and `sys/stat.h`, a file's status |
+| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s) | each header's functions, one to a file, with the internals only that header uses |
 | `src/internal/` | what several headers share: `__fp.h`, `__stdio.h`, `__mica_pack.c`, `__mica_unpack.c`, `__mica_fpwork.c` |
 | `arch/bitty8/` | the Bitty8 port: `include/` (`errno.h`, `fcntl.h`, `setjmp.h`, `sys/b8stubs.h`), `src/__port.h`, `src/*.s` and `src/int32/`, and `tests/`, the port's own tests |
 | `tests/` | mica's own suite: `tests/<area>/<name>.c` and the exact output it must print, with the helpers' headers at the top, and `tests/gen/`, the sysl oracles that compute the expectations of the sweeps and vectors (`tests/README.md`) |
@@ -80,6 +80,14 @@ place:
   cannot be read). The core's reads `_time` or `_clock` until then, costing the processor the whole
   wait; a port's may be a sleep of its system's or a low-power wait. A program may define its own
   too.
+- **`__mica_fstat`**, the status `fstat`, `stat` and `lstat` give: `int __mica_fstat(int fd, struct
+  stat *st)` writes `*st` with the status of the file open at `fd` and answers 0, or answers an error
+  number (EBADF for an fd that is not open) with `*st` untouched; it may change `errno`, which `fstat`
+  restores on success and sets to the error number on failure. The core's learns what `_isatty` and
+  `_lseek` can say — a terminal is a character device, an fd that cannot seek a pipe, any other a
+  regular file whose size is the offset of its end, the offset set back where it was — and gives
+  fixed values for what they cannot (times 0, `st_nlink` 1, ids 0, mode 0644 for a file); a port
+  whose system keeps its files' status supplies its own. A program may define its own too.
 - **The inner loops** `__mica_halve12`, `__mica_quadruple` (printf's) and `__mica_big_mul10`,
   `__mica_big_mul125`, `__mica_big_sub`, `__mica_big_half` (strtod's), over the structs of
   `src/internal/__fp.h`.
@@ -171,7 +179,8 @@ family, `posix_memalign`, `reallocarray`, `qsort_r`, `getline` and `getdelim`, `
 the comparison of matches they share), `unistd.h`'s `getopt`, `read`, `write`, `close`, `lseek`,
 `isatty`, `unlink` and `sleep`, `fcntl.h` with `open` and `creat`, `stdio.h`'s `fileno` and
 `fdopen`, and `time.h`'s `gmtime_r`, `localtime_r`, `strptime`, C23's `timegm`, the clocks and
-sleeps with their wait, `__mica_wait_until`, and C17's `timespec_get`. Nothing is taken from PDCLib or
+sleeps with their wait, `__mica_wait_until`, C17's `timespec_get`, and `sys/stat.h` with `fstat`,
+`stat`, `lstat` and the status they share, `__mica_fstat`. Nothing is taken from PDCLib or
 any other library.
 
 ## License
