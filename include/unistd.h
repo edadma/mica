@@ -1,6 +1,6 @@
-/* POSIX.1-2024's unistd.h (docs/libc.md § Descriptors, § Command options): getopt and its four
-   variables, and the descriptor functions read, write, close, lseek, isatty, unlink and _exit, over the
-   port's system stubs. Each function and variable is its own member of the library, so a program
+/* POSIX.1-2024's unistd.h (docs/libc.md § Descriptors, § Command options, § Clocks and sleeping):
+   getopt and its four variables, the descriptor functions read, write, close, lseek, isatty, unlink
+   and _exit, over the port's system stubs, and sleep, over time.h's clock_nanosleep. Each function and variable is its own member of the library, so a program
    defining any of them keeps its own; _exit is the port's stub itself (sys/b8stubs.h on Bitty8). */
 #ifndef _UNISTD_H
 #define _UNISTD_H
@@ -47,5 +47,7 @@ off_t lseek(int fildes, off_t offset, int whence);
 int isatty(int fildes);
 int unlink(const char *path);
 void _exit(int status);
+
+unsigned sleep(unsigned seconds);
 
 #endif

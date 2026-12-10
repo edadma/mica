@@ -8,8 +8,9 @@ OS-free parts of `netinet/in.h` and `sys/socket.h`, `libgen.h`, `search.h`, `fnm
 (basic and extended regular expressions), `unistd.h`'s `getopt`, and the additions to `string.h`, `stdlib.h` (the environment, `drand48`, `posix_memalign`),
 `stdio.h` (`getline`, `asprintf`, memory streams) and `time.h` (`gmtime_r`, `strptime`, `timegm`) —
 and the POSIX functions over a port's system stubs: `unistd.h`'s `read`, `write`, `close`, `lseek`,
-`isatty`, `unlink` and `_exit`, `fcntl.h`'s `open` and `creat`, and `stdio.h`'s `fileno` and `fdopen` —
-written as a portable core and a port for each target. It is the C library of the
+`isatty`, `unlink`, `_exit` and `sleep`, `fcntl.h`'s `open` and `creat`, `stdio.h`'s `fileno` and
+`fdopen`, and `time.h`'s clocks and sleeps (`clock_gettime`, `clock_getres`, `clock_nanosleep`,
+`nanosleep`, C17's `timespec_get`) — written as a portable core and a port for each target. It is the C library of the
 [Bitty8](https://github.com/sysl-lang/bitty8) toolchain, which carries it as a submodule at `libc/`
 and builds it as `libc.b8a`; Bitty8's `docs/libc.md` describes it as Bitty8 builds it, and its
 § Porting is the full account of what follows. Below, `docs/…`, `cc/…` and `libccheck/…` are paths
@@ -46,7 +47,10 @@ A port supplies, as newlib's syscall layer does:
    the memory streams replace; `__port.h`'s `__MICA_SYS_INT` and `__MICA_SYS_UINT` name the stubs'
    word types for those pointers. `_exit` takes an `int`, as POSIX's `unistd.h` declares it: it is
    that function itself, and `unistd.h`'s `read`, `write`, `close`, `lseek`, `isatty` and `unlink`
-   and `fcntl.h`'s `open` and `creat` are the core's C over the others.
+   and `fcntl.h`'s `open` and `creat` are the core's C over the others, as `time.h`'s clocks are over
+   `_time` (`CLOCK_REALTIME`, whole seconds) and `_clock` (`CLOCK_MONOTONIC` and
+   `CLOCK_PROCESS_CPUTIME_ID`, the cycles over `__MICA_CYCLES_PER_SECOND`, which is from 2 to
+   18,446,744,073 so that the nanoseconds are exact).
 3. **`errno.h`**: `errno`, which the stubs store into, and the `E` numbers, `EBADF`, `EDOM`, `EINVAL`,
    `EMFILE`, `ENOMEM`, `ERANGE` and `ESPIPE` among them: every name POSIX.1-2024's `<errno.h>` defines,
    with Linux's numbers (EWOULDBLOCK is EAGAIN's, ENOTSUP EOPNOTSUPP's), and `strerror` has a message
@@ -68,6 +72,14 @@ place:
   wscanf family's, `__mica_wscan_float`.
 - **`__mica_wide_hook`** and **`__mica_scan_wide_hook`**: the same for the printf family's `%lc` and
   `%ls` (`__mica_format_wide`) and the scanf family's `%lc`, `%ls` and `%l[` (`__mica_scan_wide`).
+- **`__mica_wait_until`**, the wait `clock_nanosleep`, `nanosleep` and `sleep` make:
+  `int __mica_wait_until(clockid_t clock_id, const struct timespec *until)` returns once `clock_id`,
+  `CLOCK_REALTIME` or `CLOCK_MONOTONIC`, reads `*until` or later (an absolute time, `tv_sec` 0 or
+  more, `tv_nsec` within [0, 1e9); a relative request arrives as the clock's reading plus the
+  interval), answering 0, or an error number, which `clock_nanosleep` answers (EINVAL where the clock
+  cannot be read). The core's reads `_time` or `_clock` until then, costing the processor the whole
+  wait; a port's may be a sleep of its system's or a low-power wait. A program may define its own
+  too.
 - **The inner loops** `__mica_halve12`, `__mica_quadruple` (printf's) and `__mica_big_mul10`,
   `__mica_big_mul125`, `__mica_big_sub`, `__mica_big_half` (strtod's), over the structs of
   `src/internal/__fp.h`.
@@ -157,8 +169,9 @@ family, `posix_memalign`, `reallocarray`, `qsort_r`, `getline` and `getdelim`, `
 `vasprintf`, the memory streams, `endian.h`, `arpa/inet.h` with `netinet/in.h` and
 `sys/socket.h`, `libgen.h`, `search.h`, `fnmatch.h`, `regex.h` (its compiler, both its matchers and
 the comparison of matches they share), `unistd.h`'s `getopt`, `read`, `write`, `close`, `lseek`,
-`isatty` and `unlink`, `fcntl.h` with `open` and `creat`, `stdio.h`'s `fileno` and `fdopen`, and
-`time.h`'s `gmtime_r`, `localtime_r`, `strptime` and C23's `timegm`. Nothing is taken from PDCLib or
+`isatty`, `unlink` and `sleep`, `fcntl.h` with `open` and `creat`, `stdio.h`'s `fileno` and
+`fdopen`, and `time.h`'s `gmtime_r`, `localtime_r`, `strptime`, C23's `timegm`, the clocks and
+sleeps with their wait, `__mica_wait_until`, and C17's `timespec_get`. Nothing is taken from PDCLib or
 any other library.
 
 ## License

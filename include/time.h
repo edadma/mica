@@ -51,4 +51,30 @@ struct tm *localtime_r(const time_t *restrict timer, struct tm *restrict result)
 time_t timegm(struct tm *timeptr);
 char *strptime(const char *restrict buf, const char *restrict format, struct tm *restrict tm);
 
+/* POSIX.1-2024's clocks and sleeps, and C17's timespec_get (docs/libc.md § Clocks and sleeping). A
+   time as seconds and nanoseconds, tv_nsec from 0 to 999,999,999. */
+struct timespec {
+    time_t tv_sec;
+    long tv_nsec;
+};
+
+/* A clock: the calendar time, in whole seconds from the target's _time; the cycles since reset, from
+   its _clock, which never go back; and the processor time of the one process, the same cycles. */
+typedef int clockid_t;
+#define CLOCK_REALTIME 0
+#define CLOCK_MONOTONIC 1
+#define CLOCK_PROCESS_CPUTIME_ID 2
+
+/* clock_nanosleep's flag: the time is the clock's reading to wait for, not an interval. */
+#define TIMER_ABSTIME 1
+
+/* timespec_get's base: the calendar time, CLOCK_REALTIME's. */
+#define TIME_UTC 1
+
+int clock_gettime(clockid_t clock_id, struct timespec *tp);
+int clock_getres(clockid_t clock_id, struct timespec *res);
+int clock_nanosleep(clockid_t clock_id, int flags, const struct timespec *rqtp, struct timespec *rmtp);
+int nanosleep(const struct timespec *rqtp, struct timespec *rmtp);
+int timespec_get(struct timespec *ts, int base);
+
 #endif
