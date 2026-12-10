@@ -1,6 +1,8 @@
 // regcomp's and regexec's bounds (src/regex/__regex.h): a program of at most 8192 bytes, past it
 // REG_ESPACE (12) from regcomp; four "(a){255}" (2046 bytes each) and the end (1) leave 7 bytes, which
-// "bbb." fills exactly (three 2-byte characters and a 1-byte '.') and "bbbb" passes by one. The state
+// "bbb." fills exactly (three 2-byte characters and a 1-byte '.') and "bbbb" passes by one; with a
+// 32-bit int the heap the library's code leaves cannot hold the full program and regcomp's working
+// memory beside it, on any build, so there "bbb." too answers REG_ESPACE, from running out. The state
 // machine's tables hold at most 8192 slot values: past them regexec hands the pattern to the
 // backtracker, whose stack holds 1024 entries ("(a)*" takes 3 an iteration and 2 more: 340 a's fit,
 // 341 do not) and which takes at most 1,000,000 steps. Each line: regcomp's answer and re_nsub, then

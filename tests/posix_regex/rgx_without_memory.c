@@ -71,6 +71,7 @@ static void exec(const char *pat, int cf, const char *s, int ef, unsigned n, con
 static const regoff_t w1[] = { 1, 5, 1, 5, 1, 4, 1, 3, 1, 2 };
 static const regoff_t w2[] = { 0, 20, 18, 19 };
 static const regoff_t w3[] = { 0, 4, 2, 4, 2, 3 };
+static const regoff_t w4[] = { 0, 2, 1, 2 };
 int main(void) {
     ps("regex without memory"); en();
     mark = top;
@@ -83,5 +84,8 @@ int main(void) {
     // a repetition under the mirror rule (its tables of order, its iterations' copies of the slots)
     exec("((a{1,2}?)b?)*", REG_EXTENDED, "aaab", 0, 3, w3);
     exec("((a{1,2}?)b?)*", REG_EXTENDED, "aaab", RX_BT, 3, w3);
+    // the state machine alone (its REG_ESPACE not passed on): its new iterations' numbers and copies of
+    // the slots, grown as iterations end, failing in turn
+    exec("(a?\?)*", REG_EXTENDED, "aa", RX_VM, 2, w4);
     return 0;
 }

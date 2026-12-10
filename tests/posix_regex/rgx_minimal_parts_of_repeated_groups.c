@@ -29,6 +29,13 @@ int main(void) {
     t("(((a)|.)c*?){2}", E, "aa", 0);
     t("([ab]+?){0,2}?.[ab]", E, "cab", 0);
     t("(a|ab|b)*(c*?){2}", E, "ab", 0);
+    // a repetition of a repetition whose body is minimal: two ways through the copies end an iteration
+    // at one position, and the state machine compares the two new iterations themselves; the whole
+    // match is still the longest, the repetitions covering [0,1] so that (.) takes the second a
+    t("a?\?++()(.)", E, "aa", 0);
+    t("(a?\?+)+()(.)", E, "aa", 0);
+    t("((a?\?)+)+(.)", E, "aa", 0);
+    t("a?\?++(.)", E, "aa", 0);
     t1("(a{1,2}?){2}\\1", E, "aaaa", 0);
     t1("(a{1,2}?){2}\\1$", E, "aaaa", 0);
     return 0;

@@ -17,7 +17,11 @@ int main(void) {
     t("b", E, s, 0);
     t("(a*)b", E, s, 0);
     t("a{255}b", E, s, 0);
+    // 160 iterations after 140 c's: the backtracker's stack holds 3 entries an iteration and 2 more,
+    // 482 of its 512 (a 1024-entry stack, with a 32-bit int and no peephole pass, does not fit the heap)
+    memset(s, 'c', 140);
     t("(a)*b", E, s, 0);
+    memset(s, 'a', 140);
 #if INT_MAX == 32767
     if (!rc("(a){110}", E)) { rm(s, 2, RX_VM); ps("| "); rm(s, 2, 0); regfree(&rx); }
     en();

@@ -285,7 +285,11 @@ static void rank(struct vm *m, int x, regoff_t *out)
     }
 }
 
-/* The iteration the slots m->tmp end under the mirror rule, history slot k: a new history number. */
+/* The iteration the slots m->tmp end under the mirror rule, history slot k: a new history number. The
+   numbers stay below __MICA_RE_PAST: m->k is under 363 (the tables of order), and each number past it
+   has its own copy of the slots, at least 8 values (a repetition's body and the minimal one in it are
+   two records, besides the whole match's and the history's), so their count times 16 bytes or more
+   fits in a size_t, no wider than regoff_t (a ptrdiff_t): fewer than __MICA_RE_PAST / 8 + 1. */
 static void ended(struct vm *m, unsigned k)
 {
     struct fresh *f;
@@ -294,7 +298,7 @@ static void ended(struct vm *m, unsigned k)
 
     if (m->nfr == m->frcap) {
         cap = m->frcap * 2 + 8;
-        if (m->k + cap > (unsigned)__MICA_RE_PAST || !(f = realloc(m->fr, cap * sizeof *f))) {
+        if (!(f = realloc(m->fr, cap * sizeof *f))) {
             m->err = 1;
             return;
         }
