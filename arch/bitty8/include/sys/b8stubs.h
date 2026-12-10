@@ -4,7 +4,8 @@
 #ifndef _SYS_B8STUBS_H
 #define _SYS_B8STUBS_H
 
-/* The flags of _open: an access mode, then any of the rest. */
+/* The flags of _open: an access mode, then any of the rest. fcntl.h defines each with the same
+   spelling, so the two headers can be included together. */
 #define O_RDONLY 0
 #define O_WRONLY 1
 #define O_RDWR 2
@@ -33,7 +34,10 @@ __b8_word _rename(const char *old, const char *new);
    (all ones) with errno set where the target has no such clock. */
 long long _time(void);
 unsigned long long _clock(void);
-void _exit(__b8_word status);
+/* _exit takes an int at either width, as POSIX's unistd.h declares it, so the two headers agree: an
+   int travels low word first (docs/abi.md § The 32-bit int), so the stub reads its low word, the
+   16-bit status the exit service ends the program with, at the same place either way. */
+void _exit(int status);
 void _abort(void);
 void *_sbrk(__b8_word incr);
 

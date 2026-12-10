@@ -1,5 +1,5 @@
 /* Streams, formatted output and input, temporary files (C99 §7.19, docs/libc.md § Streams), and
-   POSIX.1-2024's memory streams, getline and asprintf. */
+   POSIX.1-2024's memory streams, getline, asprintf, fileno and fdopen. */
 #ifndef _STDIO_H
 #define _STDIO_H
 
@@ -144,5 +144,9 @@ int asprintf(char **restrict ptr, const char *restrict format, ...);
 int vasprintf(char **restrict ptr, const char *restrict format, __mica_va_list ap);
 FILE *fmemopen(void *restrict buf, size_t max_size, const char *restrict mode);
 FILE *open_memstream(char **bufp, size_t *sizep);
+
+/* POSIX.1-2024's functions of stdio.h over descriptors (docs/libc.md § Descriptors). */
+int fileno(FILE *stream);
+FILE *fdopen(int fildes, const char *mode);
 
 #endif
