@@ -43,4 +43,8 @@
 /* POSIX's greatest ssize_t (stdio.h): size_t's signed type, 16 bits at either width of int. */
 #define SSIZE_MAX 32767
 
+/* POSIX's greatest count in a regular expression's interval, \{m,n\} or {m,n} (regex.h): the least
+   POSIX allows. */
+#define RE_DUP_MAX 255
+
 #endif
