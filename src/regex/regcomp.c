@@ -196,8 +196,11 @@ static unsigned short *keys(struct cc *c, unsigned *nkey, unsigned *nhist)
     unsigned short *w, *key, *par, *last, *stk, *lm, *hist, *col;
     unsigned char *mk;
 
-    if (!(key = malloc((8 * n + 2) * sizeof *key)))
+    for (r = 0; r < n; r++)
+        h += (c->dir[r] & 2) != 0;
+    if (!(key = malloc((4 * n + 2 + 4 * h) * sizeof *key)))
         return NULL;
+    h = 0;
     hist = key + 3 * n + 2;
     col = hist + n;
     if (!(w = malloc(4 * (n + 1) * sizeof *w + n + 1))) {

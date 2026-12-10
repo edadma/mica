@@ -94,7 +94,7 @@ static int compare(void *ctx, unsigned i, const regoff_t *x, const regoff_t *y)
 static int keep(struct hist *h)
 {
     regoff_t *a;
-    unsigned n = h->cur.cap;
+    unsigned n = h->cur.top;
 
     if (h->best.cap < n) {
         if (!(a = realloc(h->best.val, 2 * n * sizeof *a)))
