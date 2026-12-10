@@ -15,9 +15,18 @@
    made a state better, which a loop's jump does once at most at one position: an iteration after it
    would be empty, which R_LOOP refuses. Then each state that takes a byte moves on with it.
 
-   Memory per match: two tables of the states' slots, 2 x states x (2 nrec + 2) values, refused past
-   __MICA_RE_VM_MAX with REG_ESPACE; per instruction two 16-bit numbers; two bytes per state. */
+   A repetition's history (__regex.h's HIST key) is held as a rank: before each position the
+   histories of the live partial matches, and of the best match found, are put in order and numbered
+   1, 2, ... times a step, the empty one 0; a body starting again adds 1, which places the longer list
+   just after the one it grew from and before every other. The step is one more than the most times
+   one body can start at one position (its copies in the program); past regoff_t's range, (states + 2)
+   x step, regexec answers REG_ESPACE.
+
+   Memory per match: two tables of the states' slots, 2 x states x (2 nrec + 2 + histories) values,
+   refused past __MICA_RE_VM_MAX with REG_ESPACE; states + 1 more values to rank them in; per
+   instruction two 16-bit numbers; two bytes per state. */
 #include <regex.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include "__regex.h"
@@ -28,8 +37,8 @@ struct vm {
     const struct __mica_re *re;
     unsigned short *pcs;  /* per instruction: where it is */
     unsigned short *base; /* per instruction: its first state; then the number of states */
-    unsigned n, w;
-    regoff_t *lab[2], *tmp;
+    unsigned n, w, ws, step; /* step: the ranks' spacing */
+    regoff_t *lab[2], *tmp, *buf;
     unsigned char *on[2];
     int again;
 };
@@ -62,11 +71,58 @@ static void offer(struct vm *m, int x, unsigned t, const regoff_t *v, unsigned f
 {
     regoff_t *d = m->lab[x] + (size_t)t * m->w;
 
-    if (!(m->on[x][t] & LIVE) || __mica_re_better(m->re, v, d)) {
+    if (!(m->on[x][t] & LIVE) || __mica_re_better(m->re, v, d, NULL, NULL)) {
         memcpy(d, v, m->w * sizeof *v);
         m->on[x][t] = LIVE | DIRTY;
         if (t <= from)
             m->again = 1;
+    }
+}
+
+/* The live partial match of table x at state t, or, for t the number of states, out (NULL when there is
+   no match yet). */
+static regoff_t *slots(struct vm *m, int x, unsigned t, regoff_t *out)
+{
+    if (t == m->base[m->n])
+        return out;
+    return (m->on[x][t] & LIVE) ? m->lab[x] + (size_t)t * m->w : NULL;
+}
+
+/* Table x's histories, and out's, ranked afresh: each made a multiple of m->step by its place among the
+   distinct ones, the empty history (0) kept 0, so that the iterations one position adds (fewer than
+   m->step) cannot reach the next. */
+static void rank(struct vm *m, int x, regoff_t *out)
+{
+    unsigned j, t, n, i, lo, hi, col, moved;
+    regoff_t *v, h, *b = m->buf;
+
+    for (j = 0; j < m->re->nhist; j++) {
+        col = m->ws + j;
+        n = moved = 0;
+        for (t = 0; t <= m->base[m->n]; t++) {
+            if (!(v = slots(m, x, t, out)) || !(h = v[col]))
+                continue;
+            for (i = n++; i > 0 && b[i - 1] > h; i--)
+                b[i] = b[i - 1];
+            b[i] = h;
+            moved |= h % m->step != 0;
+        }
+        if (!moved)
+            continue;
+        for (i = lo = 0; i < n; i++)
+            if (!lo || b[i] != b[lo - 1])
+                b[lo++] = b[i];
+        n = lo;
+        for (t = 0; t <= m->base[m->n]; t++) {
+            if (!(v = slots(m, x, t, out)) || !(h = v[col]))
+                continue;
+            for (lo = 0, hi = n - 1; lo < hi;)
+                if (b[i = (lo + hi) / 2] < h)
+                    lo = i + 1;
+                else
+                    hi = i;
+            v[col] = (regoff_t)((lo + 1) * m->step);
+        }
     }
 }
 
@@ -90,7 +146,13 @@ static void closure(struct vm *m, int x, const unsigned char *s, regoff_t pos, r
                 switch (*p) {
                 case R_SAVE:
                     memcpy(m->tmp, v, m->w * sizeof *v);
-                    m->tmp[get16(p + 1)] = pos;
+                    m->tmp[k = get16(p + 1)] = pos;
+                    if (!(k & 1) && (k = m->re->hist[k / 2]) != 0xFFFFu) {
+                        if (!(k & 0x8000u))
+                            m->tmp[k] = 0;
+                        else if (v[get16(p + 1)] >= 0)
+                            m->tmp[k & 0x7FFFu]++;
+                    }
                     offer(m, x, m->base[o + 1], m->tmp, t);
                     break;
                 case R_RESET:
@@ -139,7 +201,9 @@ int __mica_re_vm(const struct __mica_re *re, const unsigned char *s, regoff_t le
 
     memset(&m, 0, sizeof m);
     m.re = re;
-    m.w = 2u * re->nrec + 2;
+    m.ws = 2u * re->nrec + 2;
+    m.w = m.ws + re->nhist;
+    m.step = 1;
     for (pc = 0;; pc += code[pc] == R_STAR ? 5 + lengths[code[pc + 5]] : lengths[code[pc]]) {
         m.n++;
         if (code[pc] == R_MATCH)
@@ -164,29 +228,41 @@ int __mica_re_vm(const struct __mica_re *re, const unsigned char *s, regoff_t le
             goto space;
     }
     m.base[m.n] = (unsigned short)states;
-    if (!(m.lab[0] = malloc((2 * states + 1) * m.w * sizeof *v)) || !(m.on[0] = malloc(2 * states)))
+    for (c = 0; c < re->nhist; c++) {
+        for (cap = 0, o = 0; o < m.n; o++)
+            if (code[pc = m.pcs[o]] == R_SAVE && re->hist[get16(code + pc + 1) / 2] == ((m.ws + c) | 0x8000u)
+                && !(code[pc + 1] & 1))
+                cap++;
+        if (cap >= m.step)
+            m.step = cap + 1;
+    }
+    if ((states + 2) * m.step > PTRDIFF_MAX)
+        goto space;
+    if (!(m.lab[0] = malloc(((2 * states + 1) * m.w + states + 1) * sizeof *v)) || !(m.on[0] = malloc(2 * states)))
         goto space;
     m.lab[1] = m.lab[0] + states * m.w;
     m.tmp = m.lab[1] + states * m.w;
+    m.buf = m.tmp + m.w;
     m.on[1] = m.on[0] + states;
     memset(m.on[0], 0, states);
     for (pos = 0;; pos++) {
+        rank(&m, x, result ? NULL : out);
         if (result) {
             for (o = 0; o < m.w; o++)
-                m.tmp[o] = -1;
-            m.tmp[m.w - 2] = pos;
+                m.tmp[o] = o < m.ws ? -1 : 0;
+            m.tmp[m.ws - 2] = pos;
             offer(&m, x, 0, m.tmp, 0);
         }
         closure(&m, x, s, pos, len, eflags);
         t = m.base[m.n - 1];
         if (m.on[x][t] & LIVE) {
             v = m.lab[x] + (size_t)t * m.w;
-            v[m.w - 1] = pos;
+            v[m.ws - 1] = pos;
             if (quick) {
                 result = 0;
                 break;
             }
-            if (result || __mica_re_better(re, v, out)) {
+            if (result || __mica_re_better(re, v, out, NULL, NULL)) {
                 memcpy(out, v, m.w * sizeof *v);
                 result = 0;
             }
@@ -203,7 +279,7 @@ int __mica_re_vm(const struct __mica_re *re, const unsigned char *s, regoff_t le
             for (c = 0; c <= cap; c++) {
                 t = m.base[o] + c;
                 v = m.lab[x] + (size_t)t * m.w;
-                if (!(m.on[x][t] & LIVE) || (!result && v[m.w - 2] > out[m.w - 2]))
+                if (!(m.on[x][t] & LIVE) || (!result && v[m.ws - 2] > out[m.ws - 2]))
                     continue;
                 if (*p != R_STAR) {
                     if (__mica_re_one(p, s[pos], re->cflags)) {

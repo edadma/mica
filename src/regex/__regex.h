@@ -15,7 +15,13 @@
    earlier start; an END key: a later end; a SPAN key: a shorter span. The first key on which two
    matches differ decides. The list goes through the records in pattern order, each with its START;
    a minimal repetition then has its SPAN; any other record its END, except one holding a minimal
-   repetition, whose END waits until the keys of the last of its parts holding one are done.
+   repetition, whose END waits until the keys of the last of its parts holding one are done. A
+   repetition whose atom is copied, and whose body holds no minimal repetition, then has a HIST key:
+   the ends of its iterations before the last, compared in order, the later the better, and, where one
+   list runs out first, the shorter the better (an iteration ending where the one before did adds
+   nothing, XBD 9.3.6). So the iterations, from left to right, are each the longest the whole match
+   allows, and the last is what the slots hold. Such a history is kept in a slot past the whole match's
+   (struct __mica_re's hist), emptied where the repetition starts and grown where its body starts again.
    So the whole match is the longest, and each subexpression from left to right the longest the ones
    before it allow, unless a minimal repetition lies within: then every minimal repetition within, and
    each part up to the last of them in turn, comes before the length of what holds them. POSIX.1-2024
@@ -26,8 +32,14 @@
    the program and the string, whatever follows treats them alike, so the better of the two now is the
    better whatever follows. What follows can only overwrite a record by running its repetition again,
    which overwrites every record within it, and every key after those on the list then names a record
-   still open (whose end both will get alike) or one not yet reached. So the state machine keeps one
-   partial match per place (__mica_re_vm.c), and the backtracker's best match is the same one. */
+   still open (whose end both will get alike) or one not yet reached. A HIST key keeps it too: of two
+   partial matches inside the same iteration, the one whose earlier iterations end later where they
+   first differ, or which has fewer where one list is the start of the other, is the better whatever
+   the iteration still open goes on to match. A body holding a minimal repetition has no HIST key: its
+   iterations rank by their minimal parts, which no list of ends tells, and in a loop which of two is
+   the better would hang on whether the iteration still open ends empty, so it keeps the last
+   iteration starting earliest. So the state machine keeps one partial match per place
+   (__mica_re_vm.c), and the backtracker's best match is the same one. */
 #ifndef __MICA_REGEX_H
 #define __MICA_REGEX_H
 
@@ -69,7 +81,7 @@ enum {
 #define __MICA_RE_FOREVER 0xFFFFu
 
 /* The kinds of key in a comparison list, in a key's low two bits above the record's number. */
-enum { K_START, K_END, K_SPAN };
+enum { K_START, K_END, K_SPAN, K_HIST };
 
 /* Not for programs: eflags bits a test sets to make regexec use one matcher. __MICA_REG_VM: the state
    machine alone, its REG_ESPACE not passed on to the backtracker. The state machine cannot follow a
@@ -82,13 +94,17 @@ struct __mica_re {
     unsigned short *map;   /* subexpression i's record, for i from 1 to re_nsub */
     unsigned char *dir;    /* per record: 1 for a minimal repetition */
     unsigned short *order; /* the comparison's keys, record << 2 | kind */
-    unsigned short nrec, nkey;
+    unsigned short *hist;  /* per record: a repetition's history slot, a body's with 0x8000; 0xFFFF none */
+    unsigned short nrec, nkey, nhist;
     unsigned char bref;    /* 1 when the program holds a back-reference */
     int cflags;
 };
 
-/* Whether the match with the slots x (2 nrec + 2 of them) is better than the one with y. */
-int __mica_re_better(const struct __mica_re *re, const regoff_t *x, const regoff_t *y);
+/* Whether the match with the slots x (2 nrec + 2 + nhist of them) is better than the one with y. Two
+   histories are compared by hc(ctx, x's, y's), above 0 when x's is the better, below when y's; with hc
+   NULL a history is a rank, the lower the better. */
+int __mica_re_better(const struct __mica_re *re, const regoff_t *x, const regoff_t *y,
+                     int (*hc)(void *, regoff_t, regoff_t), void *ctx);
 
 /* The best leftmost match of re in s, of length len, into the 2 nrec + 2 slots out; with `quick`, any
    match, out untouched. 0, REG_NOMATCH or REG_ESPACE. */

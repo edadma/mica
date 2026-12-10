@@ -181,22 +181,23 @@ static void repeat(struct cc *c, struct frame *f, unsigned mn, unsigned mx, int 
     }
     if (c->err)
         return;
-    c->dir[r] = (unsigned char)mini;
+    c->dir[r] = (unsigned char)(mini | (f->kind == A_ONE ? 0 : 2));
     f->kind = A_MANY;
 }
 
-/* The comparison's keys for the finished program (__regex.h), their number into *nkey; NULL without
-   memory.
+/* The comparison's keys for the finished program (__regex.h), their number into *nkey, followed by
+   the n records' history slots, their number into *nhist; NULL without memory.
    Which record holds which comes from the program: the records' R_SAVEs nest as their text does. A
    record no R_SAVE names (one repeated zero times) never takes part and has no key. */
-static unsigned short *keys(struct cc *c, unsigned *nkey)
+static unsigned short *keys(struct cc *c, unsigned *nkey, unsigned *nhist)
 {
-    unsigned n = c->nrec, i, r, s, top = 0, k = 0;
-    unsigned short *w, *key, *par, *last, *stk, *lm;
+    unsigned n = c->nrec, i, r, s, top = 0, k = 0, h = 0;
+    unsigned short *w, *key, *par, *last, *stk, *lm, *hist;
     unsigned char *mk;
 
-    if (!(key = malloc(2 * (n + 1) * sizeof *key)))
+    if (!(key = malloc((4 * n + 2) * sizeof *key)))
         return NULL;
+    hist = key + 3 * n + 2;
     if (!(w = malloc(4 * (n + 1) * sizeof *w + n + 1))) {
         free(key);
         return NULL;
@@ -209,7 +210,9 @@ static unsigned short *keys(struct cc *c, unsigned *nkey)
     for (r = 0; r <= n; r++) {
         par[r] = NONE;
         last[r] = lm[r] = (unsigned short)r;
-        mk[r] = r < n && c->dir[r];
+        mk[r] = r < n && (c->dir[r] & 1);
+        if (r < n)
+            hist[r] = NONE;
     }
     stk[top++] = (unsigned short)n;
     for (i = 0; i < c->len; i += c->code[i] == R_STAR ? 5 + lengths[c->code[i + 5]] : lengths[c->code[i]])
@@ -243,17 +246,25 @@ static unsigned short *keys(struct cc *c, unsigned *nkey)
         while (top && r > lm[stk[top - 1]])
             key[k++] = (unsigned short)(stk[--top] << 2 | K_END);
         key[k++] = (unsigned short)(r << 2 | K_START);
-        if (c->dir[r])
+        if (c->dir[r] & 1)
             key[k++] = (unsigned short)(r << 2 | K_SPAN);
         else if (!mk[r])
             key[k++] = (unsigned short)(r << 2 | K_END);
-        else
+        else {
             stk[top++] = (unsigned short)r;
+            continue;
+        }
+        if ((c->dir[r] & 2) && !mk[r + 1]) {
+            key[k++] = (unsigned short)(r << 2 | K_HIST);
+            hist[r] = (unsigned short)(2 * n + 2 + h);
+            hist[r + 1] = (unsigned short)(2 * n + 2 + h++) | 0x8000u;
+        }
     }
     while (top)
         key[k++] = (unsigned short)(stk[--top] << 2 | K_END);
     free(w);
     *nkey = k;
+    *nhist = h;
     return key;
 }
 
@@ -375,7 +386,7 @@ int regcomp(regex_t *restrict preg, const char *restrict pattern, int cflags)
     struct frame *fr = NULL, *f;
     struct __mica_re *re;
     const char *p = pattern;
-    unsigned top = 0, cap = 0, i, q, mn, mx;
+    unsigned top = 0, cap = 0, i, q, nh, mn, mx;
     unsigned short *m, *order = NULL;
     int ere = cflags & REG_EXTENDED, ch, esc, t, mini, bref = 0;
 
@@ -557,7 +568,7 @@ int regcomp(regex_t *restrict preg, const char *restrict pattern, int cflags)
     free(fr);
     if (!c.err && !(c.map || (c.map = malloc(sizeof *c.map))))
         c.err = REG_ESPACE;
-    if (!c.err && !(order = keys(&c, &q)))
+    if (!c.err && !(order = keys(&c, &q, &nh)))
         c.err = REG_ESPACE;
     if (!c.err && !(re = malloc(sizeof *re))) {
         free(order);
@@ -574,6 +585,8 @@ int regcomp(regex_t *restrict preg, const char *restrict pattern, int cflags)
     re->dir = c.dir;
     re->order = order;
     re->nkey = (unsigned short)q;
+    re->hist = order + 3 * c.nrec + 2;
+    re->nhist = (unsigned short)nh;
     re->bref = (unsigned char)bref;
     re->nrec = (unsigned short)c.nrec;
     re->cflags = cflags;

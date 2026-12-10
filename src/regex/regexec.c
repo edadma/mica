@@ -1,7 +1,7 @@
 /* regexec: the leftmost match of a program regcomp compiled (__regex.h), the best of those starting
    there by the comparison regcomp's key list makes (POSIX.1-2024 XBD 9.1 and regexec: the longest,
-   each subexpression the leftmost-longest the ones before it allow, a minimal repetition the
-   shortest).
+   each subexpression the leftmost-longest the ones before it allow, a repeated one's iterations each
+   the longest from left to right, a minimal repetition the shortest).
 
    A program without a back-reference runs on the state machine (__mica_re_vm.c), in time linear in the
    string's length; one with a back-reference on the backtracker (__mica_re_bt.c), which can take time
@@ -25,9 +25,11 @@ int __mica_re_one(const unsigned char *a, int ch, int cflags)
     return a[1 + (ch >> 3)] >> (ch & 7) & 1;
 }
 
-int __mica_re_better(const struct __mica_re *re, const regoff_t *x, const regoff_t *y)
+int __mica_re_better(const struct __mica_re *re, const regoff_t *x, const regoff_t *y,
+                     int (*hc)(void *, regoff_t, regoff_t), void *ctx)
 {
     unsigned i, k;
+    int d;
     regoff_t xs, ys, xe, ye;
 
     for (i = 0; i < re->nkey; i++) {
@@ -49,9 +51,15 @@ int __mica_re_better(const struct __mica_re *re, const regoff_t *x, const regoff
             if (xe != ye)
                 return xe > ye;
             break;
-        default:
+        case K_SPAN:
             if (xe - xs != ye - ys)
                 return xe - xs < ye - ys;
+            break;
+        default:
+            k = re->hist[k / 2];
+            d = hc ? hc(ctx, x[k], y[k]) : (x[k] < y[k]) - (x[k] > y[k]);
+            if (d)
+                return d > 0;
         }
     }
     return 0;
@@ -61,7 +69,7 @@ int regexec(const regex_t *restrict preg, const char *restrict string, size_t nm
             int eflags)
 {
     const struct __mica_re *re = preg->__re_prog;
-    unsigned w = 2u * re->nrec + 2, i;
+    unsigned w = 2u * re->nrec + 2 + re->nhist, i;
     int quick = (re->cflags & REG_NOSUB) || !nmatch, result;
     size_t n = strlen(string);
     regoff_t len = (regoff_t)n, *out;
@@ -74,8 +82,8 @@ int regexec(const regex_t *restrict preg, const char *restrict string, size_t nm
              && !(eflags & __MICA_REG_VM))
         result = __mica_re_bt(re, (const unsigned char *)string, len, eflags, quick, out);
     if (!result && !quick) {
-        pmatch[0].rm_so = out[w - 2];
-        pmatch[0].rm_eo = out[w - 1];
+        pmatch[0].rm_so = out[2 * re->nrec];
+        pmatch[0].rm_eo = out[2 * re->nrec + 1];
         for (i = 1; i < nmatch; i++)
             if (i <= preg->re_nsub) {
                 pmatch[i].rm_so = out[2 * re->map[i]];
