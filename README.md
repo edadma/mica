@@ -44,7 +44,9 @@ A port supplies, as newlib's syscall layer does:
    the memory streams replace; `__port.h`'s `__MICA_SYS_INT` and `__MICA_SYS_UINT` name the stubs'
    word types for those pointers.
 3. **`errno.h`**: `errno`, which the stubs store into, and the `E` numbers, `EBADF`, `EDOM`, `EINVAL`,
-   `EMFILE`, `ENOMEM`, `ERANGE` and `ESPIPE` among them.
+   `EMFILE`, `ENOMEM`, `ERANGE` and `ESPIPE` among them: every name POSIX.1-2024's `<errno.h>` defines,
+   with Linux's numbers (EWOULDBLOCK is EAGAIN's, ENOTSUP EOPNOTSUPP's), and `strerror` has a message
+   for each.
 4. **`setjmp.h`, `setjmp` and `longjmp`.**
 5. **The header templates' values** and the configuration header.
 6. **The second names**: the `long double` forms of `math.h`'s functions and `strtold`, `nearbyint`,
