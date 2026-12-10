@@ -3,7 +3,7 @@
    long the string or the pattern.
 
    From each starting position in turn, every match is found; the first starting position with any wins
-   (POSIX.1-2024 XBD 9.1), and of its matches the best by __mica_re_better is the answer. With `quick`
+   (POSIX.1-2024 XBD 9.1), and of its matches the best by __mica_re_cmp is the answer. With `quick`
    the first match found is enough.
 
    The stack holds three kinds of entry: a choice (where to go on from, and at what position), a slot's
@@ -12,10 +12,11 @@
    taking more than __MICA_RE_STEP_MAX steps, a step being an instruction run or an entry taken back:
    trying every way can take time exponential in the string's length.
 
-   A repetition's history (__regex.h's HIST key) is a list of nodes, one per iteration ended, each
-   added with the undo of its body's start, so the nodes never outnumber the stack's entries; the
-   start of the repetition's own undo puts back the history it emptied. The best match's lists are
-   copied out, at most as many values again. */
+   A repetition's history (__regex.h's HIST key) is a list of nodes, one per iteration, each added
+   with the undo of its body's start (an iteration's end) or, under the mirror rule, of its body's end
+   (the iteration's slots, copied whole), so the nodes never outnumber the stack's entries; the start
+   of the repetition's own undo puts back the history it emptied. The best match's nodes are copied
+   out whole, at most as many values again. */
 #include <ctype.h>
 #include <regex.h>
 #include <stdlib.h>
@@ -36,59 +37,87 @@ struct stack {
     unsigned sp, cap;
 };
 
-/* The iterations' histories (__regex.h): a history slot holds -1 for none or its last node in `val` and
-   `prev`, which grow and shrink with the stack (a node's undo is above it); the best match's histories
-   are copied into `best`, each a count followed by the positions in order. */
-struct hist {
-    regoff_t *val, *prev, *best;
-    unsigned top, cap, btop, bcap;
+/* The nodes of the histories: node i follows node prev[i] (-1: the first) and holds val[i], an
+   iteration's end or, under the mirror rule, where its copy of the slots starts in `all`. All of them
+   grow and shrink with the stack (a node's undo is above it). */
+struct nodes {
+    regoff_t *val, *prev, *all;
+    unsigned top, cap, atop, acap;
 };
 
-/* x, a history of the current match, against y, one of the best: positions compared in order, the
-   later the better; when one runs out first, the shorter is the better. */
-static int compare(void *ctx, regoff_t x, regoff_t y)
+/* The current match's nodes (cur) and the best match's (best), copied whole. */
+struct hist {
+    const struct __mica_re *re;
+    struct nodes cur, best;
+};
+
+/* The history of key i in x, slots of the current match (or a node's copy of them), against the one in
+   y, the best match's: iteration by iteration from the first, the first that differs deciding, then by
+   which runs out first (__regex.h). */
+static int compare(void *ctx, unsigned i, const regoff_t *x, const regoff_t *y)
 {
     struct hist *h = ctx;
-    regoff_t *b = h->best + y, nb = *b, nx = 0, i, k, d = 0;
+    const struct __mica_re *re = h->re;
+    unsigned k = re->hist[re->order[i] >> 2], c = k - 2u * re->nrec - 2, body = (re->col[4 *c] & 0x7FFFu) + 1;
+    regoff_t a = x[k], b = y[k], lx = 0, ly = 0, n, more = -1;
+    int d = 0, e, mirror = re->col[4 *c] >> 15;
+    const struct nodes *p = &h->best;
 
-    for (i = x; i >= 0; i = h->prev[i])
-        nx++;
-    for (i = x, k = nx; i >= 0; i = h->prev[i])
-        if (--k < nb && h->val[i] != b[1 + k])
-            d = h->val[i] > b[1 + k] ? 1 : -1;
-    if (d)
+    for (n = a; n >= 0; n = h->cur.prev[n])
+        lx++;
+    for (n = b; n >= 0; n = h->best.prev[n])
+        ly++;
+    for (n = lx; n > ly; n--) {
+        p = &h->cur;
+        a = h->cur.prev[more = a];
+    }
+    for (n = ly; n > lx; n--)
+        b = h->best.prev[more = b];
+    for (; a >= 0; a = h->cur.prev[a], b = h->best.prev[b]) {
+        if (mirror)
+            e = __mica_re_cmp(re, h->cur.all + h->cur.val[a], h->best.all + h->best.val[b], re->col[4 *c + 1],
+                              re->col[4 *c + 2], compare, h);
+        else
+            e = (h->cur.val[a] > h->best.val[b]) - (h->cur.val[a] < h->best.val[b]);
+        if (e)
+            d = e;
+    }
+    if (d || lx == ly)
         return d;
-    return (nx < nb) - (nx > nb);
+    if (!mirror)
+        return lx < ly ? 1 : -1;
+    e = p->all[p->val[more] + 2 * body] != p->all[p->val[more] + 2 * body + 1];
+    return (e == (p == &h->cur)) * 2 - 1;
 }
 
-/* The current match's histories copied into h->best for out; 0 without memory. */
-static int keep(struct hist *h, const struct __mica_re *re, const regoff_t *slot, regoff_t *out)
+/* The current match's nodes copied whole for out; 0 without memory. */
+static int keep(struct hist *h)
 {
-    unsigned j, ws = 2u * re->nrec + 2, need = h->top + re->nhist;
-    regoff_t i, n, *b;
+    regoff_t *a;
+    unsigned n = h->cur.cap;
 
-    if (need > h->bcap) {
-        if (!(b = realloc(h->best, need * sizeof *b)))
+    if (h->best.cap < n) {
+        if (!(a = realloc(h->best.val, 2 * n * sizeof *a)))
             return 0;
-        h->best = b;
-        h->bcap = need;
+        h->best.val = a;
+        h->best.prev = a + n;
+        h->best.cap = n;
     }
-    h->btop = 0;
-    for (j = 0; j < re->nhist; j++) {
-        for (n = 0, i = slot[ws + j]; i >= 0; i = h->prev[i])
-            n++;
-        out[ws + j] = (regoff_t)h->btop;
-        b = h->best + h->btop;
-        *b = n;
-        h->btop += (unsigned)n + 1;
-        for (i = slot[ws + j]; i >= 0; i = h->prev[i])
-            b[n--] = h->val[i];
+    if (h->best.acap < h->cur.atop) {
+        if (!(a = realloc(h->best.all, h->cur.atop * sizeof *a)))
+            return 0;
+        h->best.all = a;
+        h->best.acap = h->cur.atop;
     }
+    memcpy(h->best.val, h->cur.val, h->cur.top * sizeof *a);
+    memcpy(h->best.prev, h->cur.prev, h->cur.top * sizeof *a);
+    memcpy(h->best.all, h->cur.all, h->cur.atop * sizeof *a);
     return 1;
 }
 
-/* A node of value v after the one at p, its index; -1 without room. */
-static regoff_t node(struct hist *h, regoff_t v, regoff_t p)
+/* A node of value v after the one at p, its index; -1 without room. With w, v is ignored: the node
+   holds a copy of the w slots s. */
+static regoff_t node(struct nodes *h, regoff_t v, regoff_t p, const regoff_t *s, unsigned w)
 {
     regoff_t *a;
 
@@ -99,6 +128,17 @@ static regoff_t node(struct hist *h, regoff_t v, regoff_t p)
         h->val = a;
         h->cap = h->cap ? h->cap * 2 : 32;
         h->prev = a + h->cap;
+    }
+    if (w) {
+        if (h->atop + w > h->acap) {
+            if (!(a = realloc(h->all, (h->acap * 2 + w) * sizeof *a)))
+                return -1;
+            h->all = a;
+            h->acap = h->acap * 2 + w;
+        }
+        memcpy(h->all + h->atop, s, w * sizeof *a);
+        v = (regoff_t)h->atop;
+        h->atop += w;
     }
     h->val[h->top] = v;
     h->prev[h->top] = p;
@@ -134,21 +174,23 @@ int __mica_re_bt(const struct __mica_re *re, const unsigned char *s, regoff_t le
 {
     static const unsigned char lengths[] = __MICA_RE_LENGTHS;
     const unsigned char *code = re->code, *p;
-    unsigned ws = 2u * re->nrec + 2, w = ws + re->nhist, pc, i, k, h;
-    int cf = re->cflags, result = REG_NOMATCH;
+    unsigned ws = 2u * re->nrec + 2, w = ws + 2u * re->nhist, pc, i, k, h;
+    int cf = re->cflags, result = REG_NOMATCH, mirror = 0;
     regoff_t at, pos, so, n, *slot;
-    struct hist hs = { NULL, NULL, NULL, 0, 0, 0, 0 };
+    struct hist hs;
     unsigned long steps = 0;
     struct stack st = { NULL, 0, 0 };
     struct entry *e;
 
+    memset(&hs, 0, sizeof hs);
+    hs.re = re;
     if (!(slot = malloc(w * sizeof *slot)))
         return REG_ESPACE;
     for (at = 0; result; at++) {
         for (i = 0; i < w; i++)
             slot[i] = -1;
         slot[ws - 2] = at;
-        hs.top = 0;
+        hs.cur.top = hs.cur.atop = 0;
         pc = 0;
         pos = at;
         st.sp = 0;
@@ -195,18 +237,41 @@ int __mica_re_bt(const struct __mica_re *re, const unsigned char *s, regoff_t le
                 continue;
             case R_SAVE:
                 k = get16(p + 1);
-                h = (k & 1) ? 0xFFFFu : re->hist[k / 2];
-                n = h == 0xFFFFu ? 0 : (h & 0x8000u) ? slot[k] >= 0 : slot[h] + 3;
+                h = re->hist[k / 2];
+                n = 0;
+                if (h != 0xFFFFu) {
+                    i = (h & 0x7FFFu) - ws;
+                    mirror = re->col[4 * i] >> 15;
+                    i = (h & 0x7FFFu) + re->nhist;
+                    so = slot[i];
+                    if (!(h & 0x8000u)) {
+                        if (!(k & 1)) {
+                            n = slot[h] + 3;
+                            so = mirror ? 0 : so;
+                        }
+                    } else if (!mirror)
+                        n = !(k & 1) && slot[k] >= 0;
+                    else if (k & 1) {
+                        n = so >= re->col[4 * (i - re->nhist - ws) + 3] && slot[k - 1] == pos ? 0 : 1;
+                        if (so < re->col[4 * (i - re->nhist - ws) + 3])
+                            so++;
+                    }
+                    if (so != slot[i]) {
+                        if (!push(&st, E_UNDO, i, slot[i], 0))
+                            goto space;
+                        slot[i] = so;
+                    }
+                }
                 if (!push(&st, E_UNDO, k, slot[k], n))
                     goto space;
+                slot[k] = pos;
                 if (n == 1) {
                     h &= 0x7FFFu;
-                    if ((so = node(&hs, pos, slot[h])) < 0)
+                    if ((so = node(&hs.cur, pos, slot[h], slot, mirror ? w : 0)) < 0)
                         goto space;
                     slot[h] = so;
                 } else if (n)
                     slot[h] = -1;
-                slot[k] = pos;
                 pc += 3;
                 continue;
             case R_RESET:
@@ -250,10 +315,10 @@ int __mica_re_bt(const struct __mica_re *re, const unsigned char *s, regoff_t le
                     result = 0;
                     goto done;
                 }
-                if (result || __mica_re_better(re, slot, out, compare, &hs)) {
+                if (result || __mica_re_cmp(re, slot, out, 0, re->nkey, compare, &hs) > 0) {
                     result = 0;
                     memcpy(out, slot, w * sizeof *slot);
-                    if (!keep(&hs, re, slot, out))
+                    if (!keep(&hs))
                         goto space;
                 }
                 break;
@@ -265,10 +330,12 @@ int __mica_re_bt(const struct __mica_re *re, const unsigned char *s, regoff_t le
                     goto space;
                 e = st.e + --st.sp;
                 if (e->kind == E_UNDO) {
-                    h = re->hist[e->pc / 2] & 0x7FFFu;
+                    h = e->n ? re->hist[e->pc / 2] & 0x7FFFu : 0;
                     if (e->n == 1) {
-                        hs.top = (unsigned)slot[h];
-                        slot[h] = hs.prev[slot[h]];
+                        hs.cur.top = (unsigned)slot[h];
+                        if (re->col[4 *(h - ws)] >> 15)
+                            hs.cur.atop = (unsigned)hs.cur.val[slot[h]];
+                        slot[h] = hs.cur.prev[slot[h]];
                     } else if (e->n)
                         slot[h] = e->n - 3;
                     slot[e->pc] = e->a;
@@ -295,8 +362,10 @@ int __mica_re_bt(const struct __mica_re *re, const unsigned char *s, regoff_t le
     }
 done:
     free(st.e);
-    free(hs.val);
-    free(hs.best);
+    free(hs.cur.val);
+    free(hs.cur.all);
+    free(hs.best.val);
+    free(hs.best.all);
     free(slot);
     return result;
 }

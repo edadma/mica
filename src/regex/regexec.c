@@ -25,51 +25,46 @@ int __mica_re_one(const unsigned char *a, int ch, int cflags)
     return a[1 + (ch >> 3)] >> (ch & 7) & 1;
 }
 
-int __mica_re_better(const struct __mica_re *re, const regoff_t *x, const regoff_t *y,
-                     int (*hc)(void *, regoff_t, regoff_t), void *ctx)
+int __mica_re_cmp(const struct __mica_re *re, const regoff_t *x, const regoff_t *y, unsigned from, unsigned to,
+                  int (*hc)(void *, unsigned, const regoff_t *, const regoff_t *), void *ctx)
 {
     unsigned i, k;
-    int d;
+    int d = 0;
     regoff_t xs, ys, xe, ye;
 
-    for (i = 0; i < re->nkey; i++) {
+    for (i = from; i < to && !d; i++) {
         k = (unsigned)(re->order[i] >> 2) * 2;
         xs = x[k];
         ys = y[k];
         if ((xs < 0) != (ys < 0))
-            return ys < 0;
+            return ys < 0 ? 1 : -1;
         if (xs < 0)
             continue;
         xe = x[k + 1];
         ye = y[k + 1];
         switch (re->order[i] & 3) {
         case K_START:
-            if (xs != ys)
-                return xs < ys;
+            d = (xs < ys) - (xs > ys);
             break;
         case K_END:
-            if (xe != ye)
-                return xe > ye;
+            d = (xe > ye) - (xe < ye);
             break;
         case K_SPAN:
-            if (xe - xs != ye - ys)
-                return xe - xs < ye - ys;
+            d = (xe - xs < ye - ys) - (xe - xs > ye - ys);
             break;
         default:
             k = re->hist[k / 2];
-            d = hc ? hc(ctx, x[k], y[k]) : (x[k] < y[k]) - (x[k] > y[k]);
-            if (d)
-                return d > 0;
+            d = hc ? hc(ctx, i, x, y) : (x[k] < y[k]) - (x[k] > y[k]);
         }
     }
-    return 0;
+    return d;
 }
 
 int regexec(const regex_t *restrict preg, const char *restrict string, size_t nmatch, regmatch_t pmatch[restrict],
             int eflags)
 {
     const struct __mica_re *re = preg->__re_prog;
-    unsigned w = 2u * re->nrec + 2 + re->nhist, i;
+    unsigned w = 2u * re->nrec + 2 + 2u * re->nhist, i;
     int quick = (re->cflags & REG_NOSUB) || !nmatch, result;
     size_t n = strlen(string);
     regoff_t len = (regoff_t)n, *out;

@@ -70,6 +70,7 @@ static void exec(const char *pat, int cf, const char *s, int ef, unsigned n, con
 }
 static const regoff_t w1[] = { 1, 5, 1, 5, 1, 4, 1, 3, 1, 2 };
 static const regoff_t w2[] = { 0, 20, 18, 19 };
+static const regoff_t w3[] = { 0, 4, 2, 4, 2, 3 };
 int main(void) {
     ps("regex without memory"); en();
     mark = top;
@@ -79,5 +80,8 @@ int main(void) {
     exec("((((a)b)*c)d)|x{2}", REG_EXTENDED, "zabcd", 0, 5, w1);
     exec("((((a)b)*c)d)|x{2}", REG_EXTENDED, "zabcd", RX_BT, 5, w1);
     exec("\\(a\\)*\\1", 0, "aaaaaaaaaaaaaaaaaaaa", 0, 2, w2);
+    // a repetition under the mirror rule (its tables of order, its iterations' copies of the slots)
+    exec("((a{1,2}?)b?)*", REG_EXTENDED, "aaab", 0, 3, w3);
+    exec("((a{1,2}?)b?)*", REG_EXTENDED, "aaab", RX_BT, 3, w3);
     return 0;
 }

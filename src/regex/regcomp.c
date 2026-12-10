@@ -186,18 +186,20 @@ static void repeat(struct cc *c, struct frame *f, unsigned mn, unsigned mx, int 
 }
 
 /* The comparison's keys for the finished program (__regex.h), their number into *nkey, followed by
-   the n records' history slots, their number into *nhist; NULL without memory.
+   the n records' history slots and the histories' three values each (struct __mica_re's col), their
+   number into *nhist; NULL without memory.
    Which record holds which comes from the program: the records' R_SAVEs nest as their text does. A
    record no R_SAVE names (one repeated zero times) never takes part and has no key. */
 static unsigned short *keys(struct cc *c, unsigned *nkey, unsigned *nhist)
 {
     unsigned n = c->nrec, i, r, s, top = 0, k = 0, h = 0;
-    unsigned short *w, *key, *par, *last, *stk, *lm, *hist;
+    unsigned short *w, *key, *par, *last, *stk, *lm, *hist, *col;
     unsigned char *mk;
 
-    if (!(key = malloc((4 * n + 2) * sizeof *key)))
+    if (!(key = malloc((8 * n + 2) * sizeof *key)))
         return NULL;
     hist = key + 3 * n + 2;
+    col = hist + n;
     if (!(w = malloc(4 * (n + 1) * sizeof *w + n + 1))) {
         free(key);
         return NULL;
@@ -250,18 +252,38 @@ static unsigned short *keys(struct cc *c, unsigned *nkey, unsigned *nhist)
             key[k++] = (unsigned short)(r << 2 | K_SPAN);
         else if (!mk[r])
             key[k++] = (unsigned short)(r << 2 | K_END);
-        else {
+        else
             stk[top++] = (unsigned short)r;
-            continue;
-        }
-        if ((c->dir[r] & 2) && !mk[r + 1]) {
+        if (c->dir[r] & 2) {
             key[k++] = (unsigned short)(r << 2 | K_HIST);
+            col[4 * h] = (unsigned short)(r | (mk[r + 1] ? 0x8000u : 0));
+            col[4 * h + 1] = col[4 * h + 2] = col[4 * h + 3] = 0;
             hist[r] = (unsigned short)(2 * n + 2 + h);
             hist[r + 1] = (unsigned short)(2 * n + 2 + h++) | 0x8000u;
         }
     }
     while (top)
         key[k++] = (unsigned short)(stk[--top] << 2 | K_END);
+    for (i = 0; i < h; i++) {
+        top = (col[4 * i] & 0x7FFFu) + 1;
+        for (s = k; s-- > 0;)
+            if ((r = key[s] >> 2) >= top && r <= last[top]) {
+                if (!col[4 * i + 2])
+                    col[4 * i + 2] = (unsigned short)(s + 1);
+                col[4 * i + 1] = (unsigned short)s;
+            }
+        for (s = 0; c->code[s] != R_SAVE || get16(c->code + s + 1) != 2 * top - 2;)
+            s += c->code[s] == R_STAR ? 5 + lengths[c->code[s + 5]] : lengths[c->code[s]];
+        for (s += 3;; col[4 * i + 3]++) {
+            if (c->code[s] == R_RESET)
+                s += 5;
+            if (c->code[s] != R_SAVE || get16(c->code + s + 1) != 2 * top)
+                break;
+            while (c->code[s] != R_SAVE || get16(c->code + s + 1) != 2 * top + 1)
+                s += c->code[s] == R_STAR ? 5 + lengths[c->code[s + 5]] : lengths[c->code[s]];
+            s += 3;
+        }
+    }
     free(w);
     *nkey = k;
     *nhist = h;
@@ -586,6 +608,7 @@ int regcomp(regex_t *restrict preg, const char *restrict pattern, int cflags)
     re->order = order;
     re->nkey = (unsigned short)q;
     re->hist = order + 3 * c.nrec + 2;
+    re->col = re->hist + c.nrec;
     re->nhist = (unsigned short)nh;
     re->bref = (unsigned char)bref;
     re->nrec = (unsigned short)c.nrec;
