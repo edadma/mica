@@ -188,6 +188,76 @@ static void repeat(struct cc *c, struct frame *f, unsigned mn, unsigned mx, int 
     f->kind = A_MANY;
 }
 
+/* The comparison's keys for the finished program (__regex.h), their number into *nkey; NULL without
+   memory.
+   Which record holds which comes from the program: the records' R_SAVEs nest as their text does. A
+   record no R_SAVE names (one repeated zero times) never takes part and has no key. */
+static unsigned short *keys(struct cc *c, unsigned *nkey)
+{
+    unsigned n = c->nrec, i, r, s, top = 0, k = 0;
+    unsigned short *w, *key, *par, *last, *stk;
+    unsigned char *mk;
+
+    if (!(key = malloc(2 * (n + 1) * sizeof *key)))
+        return NULL;
+    if (!(w = malloc(3 * (n + 1) * sizeof *w + n + 1))) {
+        free(key);
+        return NULL;
+    }
+    par = w;
+    last = par + n + 1;
+    stk = last + n + 1;
+    mk = (unsigned char *)(stk + n + 1);
+    for (r = 0; r <= n; r++) {
+        par[r] = NONE;
+        last[r] = (unsigned short)r;
+        mk[r] = r < n && c->dir[r];
+    }
+    stk[top++] = (unsigned short)n;
+    for (i = 0; i < c->len; i += c->code[i] == R_STAR ? 5 + lengths[c->code[i + 5]] : lengths[c->code[i]])
+        if (c->code[i] == R_SAVE) {
+            r = (s = get16(c->code + i + 1)) / 2;
+            if (!(s & 1)) {
+                if (par[r] == NONE)
+                    par[r] = stk[top - 1];
+                stk[top++] = (unsigned short)r;
+            } else if (stk[top - 1] == r)
+                top--;
+        }
+    for (r = n; r-- > 0;)
+        if (par[r] != NONE) {
+            mk[par[r]] |= mk[r];
+            if (last[r] > last[par[r]])
+                last[par[r]] = last[r];
+        }
+    top = 0;
+    key[k++] = (unsigned short)(n << 2 | K_START);
+    if (mk[n])
+        stk[top++] = (unsigned short)n;
+    else
+        key[k++] = (unsigned short)(n << 2 | K_END);
+    for (r = 0; r < n; r++) {
+        if (par[r] == NONE)
+            continue;
+        while (top && stk[top - 1] != n && r > last[stk[top - 1]])
+            key[k++] = (unsigned short)(stk[--top] << 2 | K_END);
+        if (!mk[r] && top && stk[top - 1] == par[r])
+            key[k++] = (unsigned short)(stk[--top] << 2 | K_END);
+        key[k++] = (unsigned short)(r << 2 | K_START);
+        if (c->dir[r])
+            key[k++] = (unsigned short)(r << 2 | K_SPAN);
+        else if (!mk[r])
+            key[k++] = (unsigned short)(r << 2 | K_END);
+        else
+            stk[top++] = (unsigned short)r;
+    }
+    while (top)
+        key[k++] = (unsigned short)(stk[--top] << 2 | K_END);
+    free(w);
+    *nkey = k;
+    return key;
+}
+
 /* The number at *pp, *pp moved past its digits: -1 when there are none, 256 when past RE_DUP_MAX. */
 static int number(const char **pp)
 {
@@ -307,8 +377,8 @@ int regcomp(regex_t *restrict preg, const char *restrict pattern, int cflags)
     struct __mica_re *re;
     const char *p = pattern;
     unsigned top = 0, cap = 0, i, q, mn, mx;
-    unsigned short *m;
-    int ere = cflags & REG_EXTENDED, ch, esc, t, mini;
+    unsigned short *m, *order = NULL;
+    int ere = cflags & REG_EXTENDED, ch, esc, t, mini, bref = 0;
 
     if (!(fr = malloc((cap = 4) * sizeof *fr)))
         c.err = REG_ESPACE;
@@ -469,6 +539,7 @@ int regcomp(regex_t *restrict preg, const char *restrict pattern, int cflags)
             }
             op(&c, c.len, R_BREF, (unsigned)(ch - '0'), 0);
             f->kind = A_MANY;
+            bref = 1;
             break;
         default:
             op(&c, c.len, R_CHAR, (cflags & REG_ICASE) ? (unsigned)tolower(ch) : (unsigned)ch, 0);
@@ -487,8 +558,12 @@ int regcomp(regex_t *restrict preg, const char *restrict pattern, int cflags)
     free(fr);
     if (!c.err && !(c.map || (c.map = malloc(sizeof *c.map))))
         c.err = REG_ESPACE;
-    if (!c.err && !(re = malloc(sizeof *re)))
+    if (!c.err && !(order = keys(&c, &q)))
         c.err = REG_ESPACE;
+    if (!c.err && !(re = malloc(sizeof *re))) {
+        free(order);
+        c.err = REG_ESPACE;
+    }
     if (c.err) {
         free(c.code);
         free(c.map);
@@ -498,6 +573,9 @@ int regcomp(regex_t *restrict preg, const char *restrict pattern, int cflags)
     re->code = c.code;
     re->map = c.map;
     re->dir = c.dir;
+    re->order = order;
+    re->nkey = (unsigned short)q;
+    re->bref = (unsigned char)bref;
     re->nrec = (unsigned short)c.nrec;
     re->cflags = cflags;
     preg->re_nsub = c.nsub;

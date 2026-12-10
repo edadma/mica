@@ -11,6 +11,7 @@ void regfree(regex_t *preg)
         free(re->code);
         free(re->map);
         free(re->dir);
+        free(re->order);
         free(re);
         preg->__re_prog = NULL;
     }

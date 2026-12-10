@@ -7,8 +7,25 @@
    has slot 2r, where it started, and 2r + 1, where it ended, -1 for neither. A record is a capturing
    subexpression, a repetition (its whole span), or the body of a repetition that is not itself a
    subexpression (its last iteration); records are numbered in the order their text starts in the
-   pattern, a repetition before the atom it repeats, and that order is the order in which matches are
-   compared (regexec.c). */
+   pattern, a repetition before the atom it repeats. The whole match is one record more, record nrec:
+   slot 2 nrec is where it starts and 2 nrec + 1 where it ends.
+
+   Two matches are compared by a list of keys regcomp makes (order): each names a record and what of
+   it to compare. A START key: a record that took part is better than one that did not, then an
+   earlier start; an END key: a later end; a SPAN key: a shorter span. The first key on which two
+   matches differ decides. The list goes through the records in pattern order, each with its START;
+   a minimal repetition then has its SPAN; any other record its END, except one holding a minimal
+   repetition, whose END waits until just before its first part holding none, or after its last part.
+   So the whole match is the longest, and each subexpression from left to right the longest the ones
+   before it allow, unless a minimal repetition within comes first: POSIX.1-2024 XBD 9.1's
+   "(.*?).*" gives \1 empty, and 9.4.6's ".*?c" stops at the first c.
+
+   The list has a property both matchers rely on: when two partial matches stand at the same place in
+   the program and the string, whatever follows treats them alike, so the better of the two now is the
+   better whatever follows. What follows can only overwrite a record by running its repetition again,
+   which overwrites every record within it, and every key after those on the list then names a record
+   still open (whose end both will get alike) or one not yet reached. So the state machine keeps one
+   partial match per place (__mica_re_vm.c), and the backtracker's best match is the same one. */
 #ifndef __MICA_REGEX_H
 #define __MICA_REGEX_H
 
@@ -36,17 +53,49 @@ enum {
 /* The longest program, in bytes: past it regcomp answers REG_ESPACE. */
 #define __MICA_RE_PROG_MAX 8192
 
-/* The most entries regexec's backtracking stack holds: past it regexec answers REG_ESPACE. */
+/* The most entries the backtracker's stack holds: past it regexec answers REG_ESPACE. */
 #define __MICA_RE_STACK_MAX 1024
+
+/* The most steps (an instruction run or a choice taken back) the backtracker takes in one regexec:
+   past it regexec answers REG_ESPACE. */
+#define __MICA_RE_STEP_MAX 1000000UL
+
+/* The most slot values the state machine's two tables hold together (2 x states x (2 nrec + 2)):
+   past it regexec answers REG_ESPACE. */
+#define __MICA_RE_VM_MAX 8192u
 
 #define __MICA_RE_FOREVER 0xFFFFu
 
+/* The kinds of key in a comparison list, in a key's low two bits above the record's number. */
+enum { K_START, K_END, K_SPAN };
+
+/* Not for programs: eflags bits a test sets to make regexec use one matcher. __MICA_REG_VM: the state
+   machine alone, its REG_ESPACE not passed on to the backtracker. The state machine cannot follow a
+   back-reference, so a pattern holding one goes to the backtracker whichever is asked. */
+#define __MICA_REG_VM 0x100
+#define __MICA_REG_BACKTRACK 0x200
+
 struct __mica_re {
     unsigned char *code;
-    unsigned short *map;  /* subexpression i's record, for i from 1 to re_nsub */
-    unsigned char *dir;   /* per record: 1 when a shorter match of it is the better (a minimal repetition) */
-    unsigned short nrec;
+    unsigned short *map;   /* subexpression i's record, for i from 1 to re_nsub */
+    unsigned char *dir;    /* per record: 1 for a minimal repetition */
+    unsigned short *order; /* the comparison's keys, record << 2 | kind */
+    unsigned short nrec, nkey;
+    unsigned char bref;    /* 1 when the program holds a back-reference */
     int cflags;
 };
+
+/* Whether the match with the slots x (2 nrec + 2 of them) is better than the one with y. */
+int __mica_re_better(const struct __mica_re *re, const regoff_t *x, const regoff_t *y);
+
+/* The best leftmost match of re in s, of length len, into the 2 nrec + 2 slots out; with `quick`, any
+   match, out untouched. 0, REG_NOMATCH or REG_ESPACE. */
+int __mica_re_vm(const struct __mica_re *re, const unsigned char *s, regoff_t len, int eflags, int quick,
+                 regoff_t *out);
+int __mica_re_bt(const struct __mica_re *re, const unsigned char *s, regoff_t len, int eflags, int quick,
+                 regoff_t *out);
+
+/* Whether the one-byte instruction at a matches the byte ch. */
+int __mica_re_one(const unsigned char *a, int ch, int cflags);
 
 #endif
