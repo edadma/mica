@@ -103,14 +103,12 @@ static void op(struct cc *c, unsigned at, int code, unsigned a, unsigned b)
 }
 
 /* k records made at number r, the records from r on renumbered past them in the code from `from` on
-   and in the subexpressions' map. */
+   (which names only those) and in the subexpressions' map. Called only while c->err is 0. */
 static void records(struct cc *c, unsigned r, unsigned k, unsigned from)
 {
     unsigned char *d;
-    unsigned i, v;
+    unsigned i;
 
-    if (c->err)
-        return;
     if (!(d = realloc(c->dir, c->nrec + k))) {
         c->err = REG_ESPACE;
         return;
@@ -121,10 +119,9 @@ static void records(struct cc *c, unsigned r, unsigned k, unsigned from)
     c->nrec += k;
     for (i = from; i < c->len; i += lengths[c->code[i]])
         if (c->code[i] == R_SAVE || c->code[i] == R_RESET || c->code[i] == R_LOOP) {
-            if ((v = get16(c->code + i + 1)) >= 2 * r)
-                put16(c->code + i + 1, v + 2 * k);
-            if (c->code[i] == R_RESET && (v = get16(c->code + i + 3)) >= 2 * r)
-                put16(c->code + i + 3, v + 2 * k);
+            put16(c->code + i + 1, get16(c->code + i + 1) + 2 * k);
+            if (c->code[i] == R_RESET)
+                put16(c->code + i + 3, get16(c->code + i + 3) + 2 * k);
         }
     for (i = 1; i <= c->nsub; i++)
         if (c->map[i] >= r)
@@ -195,22 +192,23 @@ static void repeat(struct cc *c, struct frame *f, unsigned mn, unsigned mx, int 
 static unsigned short *keys(struct cc *c, unsigned *nkey)
 {
     unsigned n = c->nrec, i, r, s, top = 0, k = 0;
-    unsigned short *w, *key, *par, *last, *stk;
+    unsigned short *w, *key, *par, *last, *stk, *lm;
     unsigned char *mk;
 
     if (!(key = malloc(2 * (n + 1) * sizeof *key)))
         return NULL;
-    if (!(w = malloc(3 * (n + 1) * sizeof *w + n + 1))) {
+    if (!(w = malloc(4 * (n + 1) * sizeof *w + n + 1))) {
         free(key);
         return NULL;
     }
     par = w;
     last = par + n + 1;
     stk = last + n + 1;
-    mk = (unsigned char *)(stk + n + 1);
+    lm = stk + n + 1;
+    mk = (unsigned char *)(lm + n + 1);
     for (r = 0; r <= n; r++) {
         par[r] = NONE;
-        last[r] = (unsigned short)r;
+        last[r] = lm[r] = (unsigned short)r;
         mk[r] = r < n && c->dir[r];
     }
     stk[top++] = (unsigned short)n;
@@ -221,7 +219,7 @@ static unsigned short *keys(struct cc *c, unsigned *nkey)
                 if (par[r] == NONE)
                     par[r] = stk[top - 1];
                 stk[top++] = (unsigned short)r;
-            } else if (stk[top - 1] == r)
+            } else
                 top--;
         }
     for (r = n; r-- > 0;)
@@ -230,6 +228,9 @@ static unsigned short *keys(struct cc *c, unsigned *nkey)
             if (last[r] > last[par[r]])
                 last[par[r]] = last[r];
         }
+    for (r = 0; r < n; r++)
+        if (par[r] != NONE && mk[r])
+            lm[par[r]] = last[r];
     top = 0;
     key[k++] = (unsigned short)(n << 2 | K_START);
     if (mk[n])
@@ -239,9 +240,7 @@ static unsigned short *keys(struct cc *c, unsigned *nkey)
     for (r = 0; r < n; r++) {
         if (par[r] == NONE)
             continue;
-        while (top && stk[top - 1] != n && r > last[stk[top - 1]])
-            key[k++] = (unsigned short)(stk[--top] << 2 | K_END);
-        if (!mk[r] && top && stk[top - 1] == par[r])
+        while (top && r > lm[stk[top - 1]])
             key[k++] = (unsigned short)(stk[--top] << 2 | K_END);
         key[k++] = (unsigned short)(r << 2 | K_START);
         if (c->dir[r])
@@ -530,8 +529,8 @@ int regcomp(regex_t *restrict preg, const char *restrict pattern, int cflags)
             f->kind = ere ? A_ANCHOR : A_NONE;
             break;
         case 'b':
-            for (i = 0; i <= top; i++)
-                if (fr[i].num == (unsigned)(ch - '0') && i)
+            for (i = 1; i <= top; i++)
+                if (fr[i].num == (unsigned)(ch - '0'))
                     break;
             if ((unsigned)(ch - '0') > c.nsub || i <= top) {
                 c.err = REG_ESUBREG;

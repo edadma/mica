@@ -7,9 +7,11 @@
    string's length; one with a back-reference on the backtracker (__mica_re_bt.c), which can take time
    exponential in it and gives up past a bound. A program too big for the state machine's tables goes to
    the backtracker too. Both answer the same for any program the state machine can run. With REG_NOSUB,
-   or nmatch 0, any match is enough. */
+   or nmatch 0, any match is enough. A string longer than regoff_t can hold an offset into is
+   REG_ESPACE. */
 #include <ctype.h>
 #include <regex.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include "__regex.h"
@@ -61,9 +63,10 @@ int regexec(const regex_t *restrict preg, const char *restrict string, size_t nm
     const struct __mica_re *re = preg->__re_prog;
     unsigned w = 2u * re->nrec + 2, i;
     int quick = (re->cflags & REG_NOSUB) || !nmatch, result;
-    regoff_t len = (regoff_t)strlen(string), *out;
+    size_t n = strlen(string);
+    regoff_t len = (regoff_t)n, *out;
 
-    if (!(out = malloc(w * sizeof *out)))
+    if (n > PTRDIFF_MAX || !(out = malloc(w * sizeof *out)))
         return REG_ESPACE;
     if (re->bref || (eflags & __MICA_REG_BACKTRACK))
         result = __mica_re_bt(re, (const unsigned char *)string, len, eflags, quick, out);

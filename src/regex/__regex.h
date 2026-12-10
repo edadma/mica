@@ -15,10 +15,12 @@
    earlier start; an END key: a later end; a SPAN key: a shorter span. The first key on which two
    matches differ decides. The list goes through the records in pattern order, each with its START;
    a minimal repetition then has its SPAN; any other record its END, except one holding a minimal
-   repetition, whose END waits until just before its first part holding none, or after its last part.
+   repetition, whose END waits until the keys of the last of its parts holding one are done.
    So the whole match is the longest, and each subexpression from left to right the longest the ones
-   before it allow, unless a minimal repetition within comes first: POSIX.1-2024 XBD 9.1's
-   "(.*?).*" gives \1 empty, and 9.4.6's ".*?c" stops at the first c.
+   before it allow, unless a minimal repetition lies within: then every minimal repetition within, and
+   each part up to the last of them in turn, comes before the length of what holds them. POSIX.1-2024
+   XBD 9.1's "(.*?).*" gives \1 empty, 9.4.6's ".*?c" stops at the first c, and so does "(a)(.*?)c":
+   making a part a subexpression does not change the match.
 
    The list has a property both matchers rely on: when two partial matches stand at the same place in
    the program and the string, whatever follows treats them alike, so the better of the two now is the

@@ -1,0 +1,37 @@
+// Offsets past 255, and the longest string regexec takes: regoff_t is ptrdiff_t's type, so a string of
+// PTRDIFF_MAX bytes is matched to its last byte, and one a byte longer, whose end no regoff_t can
+// hold, is REG_ESPACE (12). The two longest strings are tried with a 16-bit int alone: with a 32-bit
+// one the library's code leaves the heap too small to hold them on every build.
+#include "test.h"
+#include "regex_prelude.h"
+#include <limits.h>
+#include <stdint.h>
+#define E REG_EXTENDED
+static char s[302];
+int main(void) {
+    char *b;
+    memset(s, 'a', 300);
+    s[300] = 'b';
+    t("b", E, s, 0);
+    t("(a*)b", E, s, 0);
+    t("a{255}b", E, s, 0);
+    t("(a)*b", E, s, 0);
+#if INT_MAX == 32767
+    b = malloc((size_t)PTRDIFF_MAX + 2);
+    if (!b) { ps("no memory"); en(); return 0; }
+    memset(b, 'a', PTRDIFF_MAX);
+    b[PTRDIFF_MAX - 1] = 'b';
+    b[PTRDIFF_MAX] = '\0';
+    t("b", E, b, 0);
+    t("b$", E, b, 0);
+    b[PTRDIFF_MAX - 1] = 'a';
+    b[PTRDIFF_MAX] = 'b';
+    b[PTRDIFF_MAX + 1] = '\0';
+    t("b", E, b, 0);
+    t("\\(b\\)\\1", 0, b, 0);
+    free(b);
+#else
+    (void)b;
+#endif
+    return 0;
+}

@@ -69,7 +69,7 @@ int __mica_re_bt(const struct __mica_re *re, const unsigned char *s, regoff_t le
 
     if (!(slot = malloc(w * sizeof *slot)))
         return REG_ESPACE;
-    for (at = 0; at <= len && result; at++) {
+    for (at = 0; result; at++) {
         for (i = 0; i < w; i++)
             slot[i] = -1;
         slot[w - 2] = at;
@@ -193,7 +193,8 @@ int __mica_re_bt(const struct __mica_re *re, const unsigned char *s, regoff_t le
             }
         }
     next:
-        ;
+        if (at == len)
+            break;
     }
     if (0) {
     space:
