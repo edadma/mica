@@ -326,12 +326,16 @@ expect(body: string, want: string)
     wants.push(want)
 
 // The pending programs written as `tests/strtod/<name>.c` and `.out`, or as `<name>_1`, `<name>_2`, … when
-// there are several, in the order they were given.
-test(name: string)
+// there are several, in the order they were given. The first `portable` of them run over the portable
+// library as well as the default (a `.build` naming both): the longest long divisions and the
+// widest multiplications, which hold the core's own C for the members a port may supply in its own way
+// to what the port's give.
+test(name: string, portable: usize = 0)
     for i in 0..<bodies.len()
         val stem = if bodies.len() == 1 then name else s"${name}_${i + 1}"
         val base = s"tests/strtod/${stem}"
 
+        if i < portable then write_text(base + ".build", "default\nportable\n").unwrap()
         write_text(base + ".c", "#include \"test.h\"\n" + bodies[i]).unwrap()
         write_text(base + ".out", wants[i]).unwrap()
 
@@ -542,7 +546,7 @@ std_strtof_rounds_once()
 // -- the programs ---------------------------------------------------------------------------------
 
 std_correctly_rounded_against_exact_decimals()
-test("std_correctly_rounded_against_exact_decimals")
+test("std_correctly_rounded_against_exact_decimals", portable = 1)
 std_the_forms_and_the_end_pointer()
 test("std_the_forms_and_the_end_pointer")
 std_hexadecimal_forms()
@@ -550,9 +554,9 @@ test("std_hexadecimal_forms")
 std_range_errors()
 test("std_range_errors")
 std_long_halfway_strings()
-test("std_long_halfway_strings")
+test("std_long_halfway_strings", portable = 2)
 std_expect("sd", paxsons_hard_cases, 15, std_paxsons_hard_cases_out)
-test("std_paxsons_hard_cases")
+test("std_paxsons_hard_cases", portable = 3)
 std_round_trips_of_random_doubles()
 test("std_round_trips_of_random_doubles")
 std_strtof_rounds_once()

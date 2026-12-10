@@ -179,12 +179,16 @@ expect(body: string, want: string)
     wants.push(want)
 
 // The pending programs written as `tests/printf_float/<name>.c` and `.out`, or as `<name>_1`, `<name>_2`, …
-// when there are several, in the order they were given.
-test(name: string)
+// when there are several, in the order they were given. With `portable` they run over the portable
+// library as well as the default (a `.build` naming both): every digit of 2^-1074 and the extreme
+// values, which hold the core's own C for the members a port may supply in its own way to what the
+// port's give.
+test(name: string, portable: bool = false)
     for i in 0..<bodies.len()
         val stem = if bodies.len() == 1 then name else s"${name}_${i + 1}"
         val base = s"tests/printf_float/${stem}"
 
+        if portable then write_text(base + ".build", "default\nportable\n").unwrap()
         write_text(base + ".c", "#include \"test.h\"\n" + bodies[i]).unwrap()
         write_text(base + ".out", wants[i]).unwrap()
 
@@ -426,7 +430,7 @@ end random_doubles
 // -- the programs ---------------------------------------------------------------------------------
 
 pff_correctly_rounded_against_exact_digits()
-test("pff_correctly_rounded_against_exact_digits")
+test("pff_correctly_rounded_against_exact_digits", portable = true)
 pff_conversions_flags_widths_and_precisions()
 test("pff_conversions_flags_widths_and_precisions")
 pff_exact_expansions_in_full()
@@ -440,11 +444,11 @@ test("pff_infinities_and_nans")
 sweeps([edges[0], edges[1], edges[10], edges[11], edges[12], edges[13]], edge_formats, 6, pff_edges_small_out)
 test("pff_edges_small")
 sweeps([edges[2], edges[3], edges[4]], least_subnormal_formats, 1, pff_edges_least_subnormals_out)
-test("pff_edges_least_subnormals")
+test("pff_edges_least_subnormals", portable = true)
 sweeps([edges[5], edges[6], edges[7]], ["%e", "%.17g", "%g", "%a", "%.30e", "%.3G"], 1, pff_edges_around_dbl_min_out)
 test("pff_edges_around_dbl_min")
 sweeps([edges[8], edges[9]], greatest_formats, 1, pff_edges_greatest_out)
-test("pff_edges_greatest")
+test("pff_edges_greatest", portable = true)
 pff_powers_of_ten()
 test("pff_powers_of_ten")
 sweeps(tens[15..<22], ["%e", "%.17g", "%g", "%a", "%.20e"], 2, pff_powers_of_two_out)
