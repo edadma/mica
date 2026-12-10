@@ -103,7 +103,11 @@ int fgetc(FILE *stream);
 int getc(FILE *stream);
 int getchar(void);
 char *fgets(char *s, int n, FILE *stream);
+/* gets is C99's alone: C11 removed it (N1570 Foreword p6), so it is declared only to a C99 program;
+   the member stays for one. */
+#if !defined(__STDC_VERSION__) || __STDC_VERSION__ < 201112L
 char *gets(char *s);
+#endif
 int ungetc(int c, FILE *stream);
 int fputc(int c, FILE *stream);
 int putc(int c, FILE *stream);

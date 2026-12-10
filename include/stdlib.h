@@ -1,5 +1,6 @@
-/* The general utilities (C99 §7.20, docs/libc.md). Each function is its own member of libc.b8a;
-   exit and _Exit end the program through the _exit stub and abort through _abort, and malloc grows
+/* The general utilities (C99 §7.20, C17 §7.22, docs/libc.md). Each function is its own member of
+   libc.b8a; exit, _Exit and quick_exit end the program through the _exit stub and abort through
+   _abort, none of them returning, and malloc grows
    the heap through _sbrk (sys/b8stubs.h). There is no command processor, and the environment is what
    setenv puts in it. A
    multibyte character is the "C" locale's UTF-8 of at most MB_CUR_MAX bytes, a wide character one
@@ -20,6 +21,16 @@ typedef @WCHAR_TYPE@ wchar_t;
 #endif
 
 #define NULL ((void *)0)
+
+/* C11's function specifier for a function that does not return (§6.7.4), spelled only where the
+   program is read as C11 or later. */
+#ifndef __MICA_NORETURN
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+#define __MICA_NORETURN _Noreturn
+#else
+#define __MICA_NORETURN
+#endif
+#endif
 
 #define EXIT_SUCCESS 0
 #define EXIT_FAILURE 1
@@ -68,9 +79,9 @@ void qsort(void *base, size_t nmemb, size_t size, int (*compar)(const void *, co
 void *bsearch(const void *key, const void *base, size_t nmemb, size_t size,
               int (*compar)(const void *, const void *));
 int atexit(void (*func)(void));
-void exit(int status);
-void _Exit(int status);
-void abort(void);
+__MICA_NORETURN void exit(int status);
+__MICA_NORETURN void _Exit(int status);
+__MICA_NORETURN void abort(void);
 char *getenv(const char *name);
 int system(const char *command);
 int mblen(const char *s, size_t n);
@@ -78,6 +89,15 @@ int mbtowc(wchar_t *restrict pwc, const char *restrict s, size_t n);
 int wctomb(char *s, wchar_t wc);
 size_t mbstowcs(wchar_t *restrict pwcs, const char *restrict s, size_t n);
 size_t wcstombs(char *restrict s, const wchar_t *restrict pwcs, size_t n);
+
+/* C11's (§7.22.3.1, §7.22.4.3, §7.22.4.7), declared to a program read as C11 or later: aligned_alloc
+   over posix_memalign, and quick_exit, which calls the functions at_quick_exit registered and ends
+   the program as _Exit does. */
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+void *aligned_alloc(size_t alignment, size_t size);
+int at_quick_exit(void (*func)(void));
+_Noreturn void quick_exit(int status);
+#endif
 
 /* POSIX.1-2024's functions of stdlib.h that need no system (docs/libc.md § POSIX utilities): the
    environment setenv builds, which getenv reads, rand_r and the 48-bit generator, and the allocator's

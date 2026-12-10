@@ -46,6 +46,9 @@ int close(int fildes);
 off_t lseek(int fildes, off_t offset, int whence);
 int isatty(int fildes);
 int unlink(const char *path);
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Noreturn
+#endif
 void _exit(int status);
 
 unsigned sleep(unsigned seconds);

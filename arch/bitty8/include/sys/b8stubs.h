@@ -36,8 +36,15 @@ long long _time(void);
 unsigned long long _clock(void);
 /* _exit takes an int at either width, as POSIX's unistd.h declares it, so the two headers agree: an
    int travels low word first (docs/abi.md § The 32-bit int), so the stub reads its low word, the
-   16-bit status the exit service ends the program with, at the same place either way. */
+   16-bit status the exit service ends the program with, at the same place either way. Neither
+   _exit nor _abort returns, which a program read as C11 or later is told. */
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Noreturn
+#endif
 void _exit(int status);
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Noreturn
+#endif
 void _abort(void);
 void *_sbrk(__b8_word incr);
 

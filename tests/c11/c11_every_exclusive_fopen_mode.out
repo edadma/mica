@@ -1,0 +1,9 @@
+wx 1 1 1 0 1 0 0 -1 1 0 XY hello
+wbx 1 1 1 0 1 0 0 -1 1 0 XY hello
+w+x 1 1 1 0 1 0 0 -1 0 0 XY hello
+w+bx 1 1 1 0 1 0 0 -1 0 0 XY hello
+wb+x 1 1 1 0 1 0 0 -1 0 0 XY hello
+wxb 1 1 1 0 1 0 0 -1 1 0 XY hello
+ax 1 1 1 0 1 0 0 -1 1 0 XY hello
+a+x 1 1 1 0 1 0 0 -1 0 0 XY hello
+rx 1 0 104 0 1 1 (none)

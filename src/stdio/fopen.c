@@ -1,7 +1,8 @@
-/* fopen: the file at path opened through the _open stub as mode says (C99 §7.19.5.3, docs/libc.md
+/* fopen: the file at path opened through the _open stub as mode says (C11 §7.21.5.3, docs/libc.md
    § Streams), in the first free slot of the table, with a buffer of __MICA_BUF bytes from malloc — or
    unbuffered when the heap has no room. Answers the stream, or NULL with errno set: EINVAL for a mode
-   that does not start with r, w or a, EMFILE when every slot is taken, or the stub's error. */
+   that does not start with r, w or a, EMFILE when every slot is taken, or the stub's error — EEXIST
+   for an x mode ("wx", "w+x", "ax" …) naming a file that exists. */
 #include <errno.h>
 #include <stdlib.h>
 #include "__port.h"
@@ -21,10 +22,14 @@ FILE *fopen(const char *path, const char *mode)
             return NULL;
         }
     o = opens[i];
-    /* After the first letter, b changes nothing and + opens for both directions. */
+    /* After the first letter, b changes nothing, + opens for both directions, and x makes a mode that
+       creates the file fail where it exists already (C11 §7.21.5.3p5; r creates nothing, and its x
+       is let pass). */
     while (*++mode)
         if (*mode == '+')
             o = (o & ~3) | O_RDWR;
+        else if (*mode == 'x' && o & O_CREAT)
+            o |= O_EXCL;
     while (f->flags & (__MICA_R | __MICA_W))
         if (++f == __mica_files + FOPEN_MAX) {
             errno = EMFILE;

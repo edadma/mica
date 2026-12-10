@@ -8,6 +8,10 @@
 typedef int jmp_buf[3];
 
 int setjmp(jmp_buf env);
+/* longjmp does not return (C11 §7.13.2.1), so a program read as C11 or later is told so. */
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Noreturn
+#endif
 void longjmp(jmp_buf env, int val);
 
 #endif

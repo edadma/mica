@@ -1,8 +1,8 @@
 # mica
 
-**mica** is a small C99 library — `string.h`, `ctype.h`, `stdlib.h`, `inttypes.h`, `stdio.h` (streams,
+**mica** is a small C library, a C99 core with C17's headers — `string.h`, `ctype.h`, `stdlib.h` (with C11's `aligned_alloc`, `quick_exit` and `at_quick_exit`), `inttypes.h`, `stdio.h` (streams,
 files, temporary files and the `printf` and `scanf` families with exact floating conversions), `math.h` (the exact functions and
-the transcendental ones, each within 1 ulp, the float forms in float arithmetic of their own), `setjmp.h`, `assert.h`, `signal.h`, `locale.h` (the "C" locale), `time.h` (UTC, with a 64-bit `time_t`), `wchar.h` (its wide input and output and the wprintf and wscanf families among it) and `wctype.h` (UTF-8 multibyte characters of the Basic Multilingual Plane, ASCII classified) and the freestanding headers,
+the transcendental ones, each within 1 ulp, the float forms in float arithmetic of their own), `setjmp.h`, `assert.h`, `signal.h`, `locale.h` (the "C" locale), `time.h` (UTC, with a 64-bit `time_t`), `wchar.h` (its wide input and output and the wprintf and wscanf families among it) and `wctype.h` (UTF-8 multibyte characters of the Basic Multilingual Plane, ASCII classified) and the freestanding headers, C11's `stdalign.h` and `stdnoreturn.h` among them,
 with POSIX.1-2024's functions that need no system — `strings.h`, `endian.h`, `arpa/inet.h` with the
 OS-free parts of `netinet/in.h` and `sys/socket.h`, `libgen.h`, `search.h`, `fnmatch.h`, `regex.h`
 (basic and extended regular expressions), `unistd.h`'s `getopt`, and the additions to `string.h`, `stdlib.h` (the environment, `drand48`, `posix_memalign`),
@@ -27,7 +27,10 @@ in the Bitty8 repository.
 | `arch/bitty8/` | the Bitty8 port: `include/` (`errno.h`, `fcntl.h`, `setjmp.h`, `sys/b8stubs.h`), `src/__port.h`, `src/*.s` and `src/int32/`, and `tests/`, the port's own tests |
 | `tests/` | mica's own suite: `tests/<area>/<name>.c` and the exact output it must print, with the helpers' headers at the top, and `tests/gen/`, the sysl oracles that compute the expectations of the sweeps and vectors (`tests/README.md`) |
 
-The core is plain C99. Every internal name of it begins `__mica_` (`__MICA_` for a macro); a port's
+The core is plain C99, its headers C17: what C11 added (`_Noreturn` on the functions that do not
+return, `static_assert`, `max_align_t`, `float.h`'s new macros, `aligned_alloc` and the quick exit) is
+declared only to a program read as C11 or later (`__STDC_VERSION__ >= 201112L`), and `gets`, which C11
+removed, only to one read as C99. Every internal name of it begins `__mica_` (`__MICA_` for a macro); a port's
 own names keep its target's prefix. It assumes an 8-bit `char`, two's complement, a 64-bit `long
 long`, IEEE binary64 `double` and binary32 `float` with their bytes least significant first, and works
 with `int` 16 or 32 bits and plain `char` either way.
@@ -182,6 +185,11 @@ the comparison of matches they share), `unistd.h`'s `getopt`, `read`, `write`, `
 sleeps with their wait, `__mica_wait_until`, C17's `timespec_get`, and `sys/stat.h` with `fstat`,
 `stat`, `lstat` and the status they share, `__mica_fstat`. Nothing is taken from PDCLib or
 any other library.
+
+C11's additions are mica's own, written from C11 (N1570) and C17's defect resolutions alone:
+`stdalign.h`, `stdnoreturn.h`, `assert.h`'s `static_assert`, `stddef.h`'s `max_align_t`, `float.h`'s
+nine new macros, `fopen`'s and `freopen`'s exclusive `x` modes, `aligned_alloc`, `at_quick_exit` and
+`quick_exit`, and the `_Noreturn` on the functions that do not return.
 
 ## License
 
