@@ -71,9 +71,9 @@ Bitty8's port supplies all of these, the hooks through weak imports and the loop
 **built twice**: as they stand, the narrow functions, and with `__MICA_WIDE_BUILD` defined, the wide
 ones (`__mica_wformat`, `__mica_wscan`, `__mica_wscan_float`, `wcsftime`), each a member of its own
 (`docs/libc.md` § Porting). The
-Bitty8 suite also builds the library with none of the optional ones — the core's own C in their place
-— and holds printf's and strtod's hardest programs over it to the same output (`docs/libc.md`
-§ Testing).
+`portable` build is the library with none of the optional ones — the core's own C in their place — and
+printf's and strtod's hardest programs, and the port's inner loops, name it in a `.build` file and are
+held to the same output over it (`tests/README.md`).
 
 **A port runs `tests/` and its own `arch/<port>/tests/`** with a runner of its own (`tests/README.md`
 gives the format): it compiles each program under its own name with `tests/` on the include path,
@@ -82,10 +82,10 @@ its own where the test gives files — and compares what it writes on stdout and
 exits with and the files it leaves against the files beside it. The expectations of the sweeps and
 vectors are computed by the oracles in `tests/gen/` and committed, so a port needs no sysl to run
 them. Bitty8's runner, in `libccheck/` of the Bitty8 repository, runs each at `int` 16 and 32 bits
-with b8cc's peephole pass on and off, plus the binary32-`double` and signed-`char` runs where a test
-asks for them. What a port's toolchain alone can see — sizes, the members a program links, what the
-compiler emits, a library built another way (the portable core, the small math tier) — stays in the
-port's suite.
+with b8cc's peephole pass on and off, plus the binary32-`double` and signed-`char` runs and the
+`portable` and `math-small` builds where a test asks for them. What a port's toolchain alone can see —
+sizes, the members a program links, the library's text, what the compiler emits — stays in the port's
+suite.
 
 The Bitty8 compiler carries every file of `include/`, `src/`, `arch/bitty8/include/` and `arch/bitty8/src/` (not the tests), read whole while it is compiled, and
 names each one it builds from by its path here, in member order (`cc/sh/sysl/bitty8/cc/libc_sources.sysl`).
@@ -118,7 +118,7 @@ C99 and fitted to mica's conventions; where the upstream code was wrong for C99 
 | `src/signal/signal.c` | `platform/example/functions/signal/signal.c` |
 | `src/signal/raise.c` | `platform/example/functions/signal/raise.c` |
 | `include/locale.h` | `struct lconv` of `include/locale.h` |
-| `libccheck/…/tests_libc_c99small.sysl` (the Bitty8 suite) | the TEST sections of the files above |
+| `tests/c99small/` | the TEST sections of the files above |
 
 `strtok`, `isblank`, `iscntrl`, `isgraph`, `isprint`, `_Exit`, `getenv`, `system`, `abort`,
 `setlocale` and `localeconv` are mica's own: PDCLib's `strtok` goes through its bounds-checked
