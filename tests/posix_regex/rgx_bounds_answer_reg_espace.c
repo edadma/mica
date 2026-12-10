@@ -49,6 +49,9 @@ int main(void) {
     // the state machine's tables of order under the mirror rule: 189 states, 2 places each (the
     // iteration empty so far or not), 379 numbers, 379 x 379 bytes past half of 262144
     three("(a{0,180}?){1}", E, "aa");
+    // the slot values' bound passed by the states counted repetitions stand for, not by their
+    // instructions: nine "a{0,255}" are ten instructions with the end, but 9 x 256 + 1 states
+    three("a{0,255}a{0,255}a{0,255}a{0,255}a{0,255}a{0,255}a{0,255}a{0,255}a{0,255}", E, "x");
     for (i = 0; i < 100; i++) { p[i] = '('; p[101 + i] = ')'; }
     p[100] = 'a';
     p[201] = '\0';

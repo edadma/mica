@@ -36,8 +36,9 @@
    Memory per match: two tables of the states' slots, 2 x states x (2 nrec + 2 + histories) values,
    refused past __MICA_RE_VM_MAX with REG_ESPACE; states + 1 more values to rank them in; per
    instruction four 16-bit numbers, per state one and two bytes. Under the mirror rule: the tables of
-   order, two of histories x (states + 1)^2 bytes, refused past __MICA_RE_REL_MAX; per iteration ended at
-   one position a copy of the slots; the slots once more per such history. */
+   order, two of histories x (states + 1)^2 bytes, refused past __MICA_RE_REL_MAX and past what a
+   size_t counts (REL_HALF); per iteration ended at one position a copy of the slots; the slots once
+   more per such history. */
 #include <regex.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -45,6 +46,11 @@
 #include "__regex.h"
 
 #define NONE 0xFFFFu
+
+/* The most bytes one of the two tables of order may take: half of __MICA_RE_REL_MAX, and no more than
+   half of what a size_t counts, so that the two together are a size a size_t holds (a 16-bit size_t
+   holds 65535, under __MICA_RE_REL_MAX). */
+#define REL_HALF (__MICA_RE_REL_MAX / 2 < SIZE_MAX / 2 ? __MICA_RE_REL_MAX / 2 : (unsigned long)(SIZE_MAX / 2))
 
 enum { LIVE = 1, DIRTY = 2 };
 
@@ -289,7 +295,19 @@ static void rank(struct vm *m, int x, regoff_t *out)
    numbers stay below __MICA_RE_PAST: m->k is under 363 (the tables of order), and each number past it
    has its own copy of the slots, at least 8 values (a repetition's body and the minimal one in it are
    two records, besides the whole match's and the history's), so their count times 16 bytes or more
-   fits in a size_t, no wider than regoff_t (a ptrdiff_t): fewer than __MICA_RE_PAST / 8 + 1. */
+   fits in a size_t, no wider than regoff_t (a ptrdiff_t): fewer than __MICA_RE_PAST / 8 + 1.
+
+   `all` grows only while one position's copies stay within ALL_MAX values, as many as one table of the
+   slots may hold, else REG_ESPACE: a capacity grows to twice its old size and one copy more (w, at most
+   ALL_MAX), so `all` stays under 3 x ALL_MAX values, and `fr` (a copy is 8 values or more) under
+   3 x ALL_MAX / 4 + 8 entries; both counts fit an unsigned, and their bytes a size_t, as the
+   declaration below checks where the library is compiled. No test reaches the bound: the most any
+   pattern within __MICA_RE_VM_MAX was found to copy at one position is a few hundred values. */
+#define ALL_MAX (__MICA_RE_VM_MAX / 2)
+
+extern char __mica_re_all_fits[3 * ALL_MAX <= 65535u && 3 * ALL_MAX <= SIZE_MAX / sizeof(regoff_t)
+                               && ALL_MAX / 4 * 3 + 8 <= SIZE_MAX / sizeof(struct fresh) ? 1 : -1];
+
 static void ended(struct vm *m, unsigned k)
 {
     struct fresh *f;
@@ -307,7 +325,7 @@ static void ended(struct vm *m, unsigned k)
     }
     if (m->nall + m->w > m->allcap) {
         cap = m->allcap * 2 + m->w;
-        if (!(a = realloc(m->all, cap * sizeof *a))) {
+        if (m->nall + m->w > ALL_MAX || !(a = realloc(m->all, cap * sizeof *a))) {
             m->err = 1;
             return;
         }
@@ -472,6 +490,11 @@ int __mica_re_vm(const struct __mica_re *re, const unsigned char *s, regoff_t le
         if (code[pc] == R_MATCH)
             break;
     }
+    /* Each instruction is one state or more, and each state one place or more, so a program whose
+       instructions alone pass the tables' bound below is refused here, before its four numbers an
+       instruction are made: their count then stays far within a size_t. */
+    if ((unsigned long)m.n * m.w > __MICA_RE_VM_MAX / 2)
+        goto space;
     if (!(m.pcs = malloc((4 * (m.n + 1) + 2 * re->nrec + re->nhist) * sizeof *m.pcs))
         || !(m.mb = malloc(re->nrec + 1)) || !(stk = malloc((re->nrec + 1) * sizeof *stk)))
         goto space;
@@ -534,7 +557,7 @@ int __mica_re_vm(const struct __mica_re *re, const unsigned char *s, regoff_t le
     if ((states + 2) * m.step > PTRDIFF_MAX)
         goto space;
     m.kmax = (unsigned)places + 1;
-    if (m.nm && ((unsigned long)m.nm * m.kmax * m.kmax > __MICA_RE_REL_MAX / 2
+    if (m.nm && ((unsigned long)m.nm * m.kmax * m.kmax > REL_HALF
                  || !(m.rel[0] = malloc((size_t)2 * m.nm * m.kmax * m.kmax))
                  || !(m.list = malloc(m.kmax * sizeof *m.list))
                  || !(m.patch = malloc((size_t)(m.nm + 1) * m.w * sizeof *m.patch))))
