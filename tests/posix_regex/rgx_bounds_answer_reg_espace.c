@@ -4,12 +4,14 @@
 // 32-bit int the heap the library's code leaves cannot hold the full program and regcomp's working
 // memory beside it, on any build, so there "bbb." too answers REG_ESPACE, from running out. The state
 // machine's tables hold at most 8192 slot values: past them regexec hands the pattern to the
-// backtracker, whose stack holds 1024 entries ("(a)*" takes 3 an iteration and 2 more: 340 a's fit,
-// 341 do not) and which takes at most 1,000,000 steps. Each line: regcomp's answer and re_nsub, then
+// backtracker, whose stack holds 1024 entries ("(a)*" takes 3 an iteration and 2 more: 200 a's fit
+// easily, 340 a's fit exactly and 341 do not; the 340 a's are tried with a 16-bit int alone, as a
+// 32-bit one leaves the heap little room past the full stack) and which takes at most 1,000,000 steps. Each line: regcomp's answer and re_nsub, then
 // regexec's on the default, the backtracker and (after "/") the state machine alone, 0x100.
 // XBD 9.2: any pattern of 256 bytes compiles: 100 subexpressions nested, and 64 brackets.
 #include "test.h"
 #include "regex_prelude.h"
+#include <limits.h>
 #define E REG_EXTENDED
 static char p[300], s[420];
 static void three(const char *pat, int cf, const char *str) {
@@ -24,8 +26,12 @@ int main(void) {
     three(p, E, "x");
     memset(s, 'a', 255);
     three("(a){255}", E, s);
-    memset(s, 'a', 340);
+    s[200] = '\0';
     three("(a)*", E, s);
+    memset(s, 'a', 340);
+#if INT_MAX == 32767
+    three("(a)*", E, s);
+#endif
     s[340] = 'a';
     three("(a)*", E, s);
     // the stack filling as an iteration's start clears the subexpressions within it, and as a
