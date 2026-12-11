@@ -1,0 +1,252 @@
+// mica's host runner (`tests/README.md` § The host runner): runs the programs of every area that has a
+// `host-links` file — the areas needing what a port's compiler may leave out, such as complex types —
+// with the host's clang, natively. Run it from mica's root: `sysl run tests/host/run.sysl`. It prints
+// each failure, then `mica host tests: N programs, F failed`, and exits 1 where any failed or the
+// suite is refused.
+//
+// Each program is compiled with `-nostdinc` against mica's own headers alone, the templates filled for
+// the host (`HOST_VALUES`), and linked with an archive of mica's own members: every source of each
+// `src/` directory the area's `host-links` names. The archive comes before the host's C library on the
+// link line, so every name mica defines — `exp`, `atan2`, `cexp` — binds to mica's, in the program and
+// within mica alike; a name mica's archive does not hold — `printf`, `putchar` — binds to the host's,
+// called through mica's declaration of it, which is the standard's. A program prints with those alone,
+// never `stdout` or `stderr`, which name mica's own streams. `-fno-builtin` keeps clang from putting
+// its own code in place of a call, and `-ffp-contract=off` from fusing a product and a sum the source
+// rounds twice.
+import sysl.buf.{Buf, buf}
+import sysl.fs.{entries, exists, is_dir, make_dir_all, make_temp_dir, read_text, remove_dir_all, write_text}
+import sysl.process.{Status, Stdio, capture}
+
+// The `@NAME@`s of mica's header templates for a host where `int` is 32 bits and `long` and pointers
+// 64 (LP64). `@CONFIG_HEADER@` is `mica_host.h`, empty: no header of mica's reads a port's
+// configuration.
+val HOST_VALUES = [("CONFIG_HEADER", "mica_host.h"), ("INT_BITS", "32"), ("INT16_TYPE", "short"),
+    ("UINT16_TYPE", "unsigned short"), ("INTPTR_TYPE", "long"), ("UINTPTR_TYPE", "unsigned long"), ("SCN16", "h"),
+    ("SCNPTR", "l"), ("SIZE_TYPE", "unsigned long"), ("PTRDIFF_TYPE", "long"), ("USHRT_MAX", "65535"),
+    ("INT_MIN", "(-2147483647 - 1)"), ("INT_MAX", "2147483647"), ("UINT_MAX", "0xFFFFFFFFu"), ("UINT16_MAX", "65535"),
+    ("UINT16_C", "c"), ("UINTPTR_MAX", "0xFFFFFFFFFFFFFFFFuL"), ("SIZE_MAX", "0xFFFFFFFFFFFFFFFFuL"), ("WCHAR_TYPE", "int"),
+    ("WCHAR_MIN", "(-2147483647 - 1)"), ("WCHAR_MAX", "2147483647"), ("WINT_MIN", "(-2147483647 - 1)"),
+    ("WINT_MAX", "2147483647"), ("BUFSIZ", "1024"), ("FOPEN_MAX", "8"), ("FILENAME_MAX", "1024")]
+
+// The flags every compilation takes; a program's own, and mica's members, take the include paths too.
+val CLANG_FLAGS = ["-std=c17", "-Wall", "-Werror", "-nostdinc", "-fno-builtin", "-ffp-contract=off", "-O1"]
+
+// The files an area holds beside its programs' sources, each a suffix of the program's name.
+val HOST_SUFFIXES = [".host.out", ".out", ".exit", ".err"]
+
+// `template` with each `@NAME@` written as its value in `HOST_VALUES`, or what is wrong with it.
+filled(name: string, template: string) -> Result[string, string]
+    var out = ""
+    var rest = template
+
+    loop
+        val open = rest.index_of("@") match
+            Some(k) -> k
+            None -> break
+        val after = rest[open + 1..]
+        val close = after.index_of("@") match
+            Some(k) -> k
+            None -> return Err(s"${name}: an '@' with no partner")
+        val key = after[0..<close]
+        var text: Option[string] = None
+
+        for (k, v) in HOST_VALUES
+            if k == key then text = Some(v)
+
+        out = out + rest[0..<open] + (text match
+            Some(v) -> v
+            None -> return Err(s"${name}: no host value for @${key}@"))
+        rest = after[close + 1..]
+
+    Ok(out + rest)
+end filled
+
+// Every file beneath `dir`, each a path under it, in sorted order.
+files_beneath(dir: string, under: string = "") -> Buf[string]
+    var names = entries(dir).unwrap()
+    var b: Buf[string] = buf()
+
+    names.sort_stable()
+
+    for n in names
+        if is_dir(s"${dir}/${n}") then
+            for f in files_beneath(s"${dir}/${n}", s"${under}${n}/") do b.push(f)
+        else b.push(under + n)
+
+    b
+
+// What clang said where it failed, or None.
+clang(args: Buf[string]) -> Option[string]
+    val r = capture("clang", args.view(), stderr = true, stdin = Stdio.FromPath("/dev/null")).unwrap()
+
+    if r.status == Status.Exited(0) then None else Some(r.err.unwrap_or("") + r.text)
+
+// mica's headers under `tmp`/include, each template filled, beside the empty `mica_host.h` and the
+// errno.h of mica's numbers (the port's, mica's core having none), or what is wrong.
+install_headers(tmp: string) -> Result[string, string]
+    val inc = s"${tmp}/include"
+
+    for f in files_beneath("include")
+        val p = s"${inc}/${f}"
+
+        make_dir_all(p[0..<p.last_index_of("/").unwrap()]).unwrap()
+        write_text(p, filled(f, read_text(s"include/${f}").unwrap())?).unwrap()
+
+    write_text(s"${inc}/mica_host.h", "/* The host runner's configuration header: nothing to configure. */\n").unwrap()
+    write_text(s"${inc}/errno.h", read_text("arch/bitty8/include/errno.h").unwrap()).unwrap()
+    Ok(inc)
+
+// The archive of mica's members for an area linking `dirs` (`src/` directories), built under `tmp`,
+// with the `errno` mica's errno.h names, or what clang said.
+archive(tmp: string, inc: string, area: string, dirs: Buf[string]) -> Result[string, string]
+    val obj = s"${tmp}/obj/${area}"
+    var objects: Buf[string] = buf()
+
+    make_dir_all(obj).unwrap()
+    write_text(s"${obj}/errno.c", "int __b8_errno;\n").unwrap()
+
+    var sources: Buf[string] = buf()
+
+    sources.push(s"${obj}/errno.c")
+
+    for d in dirs
+        for f in files_beneath(s"src/${d}")
+            if !f.contains("/") && f.ends_with(".c") then sources.push(s"src/${d}/${f}")
+
+    for i in 0..<sources.len()
+        val o = s"${obj}/${i}.o"
+        var args: Buf[string] = buf()
+
+        for a in CLANG_FLAGS do args.push(a)
+        for a in ["-isystem", inc, "-I", "src/internal", "-c", sources[i], "-o", o] do args.push(a)
+        clang(args) match
+            Some(e) -> return Err(s"${sources[i]}:\n${e}")
+            None -> ()
+        objects.push(o)
+
+    val lib = s"${tmp}/lib${area}.a"
+    var ar: Buf[string] = buf()
+
+    ar.push("rcs")
+    ar.push(lib)
+    for o in objects do ar.push(o)
+
+    val r = capture("ar", ar.view(), stderr = true).unwrap()
+
+    if r.status != Status.Exited(0) then return Err(s"ar: ${r.err.unwrap_or("")}")
+    Ok(lib)
+end archive
+
+// The text of `path`, or `fallback` where there is no such file.
+text_or(path: string, fallback: string) -> string = if exists(path) then read_text(path).unwrap() else fallback
+
+// Where `got` (a program's stdout, stderr and status, each after a `|`) first differs from `want`: the
+// line's number and both lines.
+first_difference(got: string, want: string) -> string
+    val g = got.split("\n")
+    val w = want.split("\n")
+    var i: usize = 0
+
+    while i < g.len && i < w.len && g[i] == w[i] do i += 1
+
+    val gl = if i < g.len then g[i] else "(the end)"
+    val wl = if i < w.len then w[i] else "(the end)"
+
+    s"line ${i + 1}\n  got:  ${gl}\n  want: ${wl}"
+
+// The failures of area `area`'s programs, each naming its file, and how many programs there were;
+// or what is wrong with the area.
+run_area(tmp: string, inc: string, area: string) -> Result[(Buf[string], usize), string]
+    val dir = s"tests/${area}"
+    var dirs: Buf[string] = buf()
+
+    for line in read_text(s"${dir}/host-links").unwrap().split("\n")
+        val d = line.trim()
+
+        if d.len > 0 then
+            if !is_dir(s"src/${d}") then return Err(s"${dir}/host-links names '${d}', no directory of src/")
+            dirs.push(d)
+
+    if dirs.is_empty() then return Err(s"${dir}/host-links names no directory")
+
+    val files = files_beneath(dir)
+
+    for f in files
+        if f == "host-links" || f.ends_with(".c") then continue
+
+        var known = false
+
+        for s in HOST_SUFFIXES
+            if f.ends_with(s) then
+                known = true
+                if !exists(s"${dir}/${f[0..<f.len - s.len]}.c") then return Err(s"${dir}/${f}: no program beside it")
+                break
+
+        if !known then return Err(s"${dir}/${f}: a file of no kind the host runner knows")
+
+    val lib = archive(tmp, inc, area, dirs)?
+    var failures: Buf[string] = buf()
+    var count: usize = 0
+
+    for f in files
+        if !f.ends_with(".c") then continue
+
+        val name = s"${dir}/${f[0..<f.len - 2]}"
+        if !exists(s"${name}.host.out") && !exists(s"${name}.out") then return Err(s"${name}.c: no ${name}.out")
+
+        val want = text_or(s"${name}.host.out", text_or(s"${name}.out", ""))
+
+        count += 1
+
+        val exe = s"${tmp}/${area}_${count}"
+        var args: Buf[string] = buf()
+
+        for a in CLANG_FLAGS do args.push(a)
+        for a in ["-isystem", inc, "-I", "tests", s"${name}.c", lib, "-o", exe] do args.push(a)
+        clang(args) match
+            Some(e) ->
+                failures.push(s"${name}.c: does not compile:\n${e}")
+                continue
+            None -> ()
+
+        val r = capture(exe, [], stderr = true, stdin = Stdio.FromPath("/dev/null")).unwrap()
+        val exit = text_or(s"${name}.exit", "0").trim()
+        val got = s"${r.text}|${r.err.unwrap_or("")}|${r.status}"
+        val wanted = s"${want}|${text_or(s"${name}.err", "")}|Exited(${exit})"
+
+        if got != wanted then failures.push(s"${name}.c: ${first_difference(got, wanted)}")
+
+    Ok((failures, count))
+end run_area
+
+main(args: []string)
+    if !exists("tests/README.md") || !exists("include/math.h") then
+        println("run this from mica's root: sysl run tests/host/run.sysl")
+        exit(1)
+
+    val tmp = make_temp_dir("mica-host").unwrap()
+    var failed: usize = 0
+    var count: usize = 0
+    var refused = false
+
+    install_headers(tmp) match
+        Err(e) ->
+            println(e)
+            refused = true
+        Ok(inc) ->
+            for area in entries("tests").unwrap()
+                if !exists(s"tests/${area}/host-links") then continue
+
+                run_area(tmp, inc, area) match
+                    Err(e) ->
+                        println(e)
+                        refused = true
+                    Ok((failures, n)) ->
+                        for f in failures do println(f)
+                        failed += failures.len()
+                        count += n
+
+    remove_dir_all(tmp).unwrap()
+    println(s"mica host tests: ${count} programs, ${failed} failed")
+    flush()
+    exit(if failed > 0 || refused then 1 else 0)

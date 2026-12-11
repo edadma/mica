@@ -108,6 +108,37 @@ build, one of no such name or one twice, `math-small` beside a `.double32.out`, 
 beside a `.double32.out` alone, an expectation, a
 `.files/` or an `.after/` with no program beside it, and a file of any other kind.
 
+## The host runner
+
+Some areas need what a port's compiler may leave out — complex types, which C11 §6.10.8.3 makes
+optional and b8cc does not have — so they are run on the host instead: an area holding a file
+`host-links` is the **host runner**'s, and a port's runner does not read it (nor `host/`, which holds
+the runner). Run it from mica's root, with nothing but sysl and the host's clang:
+
+```
+sysl run tests/host/run.sysl
+```
+
+It prints each failure — the program, the first line that differs, what it printed and what it was to
+print — then `mica host tests: N programs, F failed`, and exits 1 where any failed or the suite is
+refused. `host-links` names, one a line, the `src/` directories whose members the area's programs are
+linked with (`complex`, `math`, `internal` for `complex/`). For each area the runner compiles every
+source of those directories with clang (`-std=c17 -Wall -Werror -nostdinc -fno-builtin
+-ffp-contract=off`) into one archive, and each program the same way, linked with it:
+
+- **Headers**: mica's own alone (`-nostdinc`), their templates filled for an LP64 host (`int` 32 bits,
+  `long` and pointers 64) and `errno.h` the Bitty8 port's, whose numbers are mica's.
+- **Names**: the archive comes before the host's C library on the link line, so each name mica
+  defines — `exp`, `atan2`, `cexp` — binds to mica's member, in the program and within mica; a name the
+  archive does not hold — `printf`, `putchar` — binds to the host's, called through mica's standard
+  declaration of it. A program prints with those alone, never `stdout` or `stderr`, which name mica's
+  own streams; `cx_prelude.h`'s helpers do so.
+
+An area of the host runner holds programs with `.out` (or `.host.out`, which takes its place on the
+host where its answer must differ from a port's — a width, say), `.exit` and `.err`, as above; any
+other file is refused. A program has no input and no root. Bitty8's gate runs the host runner too
+(`tests_mica.sysl`'s `mica_the_host_runner_passes_every_program`) and pins its count of programs.
+
 Bitty8's runner is `libccheck/sh/sysl/bitty8/libccheck/mica_tests.sysl` in its repository: it runs
 each program with `int` 16 and 32 bits, each with b8cc's peephole pass on and off, then the binary32 and
 signed-`char` runs where asked, over every build a `.build` names (it makes all three), and pins the
