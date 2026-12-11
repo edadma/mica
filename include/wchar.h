@@ -35,7 +35,10 @@ struct __mica_mbstate {
     unsigned char __need;
 };
 #endif
+#ifndef __MICA_MBSTATE_T
+#define __MICA_MBSTATE_T
 typedef struct __mica_mbstate mbstate_t;
+#endif
 
 /* time.h's broken-down time, for wcsftime, and stdio.h's stream (C99 §7.24.1p2). */
 struct tm;
