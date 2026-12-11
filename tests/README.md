@@ -86,6 +86,7 @@ the default (`strtod.sysl` and `printf_float.sysl` mark their hardest programs t
 | `gen/math.sysl` | `math/`'s `mth_` sweeps (beside the hand-written programs there) |
 | `gen/transcend.sysl` | `transcend/` |
 | `gen/small.sysl` | `small/`, each program with a `.build` naming `math-small` |
+| `gen/complex.sysl` | `complex/`'s `cx_acc_` programs: each vector's exact result (binary floating point of 320 bits over `BigInt`), rounded to the type with what is left over, so each program measures its error and holds it to D11's bound (README.md § complex.h) |
 | `gen/rand.sysl` | the `.out` of `stdlib/`'s `rand` and `srand` programs and `posix_stdlib/`'s `rand_r` and 48-bit generator programs |
 
 To regenerate, run the oracle from mica's root, `sysl run tests/gen/<oracle>.sysl`, and commit what

@@ -1,0 +1,647 @@
+// The oracle of `complex.h`'s accuracy (README.md § complex.h): writes each `tests/complex/cx_acc_*.c`
+// and its `.out`. For every vector it computes the exact result of `cexp`, `clog`, `csqrt`, `cpow`,
+// `cabs` and `carg` in binary floating point of 320 bits over `BigInt` — exp, log, atan, sin and cos by
+// their series, π and log 2 by Machin's and the atanh series to 1600 bits, so a part of an argument up
+// to 2^1030 is reduced by π/2 exactly enough — and writes, for each part of the result, the value
+// rounded to the type (the double or the float), what is left over in units of the unit it is measured
+// in, and that unit. The program measures each part's error as ((computed − rounded) / unit) − left
+// over, and passes a part within the bound: 4 units, or 1 for `cabs` and `carg` (which are `hypot` and
+// `atan2`). The unit is an ulp of the part where the part is at least 2^-26 (a double's) or 2^-12 (a
+// float's) of the result's modulus, and an ulp of the modulus where it is smaller (the bound normwise,
+// cancellation making a tiny part's own relative error unbounded). A result too great for the type is
+// its infinity and must be met exactly. The `.out` is the count of vectors and of those outside the
+// bound, nothing of mica's own run. Run it from mica's root: `sysl run tests/gen/complex.sysl`
+// (`tests/README.md`).
+import sysl.buf.{Buf, buf}
+import sysl.fs.write_text
+import sysl.math.bigint.{BigInt, abs as big_abs, bit_length, div_floor, from_int as big, from_u64, is_odd, mod_floor, to_u64}
+
+// -- binary floating point over BigInt ---------------------------------------------------------------
+
+// The working precision, in bits.
+val P: usize = 320
+
+// The fixed point π/2 and log 2 are held to, in bits after the point.
+val F: usize = 1600
+
+// m · 2^e, m holding at most P bits once normalized.
+struct BF
+    m: BigInt
+    e: long
+end BF
+
+mk(m: BigInt, e: long) -> BF
+    val n = bit_length(m)
+
+    if n > P then return BF(m >> (n - P), e + long(n - P))
+    BF(m, e)
+
+of_int(n: long) -> BF = mk(big(n), 0)
+
+is0(a: BF) -> bool = a.m.is_zero()
+
+// The exponent just above |a|: 2^(t-1) <= |a| < 2^t.
+top(a: BF) -> long = long(bit_length(a.m)) + a.e
+
+neg(a: BF) -> BF = BF(-a.m, a.e)
+
+absv(a: BF) -> BF = BF(big_abs(a.m), a.e)
+
+scaled(a: BF, k: long) -> BF = BF(a.m, a.e + k)
+
+add(a: BF, b: BF) -> BF
+    if is0(a) then return b
+    if is0(b) then return a
+    if top(a) > top(b) + long(P) + 8 then return a
+    if top(b) > top(a) + long(P) + 8 then return b
+    if a.e < b.e then return mk(a.m + (b.m << usize(b.e - a.e)), a.e)
+    mk((a.m << usize(a.e - b.e)) + b.m, b.e)
+
+sub(a: BF, b: BF) -> BF = add(a, neg(b))
+
+mul(a: BF, b: BF) -> BF = mk(a.m * b.m, a.e + b.e)
+
+div(a: BF, b: BF) -> BF
+    if is0(a) then return a
+    var s = long(P) + long(bit_length(b.m)) - long(bit_length(a.m)) + 2
+
+    if s < 0 then s = 0
+    mk((a.m << usize(s)) / b.m, a.e - s - b.e)
+
+sqrt(a: BF) -> BF
+    if is0(a) then return a
+    var s = 2 * long(P) - long(bit_length(a.m))
+
+    if s < 0 then s = 0
+    if (a.e - s) % 2 != 0 then s += 1
+    mk(big_isqrt(a.m << usize(s)), (a.e - s) / 2)
+
+big_isqrt(x: BigInt) -> BigInt = sysl.math.bigint.isqrt(x)
+
+// The sign of a - b.
+cmp(a: BF, b: BF) -> int = sub(a, b).m.sign()
+
+// Whether t is negligible beside s.
+small_beside(t: BF, s: BF) -> bool = is0(t) || (!is0(s) && top(t) < top(s) - long(P) - 4)
+
+// -- the constants -----------------------------------------------------------------------------------
+
+// atan(1/n) or atanh(1/n) · 2^bits, the series summed with 16 guard bits.
+inverse_series(n: long, bits: usize, hyperbolic: bool) -> BigInt
+    val nn = big(n * n)
+    var term = (big(1) << (bits + 16)) / big(n)
+    var sum = term
+    var k: long = 1
+
+    loop
+        term = term / nn
+        if term.is_zero() then break
+        val t = term / big(2 * k + 1)
+
+        if hyperbolic || k % 2 == 0 then sum = sum + t else sum = sum - t
+        k += 1
+
+    sum >> 16
+
+// π/2 and log 2 at F bits after the point, and as BF.
+var pio2_fixed: BigInt = big(0)
+var pio2: BF = BF(big(0), 0)
+var pi: BF = BF(big(0), 0)
+var ln2: BF = BF(big(0), 0)
+
+constants()
+    val pi_fixed = (inverse_series(5, F, false) * big(16)) - (inverse_series(239, F, false) * big(4))
+
+    pio2_fixed = pi_fixed >> 1
+    pio2 = mk(pio2_fixed, -long(F))
+    pi = mk(pi_fixed, -long(F))
+    ln2 = mk(inverse_series(3, F, true) * big(2), -long(F))
+
+// -- the functions -----------------------------------------------------------------------------------
+
+// The nearest integer to a.
+nearest(a: BF) -> BigInt
+    if a.e >= 0 then return a.m << usize(a.e)
+    val k = usize(-a.e)
+
+    (a.m + (big(1) << (k - 1))) >> k
+
+bexp(x: BF) -> BF
+    if is0(x) then return of_int(1)
+    val k = nearest(div(x, ln2))
+    val r = scaled(sub(x, mul(mk(k, 0), ln2)), -24)
+    var sum = of_int(1)
+    var term = of_int(1)
+    var i: long = 1
+
+    loop
+        term = div(mul(term, r), of_int(i))
+        if small_beside(term, sum) then break
+        sum = add(sum, term)
+        i += 1
+
+    for _ in 0..<24
+        sum = mul(sum, sum)
+
+    scaled(sum, k.to_long().unwrap())
+
+blog(x: BF) -> BF
+    var n = top(x) - 1
+    var f = BF(x.m, x.e - n)
+
+    if cmp(f, mk(big(181), -7)) > 0 then
+        f = scaled(f, -1)
+        n += 1
+
+    val s = div(sub(f, of_int(1)), add(f, of_int(1)))
+    val s2 = mul(s, s)
+    var sum = s
+    var term = s
+    var k: long = 1
+
+    loop
+        term = mul(term, s2)
+        val t = div(term, of_int(2 * k + 1))
+
+        if small_beside(t, sum) then break
+        sum = add(sum, t)
+        k += 1
+
+    add(scaled(sum, 1), mul(of_int(n), ln2))
+
+// atan(t) for 0 <= t <= 1: three halvings of the angle, then the series.
+batan(t: BF) -> BF
+    var v = t
+
+    for _ in 0..<3
+        v = div(v, add(of_int(1), sqrt(add(of_int(1), mul(v, v)))))
+
+    val v2 = mul(v, v)
+    var sum = v
+    var term = v
+    var k: long = 1
+
+    loop
+        term = neg(mul(term, v2))
+        val t = div(term, of_int(2 * k + 1))
+
+        if small_beside(t, sum) then break
+        sum = add(sum, t)
+        k += 1
+
+    scaled(sum, 3)
+
+// atan2(y, x), y's sign `yneg` where y is zero; x and y not both zero.
+batan2(y: BF, x: BF, yneg: bool) -> BF
+    val a = absv(x)
+    val b = absv(y)
+    var th = if cmp(b, a) <= 0 then batan(div(b, a)) else sub(pio2, batan(div(a, b)))
+
+    if x.m.sign() < 0 then th = sub(pi, th)
+    if yneg then th = neg(th)
+    th
+
+// sin and cos of v, reduced by π/2 at F bits.
+bsincos(v: BF) -> (BF, BF)
+    var r = v
+    var q: long = 0
+
+    if top(v) > 0 then
+        val fx = if v.e + long(F) >= 0 then v.m << usize(v.e + long(F)) else v.m >> usize(-(v.e + long(F)))
+        val k = div_floor(fx * big(2) + pio2_fixed, pio2_fixed * big(2))
+
+        r = mk(fx - k * pio2_fixed, -long(F))
+        q = mod_floor(k, big(4)).to_long().unwrap()
+
+    val r2 = mul(r, r)
+    var s = r
+    var term = r
+    var i: long = 1
+
+    loop
+        term = neg(div(mul(term, r2), of_int(2 * i * (2 * i + 1))))
+        if small_beside(term, s) then break
+        s = add(s, term)
+        i += 1
+
+    var c = of_int(1)
+
+    term = of_int(1)
+    i = 1
+    loop
+        term = neg(div(mul(term, r2), of_int((2 * i - 1) * 2 * i)))
+        if small_beside(term, c) then break
+        c = add(c, term)
+        i += 1
+
+    if q == 0 then return (s, c)
+    if q == 1 then return (c, neg(s))
+    if q == 2 then return (neg(s), neg(c))
+    (neg(c), s)
+
+// -- the reference results ---------------------------------------------------------------------------
+
+ref_cexp(x: BF, y: BF) -> (BF, BF)
+    val ex = bexp(x)
+    val (s, c) = bsincos(y)
+
+    (mul(ex, c), mul(ex, s))
+
+ref_clog(x: BF, y: BF, yneg: bool) -> (BF, BF)
+    (scaled(blog(add(mul(x, x), mul(y, y))), -1), batan2(y, x, yneg))
+
+ref_csqrt(x: BF, y: BF, yneg: bool) -> (BF, BF)
+    val m = sqrt(add(mul(x, x), mul(y, y)))
+    val t = sqrt(scaled(add(absv(x), m), -1))
+    val o = div(absv(y), scaled(t, 1))
+    val (re, im) = if x.m.sign() >= 0 then (t, o) else (o, t)
+
+    (re, if yneg then neg(im) else im)
+
+ref_cpow(xr: BF, xi: BF, xineg: bool, yr: BF, yi: BF) -> (BF, BF)
+    val (lr, li) = ref_clog(xr, xi, xineg)
+
+    ref_cexp(sub(mul(yr, lr), mul(yi, li)), add(mul(yr, li), mul(yi, lr)))
+
+// -- rounding to the types ---------------------------------------------------------------------------
+
+// A double's bits as a BF.
+of_bits(b: u64) -> BF
+    val ex = long((b >> 52) & 0x7FF)
+    var f = b & 0xFFFFFFFFFFFFF
+    var e: long = -1074
+
+    if ex != 0 then
+        f = f | (u64(1) << 52)
+        e = ex - 1075
+    val m = from_u64(f)
+
+    mk(if b >> 63 != 0 then -m else m, e)
+
+// v rounded to p bits, its ulp at least 2^emin, nearest and to even: the significand's magnitude, its
+// unit's exponent, and whether it reaches 2^emax.
+struct Rounded
+    n: BigInt
+    q: long
+    minus: bool
+    over: bool
+end Rounded
+
+rounded(v: BF, p: long, emin: long, emax: long) -> Rounded
+    val m = big_abs(v.m)
+    var q = top(v) - p
+
+    if q < emin then q = emin
+    val sh = v.e - q
+    var n = m
+
+    if sh >= 0 then
+        n = m << usize(sh)
+    else
+        val k = usize(-sh)
+
+        n = m >> k
+        val rem = m - (n << k)
+        val half = big(1) << (k - 1)
+
+        if rem > half || (rem == half && is_odd(n)) then n = n + big(1)
+
+    if long(bit_length(n)) > p then
+        n = n >> 1
+        q += 1
+
+    Rounded(n, q, v.m.sign() < 0, long(bit_length(n)) + q > emax)
+
+// A value of at most 53 bits, its unit at least 2^-1074 and below 2^1024, as a double's bits.
+dbits(r: Rounded) -> u64
+    val s = if r.minus then u64(1) << 63 else u64(0)
+
+    if r.over then return s | 0x7FF0000000000000
+    if r.n.is_zero() then return s
+    val n = to_u64(r.n).unwrap()
+
+    if n < (u64(1) << 52) then return s | n
+    s | (u64(r.q + 52 + 1023) << 52) | (n & 0xFFFFFFFFFFFFF)
+
+to_double(v: BF) -> u64 = dbits(rounded(v, 53, -1074, 1024))
+
+// The exponent of an ulp of v in the type.
+ulp_exp(v: BF, single: bool) -> long
+    val p: long = if single then 24 else 53
+    val emin: long = if single then -149 else -1074
+    val q = top(v) - p
+
+    if q < emin then emin else q
+
+// One part's three words: the part rounded to the type (a float's value as a double), what is left
+// over in units of 2^uq, and 2^uq; an overflow as the type's infinity, a left over and a unit of 0.
+part_words(v: BF, uq: long, single: bool) -> (u64, u64, u64)
+    val r = if single then rounded(v, 24, -149, 128) else rounded(v, 53, -1074, 1024)
+
+    if r.over then return (dbits(r), 0, 0)
+    val hi = BF(if r.minus then -r.n else r.n, r.q)
+
+    (to_double(hi), to_double(scaled(sub(v, hi), -uq)), to_double(mk(big(1), uq)))
+
+// The words of a result's parts, each measured per part or normwise.
+result_words(parts: []const BF, single: bool) -> Buf[u64]
+    var mod2 = BF(big(0), 0)
+
+    for v in parts
+        mod2 = add(mod2, mul(v, v))
+    val mod = sqrt(mod2)
+    val cut: long = if single then 12 else 26
+    var out: Buf[u64] = buf()
+
+    for v in parts
+        val per_part = !is0(v) && cmp(scaled(absv(v), cut), mod) >= 0
+        val uq = if per_part then ulp_exp(v, single) else ulp_exp(mod, single)
+        val (a, b, c) = part_words(v, uq, single)
+
+        out.push(a)
+        out.push(b)
+        out.push(c)
+    out
+
+// -- the vectors -------------------------------------------------------------------------------------
+
+// 2^k as a double, k from -1074 to 1023.
+p2(k: long) -> real
+    if k >= -1022 then return real.from_bits(u64(k + 1023) << 52)
+    real.from_bits(u64(1) << u64(k + 1074))
+
+// The double nearest x with the last k bits of its significand changed by d.
+nudge(x: real, d: long) -> real = real.from_bits(u64(long(x.bits()) + d))
+
+// x rounded to float, as a double.
+fl(x: real) -> real = real(f32(x))
+
+// The arguments of the functions of one complex argument: ordinary values in every quadrant, values
+// near the axes, moduli near 1 (where log |z| cancels), huge and tiny moduli, and the subnormals.
+one_arg_vectors(single: bool) -> Buf[(real, real)]
+    var v: Buf[(real, real)] = buf()
+    val big_m = if single then p2(127) else p2(1023)
+    val tiny = if single then p2(-149) else p2(-1074)
+    val least_normal = if single then p2(-126) else p2(-1022)
+
+    for (x, y) in [(0.5, 0.5), (1.5, -2.25), (-3.7, 1.1), (-0.2, -0.9), (10.0, 3.0), (2.0, 100.0), (-7.0, -20.0),
+                   (0.001, 5.0), (3.0, 0.001), (-0.75, 0.3), (123.456, -654.321), (-1.0e5, 2.0e4), (0.3, -0.4)]
+        v.push((x, y))
+    // near the axes
+    for (x, y) in [(1.0e-10, 2.0), (2.0, 1.0e-10), (-2.0, 1.0e-30), (-2.0, -1.0e-30), (1.0e-30, -2.0), (-1.0e-20, 3.0),
+                   (-3.0, 1.0e-7)]
+        v.push((x, y))
+    v.push((5.0, tiny))
+    v.push((-5.0, -tiny))
+    v.push((tiny, 0.75))
+    v.push((-tiny, -1.25))
+    // moduli near 1
+    for (x, y) in [(0.6, 0.8), (0.8, -0.6), (-0.6, 0.8), (0.5403023058681398, 0.8414709848078965), (1.0, 1.0e-8),
+                   (0.7071067811865476, 0.7071067811865475), (-0.7071067811865476, -0.7071067811865476), (0.28, 0.96),
+                   (0.96, -0.28), (-0.9999999, 0.0004472)]
+        v.push((x, y))
+    v.push((nudge(1.0, 1), 0.0))
+    v.push((nudge(1.0, -1), p2(-20)))
+    v.push((1.0 - p2(-30), p2(-15)))
+    v.push((p2(-27), nudge(1.0, -1)))
+    v.push((-nudge(1.0, 3), p2(-26)))
+    // huge and tiny moduli
+    v.push((big_m, big_m))
+    v.push((big_m * 1.5, -3.0))
+    v.push((-big_m, big_m * 0.75))
+    v.push((7.0, -big_m * 1.25))
+    v.push((tiny, tiny))
+    v.push((tiny * 3.0, -tiny * 5.0))
+    v.push((least_normal, -least_normal * 0.5))
+    v.push((-least_normal * 0.25, least_normal * 0.75))
+    if single then
+        v.push((1.0e-30, 1.0e-30))
+        v.push((1.0e30, 1.0e-30))
+        v.push((-1.0e-38, 3.0e-39))
+    else
+        v.push((1.0e-300, 1.0e-300))
+        v.push((1.0e200, 1.0e-200))
+        v.push((-1.0e-310, 3.0e-320))
+        v.push((1.0e300, -1.0e300))
+    v
+
+// cexp's: as one_arg_vectors where e^x stays in range, then x near the overflow threshold and into the
+// subnormal results, and huge imaginary parts.
+cexp_vectors(single: bool) -> Buf[(real, real)]
+    var v: Buf[(real, real)] = buf()
+
+    for (x, y) in one_arg_vectors(single)
+        val lim = if single then 88.0 else 709.0
+
+        if x < lim && x > -lim then v.push((x, y))
+    if single then
+        for (x, y) in [(88.5, 1.0), (88.7, 1.4), (89.0, 1.5), (88.72, -0.3), (-87.0, 3.0), (-100.0, 1.0), (-103.0, 0.5),
+                       (1.0, 1.0e20), (0.5, 3.0e38), (-1.0, 6.0e7), (0.25, 100000.0)]
+            v.push((x, y))
+    else
+        for (x, y) in [(709.5, 1.0), (709.9, 1.4), (710.3, 1.5), (709.78, -0.3), (-700.0, 3.0), (-740.0, 1.0),
+                       (-745.0, 0.5), (1.0, 1.0e22), (0.5, 1.0e300), (-1.0, 6.0e15), (0.25, 1.0e10), (2.0, p2(1023))]
+            v.push((x, y))
+    v
+
+// cpow's (x, y) pairs: real and complex exponents, a real base of every sign, the square root of the
+// least subnormal's negative, bases near the axes and of tiny moduli, and products y log x up to 2^12
+// in modulus (README.md § complex.h).
+cpow_vectors(single: bool) -> Buf[(real, real, real, real)]
+    var v: Buf[(real, real, real, real)] = buf()
+    val tiny = if single then p2(-149) else p2(-1074)
+
+    for (a, b, c, d) in [(2.0, 0.0, 0.5, 0.0), (2.0, 3.0, 1.5, -0.5), (-1.0, 0.0, 0.3333333333333333, 0.0),
+                         (0.5, 0.5, 100.0, 0.0), (1.0, 1.0, 0.0, 1.0), (3.0, -4.0, 2.5, 1.5), (-2.0, 1.0, -0.5, 0.25),
+                         (0.1, 0.0, -2.0, 0.0), (7.0, 0.0, 0.0, 3.0), (-8.0, 0.0, 0.3333333333333333, 0.0),
+                         (1.0e-5, 2.0e-5, 0.75, -1.25), (1.0e-10, 1.0, 2.5, 0.5), (-1.0e-10, -1.0, 1.5, 0.0),
+                         (1.0, 1.0e-10, 30.0, 2.0), (-1.0, -1.0e-10, 7.5, 0.0), (1.0000001, 0.0, 1.0e6, 0.0), (0.9999999, 1.0e-7, 1.0e5, 0.0),
+                         (2.0, 0.0, 100.0, 0.0), (-2.0, 0.0, 100.5, 0.0), (10.0, 0.0, 30.0, 0.0), (0.5, 0.0, 120.0, 0.0),
+                         (3.0, 0.0, 0.0, 3000.0), (1.5, 2.5, 300.0, 0.0), (-0.3, -0.4, 0.0, 1500.0), (1.1, 0.1, 50.0, 40.0),
+                         (0.7, -0.2, 2000.0, 1000.0), (-5.0, 3.0, 0.0, -1700.0),
+                         (5.0, 5.0, -7.0, 9.0)]
+        v.push((a, b, c, d))
+    v.push((-tiny, 0.0, 0.5, 0.0))
+    v.push((-tiny, -0.0, 0.5, 0.0))
+    v.push((tiny, 0.0, 0.25, 0.0))
+    v.push((2.0, 0.0, 0.0, p2(12)))
+    v.push((-1.5, -0.0, 1300.0, 0.0))
+    if single then
+        v.push((2.0, 0.0, 126.5, 0.0))
+        v.push((1.0e30, 1.0e30, 1.5, 0.0))
+        v.push((1.0e-20, -3.0e-20, 1.5, 0.5))
+    else
+        v.push((2.0, 0.0, 1022.5, 0.0))
+        v.push((1.0e300, 1.0e300, 1.0, 0.25))
+        v.push((1.0e-200, -3.0e-200, 1.5, 0.5))
+        v.push((1.0 + p2(-40), p2(-40), p2(45), 0.0))
+        v.push((p2(-1000), p2(-1000) * 3.0, 0.5, 0.25))
+        v.push((-p2(-1010) * 5.0, -p2(-1010) * 3.0, -0.75, 0.0))
+    v
+
+// -- the programs ------------------------------------------------------------------------------------
+
+hex(b: u64) -> string
+    var s = ""
+    var i = 0
+
+    while i < 16
+        s = s + "0123456789abcdef"[int((b >> u64(60 - 4 * i)) & 15)..<int((b >> u64(60 - 4 * i)) & 15) + 1]
+        i += 1
+    "0x" + s
+
+words(name: string, w: Buf[u64]) -> string
+    var s = s"static const unsigned long long ${name}[] = {"
+
+    for i in 0..<w.len()
+        if i % 3 == 0 then s = s + "\n   "
+        s = s + " " + hex(w[i]) + ","
+    s + "\n};\n"
+
+val PRELUDE = raw"""
+#include <complex.h>
+#include <stdio.h>
+
+static double d(unsigned long long b)
+{
+    union { double v; unsigned long long b; } u;
+
+    u.b = b;
+    return u.v;
+}
+
+/* The error of c in units of r[2] against the exact value r[0] + r[1] · r[2]; an overflow (r[2] 0)
+   must be met exactly. A NaN is never within a bound. */
+static double err(double c, const unsigned long long *r)
+{
+    double e;
+
+    if (d(r[2]) == 0)
+        return c == d(r[0]) ? 0 : 1e9;
+    e = (c - d(r[0])) / d(r[2]) - d(r[1]);
+    return e == e ? (e < 0 ? -e : e) : 1e9;
+}
+"""
+
+// The vector loop of one function: `call` computes `r` from the inputs `x[0]`… , `parts` of three words
+// each in R.
+loop_text(name: string, inputs: int, parts: int, call: string, bound: int, single: bool) -> string
+    val t = if single then "float" else "double"
+    val re = if parts == 1 then "r" elif single then "crealf(r)" else "creal(r)"
+    val im = if parts == 1 then "0" elif single then "cimagf(r)" else "cimag(r)"
+    val rt = if parts == 2 then t + " complex" else t
+
+    s"static void run_${name}(void)\n{\n    unsigned i, n = sizeof X_${name} / sizeof X_${name}[0] / ${inputs}, bad = 0;\n\n" +
+        "    for (i = 0; i < n; i++) {\n" +
+        s"        const unsigned long long *xb = X_${name} + ${inputs} * i, *rb = R_${name} + ${3 * parts} * i;\n" +
+        s"        ${t} x[4];\n        ${rt} r;\n        double e0, e1 = 0;\n        int j;\n\n" +
+        s"        for (j = 0; j < ${inputs}; j++)\n            x[j] = (${t})d(xb[j]);\n" +
+        s"        r = ${call};\n" +
+        s"        e0 = err(${re}, rb);\n" +
+        (if parts == 2 then s"        e1 = err(${im}, rb + 3);\n" else "") +
+        s"        if (e0 > ${bound} || e1 > ${bound}) {\n            bad++;\n" +
+        s"            printf(\"fail ${name} %u: %a %a, %.2f %.2f ulp\\n\", i, (double)${re}, (double)${im}, e0, e1);\n" +
+        "        }\n    }\n" +
+        s"    printf(\"${name}: %u vectors, %u outside ${bound} ulp\\n\", n, bad);\n}\n"
+
+struct Fn
+    name: string
+    inputs: int
+    parts: int
+    call: string
+    bound: int
+    single: bool
+    xs: Buf[u64]
+    rs: Buf[u64]
+end Fn
+
+program(fs: []const Fn) -> string
+    var s = PRELUDE
+
+    for f in fs
+        s = s + "\n" + words(s"X_${f.name}", f.xs) + words(s"R_${f.name}", f.rs) + "\n" +
+            loop_text(f.name, f.inputs, f.parts, f.call, f.bound, f.single)
+    s = s + "\nint main(void)\n{\n"
+    for f in fs
+        s = s + s"    run_${f.name}();\n"
+    s + "    return 0;\n}\n"
+
+report(fs: []const Fn) -> string
+    var s = ""
+
+    for f in fs
+        s = s + s"${f.name}: ${f.xs.len() / usize(f.inputs)} vectors, 0 outside ${f.bound} ulp\n"
+    s
+
+write(name: string, fs: []const Fn)
+    write_text(s"tests/complex/${name}.c", program(fs)).unwrap()
+    write_text(s"tests/complex/${name}.out", report(fs)).unwrap()
+
+push_all(b: *Buf[u64], w: Buf[u64])
+    for x in w
+        b.push(x)
+
+// The function of one complex argument `name` in its two forms, its reference `which`: 0 cexp, 1 clog,
+// 2 csqrt, 3 cabs, 4 carg.
+one_arg(name: string, which: int, bound: int) -> Buf[Fn]
+    var fs: Buf[Fn] = buf()
+
+    for single in [false, true]
+        val fname = if single then name + "f" else name
+        val parts = if which >= 3 then 1 else 2
+        var xs: Buf[u64] = buf()
+        var rs: Buf[u64] = buf()
+        val vectors = if which == 0 then cexp_vectors(single) else one_arg_vectors(single)
+
+        for (x0, y0) in vectors
+            val x = if single then fl(x0) else x0
+            val y = if single then fl(y0) else y0
+            val bx = of_bits(x.bits())
+            val by = of_bits(y.bits())
+            val yneg = y.bits() >> 63 != 0
+            val (re, im) = if which == 0 then ref_cexp(bx, by)
+                elif which == 1 then ref_clog(bx, by, yneg)
+                elif which == 2 then ref_csqrt(bx, by, yneg)
+                elif which == 3 then (sqrt(add(mul(bx, bx), mul(by, by))), BF(big(0), 0))
+                else (batan2(by, bx, yneg), BF(big(0), 0))
+
+            xs.push(x.bits())
+            xs.push(y.bits())
+            if parts == 2 then push_all(&rs, result_words([re, im], single)) else push_all(&rs, result_words([re], single))
+
+        val cx = if single then "CMPLXF(x[0], x[1])" else "CMPLX(x[0], x[1])"
+
+        fs.push(Fn(fname, 2, parts, s"${fname}(${cx})", bound, single, xs, rs))
+    fs
+
+cpow_fns() -> Buf[Fn]
+    var fs: Buf[Fn] = buf()
+
+    for single in [false, true]
+        var xs: Buf[u64] = buf()
+        var rs: Buf[u64] = buf()
+
+        for (a0, b0, c0, d0) in cpow_vectors(single)
+            val a = if single then fl(a0) else a0
+            val b = if single then fl(b0) else b0
+            val c = if single then fl(c0) else c0
+            val dd = if single then fl(d0) else d0
+            val (re, im) = ref_cpow(of_bits(a.bits()), of_bits(b.bits()), b.bits() >> 63 != 0, of_bits(c.bits()), of_bits(dd.bits()))
+
+            for w in [a, b, c, dd]
+                xs.push(w.bits())
+            push_all(&rs, result_words([re, im], single))
+
+        val call = if single then "cpowf(CMPLXF(x[0], x[1]), CMPLXF(x[2], x[3]))" else "cpow(CMPLX(x[0], x[1]), CMPLX(x[2], x[3]))"
+
+        fs.push(Fn(if single then "cpowf" else "cpow", 4, 2, call, 4, single, xs, rs))
+    fs
+
+main()
+    constants()
+    write("cx_acc_cexp", one_arg("cexp", 0, 4).view())
+    write("cx_acc_clog", one_arg("clog", 1, 4).view())
+    write("cx_acc_csqrt", one_arg("csqrt", 2, 4).view())
+    write("cx_acc_cabs", one_arg("cabs", 3, 1).view())
+    write("cx_acc_carg", one_arg("carg", 4, 1).view())
+    write("cx_acc_cpow", cpow_fns().view())

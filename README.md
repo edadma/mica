@@ -28,7 +28,7 @@ in the Bitty8 repository.
 | `arch/bitty8/` | the Bitty8 port: `include/` (`errno.h`, `fcntl.h`, `setjmp.h`, `sys/b8stubs.h`), `src/__port.h`, `src/*.s` and `src/int32/`, and `tests/`, the port's own tests |
 | `tests/` | mica's own suite: `tests/<area>/<name>.c` and the exact output it must print, with the helpers' headers at the top, and `tests/gen/`, the sysl oracles that compute the expectations of the sweeps and vectors (`tests/README.md`) |
 | `tests/host/` | the host runner, `run.sysl`: the areas holding a `host-links` file, compiled with the host's clang against mica's headers and members and run natively (`tests/README.md` § The host runner) |
-| `tests/complex/` | `complex.h` on the host: every special value of Annex G.6 for `cexp`, `clog`, `csqrt`, what `cpow` = `cexp(y clog x)` implies, `cproj`, `carg`, `cabs` and `conj`, each with its conjugate and × `f`/`l`, the branch cuts with both signed zeros, and the header (`I`, `CMPLX` in static initializers) |
+| `tests/complex/` | `complex.h` on the host: every special value of Annex G.6 for `cexp`, `clog`, `csqrt`, what `cpow` = `cexp(y clog x)` implies, `cproj`, `carg`, `cabs` and `conj`, each with its conjugate and × `f`/`l`, the branch cuts with both signed zeros, and the header (`I`, `CMPLX` in static initializers); `cx_acc_*`, the oracle's, hold each function × `f` to D11's bound over ordinary values, the axes, moduli near 1, huge and tiny moduli, `cexp` near overflow and `cpow` to |y log x| of 2^12 |
 | `tests/mathhost/` | the float members on an LP64 host, each result's bits line for line what Bitty8 prints |
 
 The core is plain C99, its headers C17: what C11 added (`_Noreturn` on the functions that do not
@@ -49,7 +49,7 @@ and each initializes an object of static storage duration), and `creal`, `cimag`
 `carg`, `cabs`, `cexp`, `clog`, `csqrt` and `cpow`, each with its `f` and `l` forms (`long double` is
 binary64, so each `l` function is its `double` one). They are computed from mica's own `math.h`:
 `cabs` is `hypot`, `carg` is `atan2`, and the rest use `exp`, `log`, `log1p`, `sqrt`, `hypot`,
-`atan2`, `cos` and `sin`. Every special value of Annex G.6 is given exactly, both signed zeros taken
+`atan2`, `cos` and `sin`, and `cpow` the pair kernels beneath them (`src/math/__math.h`). Every special value of Annex G.6 is given exactly, both signed zeros taken
 apart on the branch cuts (the negative real axis for `clog`, `csqrt` and `cpow`: an imaginary part +0
 gives the upper side, −0 the lower). Where G leaves a sign open mica chooses:
 
@@ -58,8 +58,20 @@ gives the upper side, −0 the lower). Where G leaves a sign open mica chooses:
 - `cpow(x, y)` is `cexp(y clog x)`, as G.6.4.1 allows, so its special values are what those two
   imply: 0^0 is NaN + i0 (`cexp(0 · (−∞ + i0))`), x^0 is 1 ± i0 for a finite nonzero x. A real y
   (imaginary part ±0) multiplies each part of `clog x` alone, so no 0 · ∞ arises there; it equals
-  the formula wherever the formula's product meets none. The error of `clog x` is multiplied by
-  |y|, so `cpow` is held to `cexp`'s accuracy only while |y clog x| stays small.
+  the formula wherever the formula's product meets none. For a finite nonzero x and a finite y the
+  formula is carried as pairs (`__mica_cpow_k.c`), so where a part of x^y is exactly 0 — (−4)^0.5's
+  real part — it is 0: +0 for the cosine's part and Im(y log x)'s sign for the sine's, so
+  conj x still gives conj(x^y).
+
+Accuracy is D11's: `cabs` and `carg` within 1 ulp (they are `hypot` and `atan2`), and `cexp`,
+`clog`, `csqrt` and `cpow` within 4 ulps per part where the part is at least 2^-26 (2^-12 for
+`float`) of the result's modulus, and within 4 ulps of the modulus where it is smaller —
+cancellation makes such a part's own relative error unbounded. `cpow` holds it while |y log x| is
+below 2^12: log x and y log x are carried as pairs to some 2^-66 (`__mica_log_dd`'s), an error that
+|y log x| multiplies, so past that the bound grows with it — the result itself being that
+sensitive to x's and y's last bits. `cpowf` is `cpow`'s pair computation rounded to `float`. The
+oracle `tests/gen/complex.sysl` checks every function against a 320-bit reference
+(`tests/README.md`).
 
 Bitty8 does not build it: b8cc has no complex types and defines `__STDC_NO_COMPLEX__`, which lets an
 implementation leave the header out (C11 §6.10.8.3), so neither the header nor `src/complex/`'s
