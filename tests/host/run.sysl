@@ -13,7 +13,12 @@
 // never `stdout` or `stderr`, which name yalibc's own streams. `-fno-builtin` keeps clang from putting
 // its own code in place of a call, and `-ffp-contract=off` from fusing a product and a sum the source
 // rounds twice.
+//
+// For measuring, two environment variables: `YALIBC_HOST_CFLAGS`, words added to every compilation and
+// link (`--coverage`, say), and `YALIBC_HOST_KEEP`, which keeps the build directory — its objects, and
+// whatever the programs wrote beside them — and prints its path.
 import sysl.buf.{Buf, buf}
+import sysl.env.{get as env_get, get_or as env_get_or}
 import sysl.fs.{entries, exists, is_dir, make_dir_all, make_temp_dir, read_text, remove_dir_all, write_text}
 import sysl.process.{Status, Stdio, capture}
 
@@ -30,6 +35,14 @@ val HOST_VALUES = [("CONFIG_HEADER", "yalibc_host.h"), ("INT_BITS", "32"), ("INT
 
 // The flags every compilation takes; a program's own, and yalibc's members, take the include paths too.
 val CLANG_FLAGS = ["-std=c17", "-Wall", "-Werror", "-nostdinc", "-fno-builtin", "-ffp-contract=off", "-O1"]
+
+// The words of `YALIBC_HOST_CFLAGS`, none where it is unset.
+extra_flags() -> Buf[string]
+    var b: Buf[string] = buf()
+
+    for w in env_get_or("YALIBC_HOST_CFLAGS", "").split(" ")
+        if w.len > 0 then b.push(w)
+    b
 
 // The files an area holds beside its programs' sources, each a suffix of the program's name.
 val HOST_SUFFIXES = [".host.out", ".out", ".exit", ".err"]
@@ -118,6 +131,7 @@ archive(tmp: string, inc: string, area: string, dirs: Buf[string]) -> Result[str
         var args: Buf[string] = buf()
 
         for a in CLANG_FLAGS do args.push(a)
+        for a in extra_flags() do args.push(a)
         for a in ["-isystem", inc, "-I", "src/internal", "-c", sources[i], "-o", o] do args.push(a)
         clang(args) match
             Some(e) -> return Err(s"${sources[i]}:\n${e}")
@@ -202,6 +216,7 @@ run_area(tmp: string, inc: string, area: string) -> Result[(Buf[string], usize),
         var args: Buf[string] = buf()
 
         for a in CLANG_FLAGS do args.push(a)
+        for a in extra_flags() do args.push(a)
         for a in ["-isystem", inc, "-I", "tests", s"${name}.c", lib, "-o", exe] do args.push(a)
         clang(args) match
             Some(e) ->
@@ -248,7 +263,7 @@ main(args: []string)
                         failed += failures.len()
                         count += n
 
-    remove_dir_all(tmp).unwrap()
+    if env_get("YALIBC_HOST_KEEP") != None then println(s"kept ${tmp}") else remove_dir_all(tmp).unwrap()
     println(s"yalibc host tests: ${count} programs, ${failed} failed")
     flush()
     exit(if failed > 0 || refused then 1 else 0)

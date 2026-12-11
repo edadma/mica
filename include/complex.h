@@ -4,8 +4,9 @@
    type, so I is _Complex_I (§7.3.1p4) — but each function gives G.6's special values. A complex
    value is an array of two of its real type, the real part first (§6.2.5p13). long double is
    binary64, as math.h says, so each l function is its double one. The functions are computed from
-   math.h's own: cabs is hypot, carg is atan2, and cexp, clog, csqrt and cpow use exp, log, sqrt, cos
-   and sin and their kin, each accurate as README.md § complex.h says. */
+   math.h's own: cabs is hypot, carg is atan2, and cexp, clog, csqrt, cpow, ccosh, csinh and ctanh use
+   exp, log, sqrt, cos, sin, cosh, sinh and their kin — ccos, csin and ctan being ccosh, csinh and
+   ctanh at iz — each accurate as README.md § complex.h says. */
 #ifndef _COMPLEX_H
 #define _COMPLEX_H
 
@@ -37,6 +38,25 @@ long double cargl(long double complex z);
 double cabs(double complex z);
 float cabsf(float complex z);
 long double cabsl(long double complex z);
+
+double complex ccos(double complex z);
+float complex ccosf(float complex z);
+long double complex ccosl(long double complex z);
+double complex csin(double complex z);
+float complex csinf(float complex z);
+long double complex csinl(long double complex z);
+double complex ctan(double complex z);
+float complex ctanf(float complex z);
+long double complex ctanl(long double complex z);
+double complex ccosh(double complex z);
+float complex ccoshf(float complex z);
+long double complex ccoshl(long double complex z);
+double complex csinh(double complex z);
+float complex csinhf(float complex z);
+long double complex csinhl(long double complex z);
+double complex ctanh(double complex z);
+float complex ctanhf(float complex z);
+long double complex ctanhl(long double complex z);
 
 double complex cexp(double complex z);
 float complex cexpf(float complex z);

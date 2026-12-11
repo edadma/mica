@@ -1,0 +1,152 @@
+ccos
+z 0 0 -> 1 -0
+z 0 -0 -> 1 0
+z 0 inf -> inf -0
+z 0 -inf -> inf 0
+z 0 nan -> nan 0
+z -0 0 -> 1 0
+z -0 -0 -> 1 -0
+z -0 inf -> inf 0
+z -0 -inf -> inf -0
+z -0 nan -> nan -0
+z 1 inf -> inf -inf
+z 1 -inf -> inf inf
+z 1 nan -> nan nan
+z 2 inf -> -inf -inf
+z 2 -inf -> -inf inf
+z 2 nan -> nan nan
+z 4 inf -> -inf inf
+z 4 -inf -> -inf -inf
+z 4 nan -> nan nan
+z -1 inf -> inf inf
+z -1 -inf -> inf -inf
+z -1 nan -> nan nan
+z inf 0 -> nan -0
+z inf -0 -> nan 0
+z inf inf -> inf nan
+z inf -inf -> inf nan
+z inf nan -> nan nan
+z -inf 0 -> nan 0
+z -inf -0 -> nan -0
+z -inf inf -> inf nan
+z -inf -inf -> inf nan
+z -inf nan -> nan nan
+z nan 0 -> nan -0
+z nan -0 -> nan 0
+z nan inf -> inf nan
+z nan -inf -> inf nan
+z nan nan -> nan nan
+z inf 1 -> nan nan
+z inf -1 -> nan nan
+z -inf 1 -> nan nan
+z -inf -1 -> nan nan
+z nan 1 -> nan nan
+z nan -1 -> nan nan
+csin
+z 0 0 -> 0 0
+z 0 -0 -> 0 -0
+z 0 inf -> 0 inf
+z 0 -inf -> 0 -inf
+z 0 nan -> 0 nan
+z -0 0 -> -0 0
+z -0 -0 -> -0 -0
+z -0 inf -> -0 inf
+z -0 -inf -> -0 -inf
+z -0 nan -> -0 nan
+z 1 inf -> inf inf
+z 1 -inf -> inf -inf
+z 1 nan -> nan nan
+z 2 inf -> inf -inf
+z 2 -inf -> inf inf
+z 2 nan -> nan nan
+z 4 inf -> -inf -inf
+z 4 -inf -> -inf inf
+z 4 nan -> nan nan
+z -1 inf -> -inf inf
+z -1 -inf -> -inf -inf
+z -1 nan -> nan nan
+z inf 0 -> nan 0
+z inf -0 -> nan -0
+z inf inf -> nan inf
+z inf -inf -> nan -inf
+z inf nan -> nan nan
+z -inf 0 -> nan 0
+z -inf -0 -> nan -0
+z -inf inf -> nan inf
+z -inf -inf -> nan -inf
+z -inf nan -> nan nan
+z nan 0 -> nan 0
+z nan -0 -> nan -0
+z nan inf -> nan inf
+z nan -inf -> nan -inf
+z nan nan -> nan nan
+z inf 1 -> nan nan
+z inf -1 -> nan nan
+z -inf 1 -> nan nan
+z -inf -1 -> nan nan
+z nan 1 -> nan nan
+z nan -1 -> nan nan
+ctan
+z 0 0 -> 0 0
+z 0 -0 -> 0 -0
+z 0 inf -> 0 1
+z 0 -inf -> 0 -1
+z 0 nan -> 0 nan
+z -0 0 -> -0 0
+z -0 -0 -> -0 -0
+z -0 inf -> -0 1
+z -0 -inf -> -0 -1
+z -0 nan -> -0 nan
+z 1 inf -> 0 1
+z 1 -inf -> 0 -1
+z 1 nan -> nan nan
+z 2 inf -> -0 1
+z 2 -inf -> -0 -1
+z 2 nan -> nan nan
+z 4 inf -> 0 1
+z 4 -inf -> 0 -1
+z 4 nan -> nan nan
+z -1 inf -> -0 1
+z -1 -inf -> -0 -1
+z -1 nan -> nan nan
+z inf 0 -> nan 0
+z inf -0 -> nan -0
+z inf inf -> 0 1
+z inf -inf -> 0 -1
+z inf nan -> nan nan
+z -inf 0 -> nan 0
+z -inf -0 -> nan -0
+z -inf inf -> -0 1
+z -inf -inf -> -0 -1
+z -inf nan -> nan nan
+z nan 0 -> nan 0
+z nan -0 -> nan -0
+z nan inf -> 0 1
+z nan -inf -> 0 -1
+z nan nan -> nan nan
+z inf 1 -> nan nan
+z inf -1 -> nan nan
+z -inf 1 -> nan nan
+z -inf -1 -> nan nan
+z nan 1 -> nan nan
+z nan -1 -> nan nan
+real 1 0: ccos 1 -0, csin 1 0, ctan 1 0
+real 1 -0: ccos 1 0, csin 1 -0, ctan 1 -0
+real 2 0: ccos 1 -0, csin 1 -0, ctan 1 0
+real 2 -0: ccos 1 0, csin 1 0, ctan 1 -0
+real 4 0: ccos 1 0, csin 1 -0, ctan 1 0
+real 4 -0: ccos 1 -0, csin 1 0, ctan 1 -0
+real -1 0: ccos 1 0, csin 1 0, ctan 1 0
+real -1 -0: ccos 1 -0, csin 1 -0, ctan 1 -0
+imaginary 0 1: ccos 1 -0, csin 1 0, ctan 1 0
+imaginary 0 2: ccos 1 -0, csin 1 0, ctan 1 0
+imaginary 0 4: ccos 1 -0, csin 1 0, ctan 1 0
+imaginary 0 -1: ccos 1 0, csin 1 0, ctan 1 0
+imaginary -0 1: ccos 1 0, csin 1 -0, ctan 1 -0
+imaginary -0 2: ccos 1 0, csin 1 -0, ctan 1 -0
+imaginary -0 4: ccos 1 0, csin 1 -0, ctan 1 -0
+imaginary -0 -1: ccos 1 -0, csin 1 -0, ctan 1 -0
+ccos(1 - i710): 1 1, csinf(2 + i89): 1 1
+ctan(1 + i30): 1 1, ctanf(2 - i15): 1 1
+ctan(2 + i800): -0 1
+csin(4 - i1e6): -inf inf

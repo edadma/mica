@@ -1,0 +1,157 @@
+ccosh
+z 0 0 -> 1 0
+z 0 -0 -> 1 -0
+z 0 inf -> nan 0
+z 0 -inf -> nan -0
+z 0 nan -> nan 0
+z -0 0 -> 1 -0
+z -0 -0 -> 1 0
+z -0 inf -> nan -0
+z -0 -inf -> nan 0
+z -0 nan -> nan -0
+z inf 0 -> inf 0
+z inf -0 -> inf -0
+z inf 1 -> inf inf
+z inf 2 -> -inf inf
+z inf 4 -> -inf -inf
+z inf -1 -> inf -inf
+z inf inf -> inf nan
+z inf -inf -> inf nan
+z inf nan -> inf nan
+z -inf 0 -> inf -0
+z -inf -0 -> inf 0
+z -inf 1 -> inf -inf
+z -inf 2 -> -inf -inf
+z -inf 4 -> -inf inf
+z -inf -1 -> inf inf
+z -inf inf -> inf nan
+z -inf -inf -> inf nan
+z -inf nan -> inf nan
+z nan 0 -> nan 0
+z nan -0 -> nan -0
+z nan 1 -> nan nan
+z nan 2 -> nan nan
+z nan 4 -> nan nan
+z nan -1 -> nan nan
+z nan inf -> nan nan
+z nan -inf -> nan nan
+z nan nan -> nan nan
+z 1 inf -> nan nan
+z 1 -inf -> nan nan
+z 1 nan -> nan nan
+z -1 inf -> nan nan
+z -1 -inf -> nan nan
+z -1 nan -> nan nan
+csinh
+z 0 0 -> 0 0
+z 0 -0 -> 0 -0
+z 0 inf -> 0 nan
+z 0 -inf -> 0 nan
+z 0 nan -> 0 nan
+z -0 0 -> -0 0
+z -0 -0 -> -0 -0
+z -0 inf -> -0 nan
+z -0 -inf -> -0 nan
+z -0 nan -> -0 nan
+z inf 0 -> inf 0
+z inf -0 -> inf -0
+z inf 1 -> inf inf
+z inf 2 -> -inf inf
+z inf 4 -> -inf -inf
+z inf -1 -> inf -inf
+z inf inf -> inf nan
+z inf -inf -> inf nan
+z inf nan -> inf nan
+z -inf 0 -> -inf 0
+z -inf -0 -> -inf -0
+z -inf 1 -> -inf inf
+z -inf 2 -> inf inf
+z -inf 4 -> inf -inf
+z -inf -1 -> -inf -inf
+z -inf inf -> -inf nan
+z -inf -inf -> -inf nan
+z -inf nan -> -inf nan
+z nan 0 -> nan 0
+z nan -0 -> nan -0
+z nan 1 -> nan nan
+z nan 2 -> nan nan
+z nan 4 -> nan nan
+z nan -1 -> nan nan
+z nan inf -> nan nan
+z nan -inf -> nan nan
+z nan nan -> nan nan
+z 1 inf -> nan nan
+z 1 -inf -> nan nan
+z 1 nan -> nan nan
+z -1 inf -> nan nan
+z -1 -inf -> nan nan
+z -1 nan -> nan nan
+ctanh
+z 0 0 -> 0 0
+z 0 -0 -> 0 -0
+z 0 inf -> 0 nan
+z 0 -inf -> 0 nan
+z 0 nan -> 0 nan
+z -0 0 -> -0 0
+z -0 -0 -> -0 -0
+z -0 inf -> -0 nan
+z -0 -inf -> -0 nan
+z -0 nan -> -0 nan
+z inf 0 -> 1 0
+z inf -0 -> 1 -0
+z inf 1 -> 1 0
+z inf 2 -> 1 -0
+z inf 4 -> 1 0
+z inf -1 -> 1 -0
+z inf inf -> 1 0
+z inf -inf -> 1 -0
+z inf nan -> 1 0
+z -inf 0 -> -1 0
+z -inf -0 -> -1 -0
+z -inf 1 -> -1 0
+z -inf 2 -> -1 -0
+z -inf 4 -> -1 0
+z -inf -1 -> -1 -0
+z -inf inf -> -1 0
+z -inf -inf -> -1 -0
+z -inf nan -> -1 0
+z nan 0 -> nan 0
+z nan -0 -> nan -0
+z nan 1 -> nan nan
+z nan 2 -> nan nan
+z nan 4 -> nan nan
+z nan -1 -> nan nan
+z nan inf -> nan nan
+z nan -inf -> nan nan
+z nan nan -> nan nan
+z 1 inf -> nan nan
+z 1 -inf -> nan nan
+z 1 nan -> nan nan
+z -1 inf -> nan nan
+z -1 -inf -> nan nan
+z -1 nan -> nan nan
+zero x 0 1: ccosh 1 0, csinh 1 0, ctanh 1 0
+zero x 0 2: ccosh 1 0, csinh 1 -0, ctanh 1 0
+zero x 0 4: ccosh 1 -0, csinh 1 -0, ctanh 1 0
+zero x 0 -1: ccosh 1 -0, csinh 1 0, ctanh 1 0
+zero x -0 1: ccosh 1 -0, csinh 1 -0, ctanh 1 -0
+zero x -0 2: ccosh 1 -0, csinh 1 0, ctanh 1 -0
+zero x -0 4: ccosh 1 0, csinh 1 0, ctanh 1 -0
+zero x -0 -1: ccosh 1 0, csinh 1 -0, ctanh 1 -0
+zero y 1 0: ccosh 1 0, csinh 1 0, ctanh 1 0
+zero y 1 -0: ccosh 1 -0, csinh 1 -0, ctanh 1 -0
+zero y 2 0: ccosh 1 0, csinh 1 0, ctanh 1 0
+zero y 2 -0: ccosh 1 -0, csinh 1 -0, ctanh 1 -0
+zero y 4 0: ccosh 1 0, csinh 1 0, ctanh 1 0
+zero y 4 -0: ccosh 1 -0, csinh 1 -0, ctanh 1 -0
+zero y -1 0: ccosh 1 -0, csinh 1 0, ctanh 1 0
+zero y -1 -0: ccosh 1 0, csinh 1 -0, ctanh 1 -0
+ccosh beyond cosh's overflow: 1 1 1 1
+csinh beyond sinh's overflow: 1 1 1 1
+ccosh, one part overflowing: inf 1 inf 1
+ccosh(1e6 + i1): inf inf
+csinh(-1e6 + i4): inf -inf
+ctanh(30 + i1): 1 1, ctanhf(15 + i1): 1 1
+ctanh(-30 + i2): 1 1
+ctanh(800 + i2): 1 -0
+ctanh(-1e308 - i1): -1 -0

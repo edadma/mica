@@ -125,7 +125,10 @@ print — then `yalibc host tests: N programs, F failed`, and exits 1 where any 
 refused. `host-links` names, one a line, the `src/` directories whose members the area's programs are
 linked with (`complex`, `math`, `internal` for `complex/`). For each area the runner compiles every
 source of those directories with clang (`-std=c17 -Wall -Werror -nostdinc -fno-builtin
--ffp-contract=off`) into one archive, and each program the same way, linked with it:
+-ffp-contract=off`) into one archive, and each program the same way, linked with it. For measuring,
+`YALIBC_HOST_CFLAGS` adds its words to every compilation and link, and `YALIBC_HOST_KEEP` keeps the
+build directory and prints its path — so `YALIBC_HOST_KEEP=1 YALIBC_HOST_CFLAGS=--coverage` leaves
+each member's `.gcno` and `.gcda` under `obj/<area>/` for `llvm-cov gcov`:
 
 - **Headers**: yalibc's own alone (`-nostdinc`), their templates filled for an LP64 host (`int` 32 bits,
   `long` and pointers 64) and `errno.h` the Bitty8 port's, whose numbers are yalibc's.

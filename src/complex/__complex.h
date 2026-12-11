@@ -7,4 +7,9 @@
 /* x^y for a finite nonzero x and a finite y, log x and y log x carried as pairs (__yalibc_cpow_k.c). */
 double complex __yalibc_cpow_k(double xr, double xi, double yr, double yi);
 
+/* cosh x cos y + i sinh x sin y (odd 0) or sinh x cos y + i cosh x sin y (odd 1), for finite x and y
+   (__yalibc_ccosh_k.c, __yalibc_ccoshf_k.c). */
+double complex __yalibc_ccosh_k(double x, double y, int odd);
+float complex __yalibc_ccoshf_k(float x, float y, int odd);
+
 #endif
