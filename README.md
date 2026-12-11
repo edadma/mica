@@ -23,9 +23,13 @@ in the Bitty8 repository.
 | `include/` | the public headers, portable templates: a `@NAME@` is written in by the port's sysroot builder — `int`'s width, the types of `size_t`, `intptr_t` and `int16_t`, the limits and scanf length modifiers that go with them, `BUFSIZ`, `FOPEN_MAX`, `FILENAME_MAX`, and `@CONFIG_HEADER@`, the port's configuration header |
 | `include/sys/`, `include/netinet/`, `include/arpa/` | POSIX's `sys/socket.h`, `netinet/in.h` and `arpa/inet.h`, the parts that need no system, and `sys/stat.h`, a file's status |
 | `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s), `src/threads/` | each header's functions, one to a file, with the internals only that header uses |
+| `src/complex/` | `complex.h`'s functions, each × `f` and `l`, for a compiler with complex types (§ complex.h): not built where the compiler defines `__STDC_NO_COMPLEX__`, as Bitty8's b8cc does |
 | `src/internal/` | what several headers share: `__fp.h`, `__stdio.h`, `__mica_pack.c`, `__mica_unpack.c`, `__mica_fpwork.c` |
 | `arch/bitty8/` | the Bitty8 port: `include/` (`errno.h`, `fcntl.h`, `setjmp.h`, `sys/b8stubs.h`), `src/__port.h`, `src/*.s` and `src/int32/`, and `tests/`, the port's own tests |
 | `tests/` | mica's own suite: `tests/<area>/<name>.c` and the exact output it must print, with the helpers' headers at the top, and `tests/gen/`, the sysl oracles that compute the expectations of the sweeps and vectors (`tests/README.md`) |
+| `tests/host/` | the host runner, `run.sysl`: the areas holding a `host-links` file, compiled with the host's clang against mica's headers and members and run natively (`tests/README.md` § The host runner) |
+| `tests/complex/` | `complex.h` on the host: every special value of Annex G.6 for `cexp`, `clog`, `csqrt`, what `cpow` = `cexp(y clog x)` implies, `cproj`, `carg`, `cabs` and `conj`, each with its conjugate and × `f`/`l`, the branch cuts with both signed zeros, and the header (`I`, `CMPLX` in static initializers) |
+| `tests/mathhost/` | the float members on an LP64 host, each result's bits line for line what Bitty8 prints |
 
 The core is plain C99, its headers C17: what C11 added (`_Noreturn` on the functions that do not
 return, `static_assert`, `max_align_t`, `float.h`'s new macros, `aligned_alloc` and the quick exit) is
@@ -34,6 +38,33 @@ removed, only to one read as C99. Every internal name of it begins `__mica_` (`_
 own names keep its target's prefix. It assumes an 8-bit `char`, two's complement, a 64-bit `long
 long`, IEEE binary64 `double` and binary32 `float` with their bytes least significant first, and works
 with `int` 16 or 32 bits and plain `char` either way.
+
+## complex.h
+
+`complex.h` is written for a compiler that has complex types: `complex`, `_Complex_I` and `I` (a
+`float complex` constant, there being no imaginary type — Annex G is not claimed, so neither
+`imaginary` nor `_Imaginary_I` is defined), `CMPLX`, `CMPLXF` and `CMPLXL` (clang's
+`__builtin_complex`: neither part changed, so an infinite, NaN or −0 imaginary part stays as given,
+and each initializes an object of static storage duration), and `creal`, `cimag`, `conj`, `cproj`,
+`carg`, `cabs`, `cexp`, `clog`, `csqrt` and `cpow`, each with its `f` and `l` forms (`long double` is
+binary64, so each `l` function is its `double` one). They are computed from mica's own `math.h`:
+`cabs` is `hypot`, `carg` is `atan2`, and the rest use `exp`, `log`, `log1p`, `sqrt`, `hypot`,
+`atan2`, `cos` and `sin`. Every special value of Annex G.6 is given exactly, both signed zeros taken
+apart on the branch cuts (the negative real axis for `clog`, `csqrt` and `cpow`: an imaginary part +0
+gives the upper side, −0 the lower). Where G leaves a sign open mica chooses:
+
+- `cexp(−∞ ± i∞)` is +0 ± i0 and `cexp(−∞ + iNaN)` is +0 + i0;
+- `csqrt(−∞ + iNaN)` is NaN + i∞;
+- `cpow(x, y)` is `cexp(y clog x)`, as G.6.4.1 allows, so its special values are what those two
+  imply: 0^0 is NaN + i0 (`cexp(0 · (−∞ + i0))`), x^0 is 1 ± i0 for a finite nonzero x. A real y
+  (imaginary part ±0) multiplies each part of `clog x` alone, so no 0 · ∞ arises there; it equals
+  the formula wherever the formula's product meets none. The error of `clog x` is multiplied by
+  |y|, so `cpow` is held to `cexp`'s accuracy only while |y clog x| stays small.
+
+Bitty8 does not build it: b8cc has no complex types and defines `__STDC_NO_COMPLEX__`, which lets an
+implementation leave the header out (C11 §6.10.8.3), so neither the header nor `src/complex/`'s
+members are in Bitty8's sysroot or `libc.b8a`. Its tests run on the host (`tests/complex/`, through
+`tests/host/run.sysl`).
 
 ## Porting
 

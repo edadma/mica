@@ -26,6 +26,8 @@ float hypotf(float x, float y)
         a = b;
         b = s;
     }
+    if (a == 0.0f)
+        return 0.0f;
     if (b == 0.0f)
         return a;
     va.f = a;

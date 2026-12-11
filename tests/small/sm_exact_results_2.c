@@ -26,6 +26,8 @@ int main(void) {
     }
     if (log(1.0) != 0 || signbit(log(1.0)) || exp(0.0) != 1 || exp(-0.0) != 1 || acosh(1.0) != 0 || signbit(acosh(1.0))) g++;
     if (lgamma(1.0) != 0 || signbit(lgamma(1.0)) || lgamma(2.0) != 0 || signbit(lgamma(2.0))) g++;
+    if (signbit(hypot(-0.0, 0.0)) || signbit(hypot(0.0, -0.0)) || signbit(hypot(-0.0, -0.0))) g++;
+    if (hypot(-2.0, -0.0) != 2 || hypot(-0.0, -3.0) != 3 || signbit(hypot(-0.0, -3.0))) g++;
     printf("cubes, triples, factorials, powers, zeros: %d failed, %d %d %d %d %d\n", d + e + f + g + h, d, e, f, h, g);
     return 0;
 }

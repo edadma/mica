@@ -30,6 +30,8 @@ int main(void)
     T(hypotf(0x1p-70f, 0x1.8p-70f));
     T(hypotf(0x1.fffffep+127f, 0x1.fffffep+127f));
     T(hypotf(0.0f, -2.0f));
+    T(hypotf(-0.0f, 0.0f));
+    T(hypotf(-0.0f, -0.0f));
     T(cbrtf(27.0f));
     T(cbrtf(2.0f));
     T(cbrtf(-8.0f));

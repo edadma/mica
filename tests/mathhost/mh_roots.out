@@ -23,6 +23,8 @@ hypotf(0x1p-149f, 0x1p-149f) 00000001 34
 hypotf(0x1p-70f, 0x1.8p-70f) 1ce6c15a 0
 hypotf(0x1.fffffep+127f, 0x1.fffffep+127f) 7f800000 34
 hypotf(0.0f, -2.0f) 40000000 0
+hypotf(-0.0f, 0.0f) 00000000 0
+hypotf(-0.0f, -0.0f) 00000000 0
 cbrtf(27.0f) 40400000 0
 cbrtf(2.0f) 3fa14518 0
 cbrtf(-8.0f) c0000000 0

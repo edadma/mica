@@ -1,0 +1,39 @@
+_Complex_I is float complex 1, I 1
+CMPLX 1 CMPLXF 1 CMPLXL 1
+sizes 1 1 1
+I              0 1
+static I       0 1
+I * I          -1 0
+2.5 + 1.5 * I  2.5 1.5
+static 1 + 2I  1 2
+static CMPLX   1 inf
+  creal  1
+  cimag  inf
+static CMPLX   -0 2
+  creal  -0
+  cimag  2
+static CMPLX   nan -0
+  creal  nan
+  cimag  -0
+static CMPLX   inf nan
+  creal  inf
+  cimag  nan
+static CMPLX   3 -4
+  creal  3
+  cimag  -4
+static CMPLXF  -0 -inf
+  crealf  -0
+  cimagf  -inf
+static CMPLXL  inf -0
+  creall  inf
+  cimagl  -0
+CMPLX(1, inf)        1 inf
+1 + inf * I          nan inf
+CMPLX(-0, 1)         -0 1
+-0 + 1 * I           0 1
+CMPLX(1, nan)        1 nan
+CMPLXF(inf, -0)      inf -0
+CMPLXL(-0, -inf)     -0 -inf
+CMPLXF(0.1, 1e40)    0.100000001 inf
+CMPLXF rounds each part to float 1
+as an array 2.5 1.5

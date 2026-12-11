@@ -1,0 +1,244 @@
+z     0 0
+  conj  0 -0
+  cproj 0 0
+  carg  0
+  cabs  0
+z     0 -0
+  conj  0 0
+  cproj 0 -0
+  carg  -0
+  cabs  0
+z     -0 0
+  conj  -0 -0
+  cproj -0 0
+  carg  3.1415926535897931
+  cabs  0
+z     -0 -0
+  conj  -0 0
+  cproj -0 -0
+  carg  -3.1415926535897931
+  cabs  0
+z     1 0
+  conj  1 -0
+  cproj 1 0
+  carg  0
+  cabs  1
+z     1 -0
+  conj  1 0
+  cproj 1 -0
+  carg  -0
+  cabs  1
+z     -1 0
+  conj  -1 -0
+  cproj -1 0
+  carg  3.1415926535897931
+  cabs  1
+z     -1 -0
+  conj  -1 0
+  cproj -1 -0
+  carg  -3.1415926535897931
+  cabs  1
+z     0 1
+  conj  0 -1
+  cproj 0 1
+  carg  1.5707963267948966
+  cabs  1
+z     0 -1
+  conj  0 1
+  cproj 0 -1
+  carg  -1.5707963267948966
+  cabs  1
+z     -0 1
+  conj  -0 -1
+  cproj -0 1
+  carg  1.5707963267948966
+  cabs  1
+z     -0 -1
+  conj  -0 1
+  cproj -0 -1
+  carg  -1.5707963267948966
+  cabs  1
+z     3 4
+  conj  3 -4
+  cproj 3 4
+  carg  0.92729521800161219
+  cabs  5
+z     3 -4
+  conj  3 4
+  cproj 3 -4
+  carg  -0.92729521800161219
+  cabs  5
+z     -3 4
+  conj  -3 -4
+  cproj -3 4
+  carg  2.2142974355881808
+  cabs  5
+z     -3 -4
+  conj  -3 4
+  cproj -3 -4
+  carg  -2.2142974355881808
+  cabs  5
+z     inf 0
+  conj  inf -0
+  cproj inf 0
+  carg  0
+  cabs  inf
+z     inf -0
+  conj  inf 0
+  cproj inf -0
+  carg  -0
+  cabs  inf
+z     -inf 0
+  conj  -inf -0
+  cproj inf 0
+  carg  3.1415926535897931
+  cabs  inf
+z     -inf -0
+  conj  -inf 0
+  cproj inf -0
+  carg  -3.1415926535897931
+  cabs  inf
+z     inf 1
+  conj  inf -1
+  cproj inf 0
+  carg  0
+  cabs  inf
+z     inf -1
+  conj  inf 1
+  cproj inf -0
+  carg  -0
+  cabs  inf
+z     -inf 1
+  conj  -inf -1
+  cproj inf 0
+  carg  3.1415926535897931
+  cabs  inf
+z     -inf -1
+  conj  -inf 1
+  cproj inf -0
+  carg  -3.1415926535897931
+  cabs  inf
+z     1 inf
+  conj  1 -inf
+  cproj inf 0
+  carg  1.5707963267948966
+  cabs  inf
+z     1 -inf
+  conj  1 inf
+  cproj inf -0
+  carg  -1.5707963267948966
+  cabs  inf
+z     -1 inf
+  conj  -1 -inf
+  cproj inf 0
+  carg  1.5707963267948966
+  cabs  inf
+z     -1 -inf
+  conj  -1 inf
+  cproj inf -0
+  carg  -1.5707963267948966
+  cabs  inf
+z     0 inf
+  conj  0 -inf
+  cproj inf 0
+  carg  1.5707963267948966
+  cabs  inf
+z     -0 -inf
+  conj  -0 inf
+  cproj inf -0
+  carg  -1.5707963267948966
+  cabs  inf
+z     inf inf
+  conj  inf -inf
+  cproj inf 0
+  carg  0.78539816339744828
+  cabs  inf
+z     inf -inf
+  conj  inf inf
+  cproj inf -0
+  carg  -0.78539816339744828
+  cabs  inf
+z     -inf inf
+  conj  -inf -inf
+  cproj inf 0
+  carg  2.3561944901923448
+  cabs  inf
+z     -inf -inf
+  conj  -inf inf
+  cproj inf -0
+  carg  -2.3561944901923448
+  cabs  inf
+z     inf nan
+  conj  inf nan
+  cproj inf 0
+  carg  nan
+  cabs  inf
+z     -inf nan
+  conj  -inf nan
+  cproj inf 0
+  carg  nan
+  cabs  inf
+z     nan inf
+  conj  nan -inf
+  cproj inf 0
+  carg  nan
+  cabs  inf
+z     nan -inf
+  conj  nan inf
+  cproj inf -0
+  carg  nan
+  cabs  inf
+z     nan 0
+  conj  nan -0
+  cproj nan 0
+  carg  nan
+  cabs  nan
+z     nan -0
+  conj  nan 0
+  cproj nan -0
+  carg  nan
+  cabs  nan
+z     0 nan
+  conj  0 nan
+  cproj 0 nan
+  carg  nan
+  cabs  nan
+z     1 nan
+  conj  1 nan
+  cproj 1 nan
+  carg  nan
+  cabs  nan
+z     nan nan
+  conj  nan nan
+  cproj nan nan
+  carg  nan
+  cabs  nan
+z     8.9884656743115795e+307 8.9884656743115795e+307
+  conj  8.9884656743115795e+307 -8.9884656743115795e+307
+  cproj 8.9884656743115795e+307 8.9884656743115795e+307  f inf 0
+  carg  0.78539816339744828
+  cabs  1.2711610061536464e+308
+z     -8.9884656743115795e+307 -8.9884656743115795e+307
+  conj  -8.9884656743115795e+307 8.9884656743115795e+307
+  cproj -8.9884656743115795e+307 -8.9884656743115795e+307  f inf -0
+  carg  -2.3561944901923448
+  cabs  1.2711610061536464e+308
+z     4.9406564584124654e-324 4.9406564584124654e-324
+  conj  4.9406564584124654e-324 -4.9406564584124654e-324
+  cproj 4.9406564584124654e-324 4.9406564584124654e-324
+  carg  0.78539816339744828  f 0
+  cabs  4.9406564584124654e-324
+z     2.999966601548049e-320 -3.999955468730732e-320
+  conj  2.999966601548049e-320 3.999955468730732e-320
+  cproj 2.999966601548049e-320 -3.999955468730732e-320
+  carg  -0.92729521800161219  f -0
+  cabs  4.999944335913415e-320
+cproj inf + i(+nan)   inf 0
+cproj inf + i(-nan)   inf -0
+cprojf inf + i(-nan)  inf -0
+cprojl inf + i(-nan)  inf -0
+signbit(cimag(conj(+nan))) 1
+signbit(cimag(conjf(+nan))) 1
+cabsf 2^127 + i2^127    2.406159650500376e+38
+cabsf 2^-149 + i2^-149  1.4012984643248171e-45
+cabsf 3*2^-149 + i4*2^-149  7.0064923216240854e-45

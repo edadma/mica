@@ -48,3 +48,47 @@ static inline void cx_r(const char *label, double v)
     cx_part(v, 17);
     printf("\n");
 }
+
+/* Whether a and b are the same value as cx_part shows it: equal with equal signs, or both NaN. */
+static inline int cx_same(double a, double b)
+{
+    if (isnan(a) || isnan(b))
+        return isnan(a) && isnan(b);
+    return a == b && signbit(a) == signbit(b);
+}
+
+/* One function's three forms on one line: the double's value, then `f` and the float's where it is
+   not the double's rounded to float, and `l` and the long double's where it is not the double's. */
+static inline void cx_dfl(const char *label, double complex d, float complex f, long double complex l)
+{
+    printf("%s", label);
+    cx_part(creal(d), 17);
+    cx_part(cimag(d), 17);
+    if (!cx_same(crealf(f), (float)creal(d)) || !cx_same(cimagf(f), (float)cimag(d))) {
+        printf("  f");
+        cx_part(crealf(f), 9);
+        cx_part(cimagf(f), 9);
+    }
+    if (!cx_same((double)creall(l), creal(d)) || !cx_same((double)cimagl(l), cimag(d))) {
+        printf("  l");
+        cx_part((double)creall(l), 17);
+        cx_part((double)cimagl(l), 17);
+    }
+    printf("\n");
+}
+
+/* cx_dfl for a real result. */
+static inline void cx_rdfl(const char *label, double d, float f, long double l)
+{
+    printf("%s", label);
+    cx_part(d, 17);
+    if (!cx_same(f, (float)d)) {
+        printf("  f");
+        cx_part(f, 9);
+    }
+    if (!cx_same((double)l, d)) {
+        printf("  l");
+        cx_part((double)l, 17);
+    }
+    printf("\n");
+}

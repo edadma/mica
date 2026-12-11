@@ -23,6 +23,8 @@ double hypot(double x, double y)
         a = b;
         b = s;
     }
+    if (a == 0)
+        return 0.0;
     if (b == 0)
         return a;
     v.d = a;

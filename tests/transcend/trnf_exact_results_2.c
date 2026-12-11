@@ -20,6 +20,8 @@ int main(void) {
     if (logf(1.0f) != 0.0f || signbit(logf(1.0f)) || expf(0.0f) != 1.0f || expf(-0.0f) != 1.0f) g++;
     if (acoshf(1.0f) != 0.0f || signbit(acoshf(1.0f))) g++;
     if (lgammaf(1.0f) != 0.0f || signbit(lgammaf(1.0f)) || lgammaf(2.0f) != 0.0f || signbit(lgammaf(2.0f))) g++;
+    if (signbit(hypotf(-0.0f, 0.0f)) || signbit(hypotf(0.0f, -0.0f)) || signbit(hypotf(-0.0f, -0.0f))) g++;
+    if (hypotf(-2.0f, -0.0f) != 2.0f || hypotf(-0.0f, -3.0f) != 3.0f || signbit(hypotf(-0.0f, -3.0f))) g++;
     printf("float cubes, triples, factorials, zeros: %d failed, %d %d %d %d\n", d + e + f + g, d, e, f, g);
     return 0;
 }
