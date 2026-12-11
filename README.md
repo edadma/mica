@@ -2,7 +2,7 @@
 
 **mica** is a small C library, a C99 core with C17's headers — `string.h`, `ctype.h`, `stdlib.h` (with C11's `aligned_alloc`, `quick_exit` and `at_quick_exit`), `inttypes.h`, `stdio.h` (streams,
 files, temporary files and the `printf` and `scanf` families with exact floating conversions), `math.h` (the exact functions and
-the transcendental ones, each within 1 ulp, the float forms in float arithmetic of their own), `setjmp.h`, `assert.h`, `signal.h`, `locale.h` (the "C" locale), `time.h` (UTC, with a 64-bit `time_t`), `wchar.h` (its wide input and output and the wprintf and wscanf families among it) and `wctype.h` (UTF-8 multibyte characters of the Basic Multilingual Plane, ASCII classified) and the freestanding headers, C11's `stdalign.h` and `stdnoreturn.h` among them,
+the transcendental ones, each within 1 ulp, the float forms in float arithmetic of their own), `setjmp.h`, `assert.h`, `signal.h`, `locale.h` (the "C" locale), `time.h` (UTC, with a 64-bit `time_t`), `wchar.h` (its wide input and output and the wprintf and wscanf families among it) and `wctype.h` (UTF-8 multibyte characters of the Basic Multilingual Plane, ASCII classified) and the freestanding headers, C11's `stdalign.h` and `stdnoreturn.h` among them, C11's `threads.h` (one thread: a second cannot be started, and the mutexes, condition variables, `call_once` and thread-specific storage serve the one there is),
 with POSIX.1-2024's functions that need no system — `strings.h`, `endian.h`, `arpa/inet.h` with the
 OS-free parts of `netinet/in.h` and `sys/socket.h`, `libgen.h`, `search.h`, `fnmatch.h`, `regex.h`
 (basic and extended regular expressions), `unistd.h`'s `getopt`, and the additions to `string.h`, `stdlib.h` (the environment, `drand48`, `posix_memalign`),
@@ -22,7 +22,7 @@ in the Bitty8 repository.
 | --- | --- |
 | `include/` | the public headers, portable templates: a `@NAME@` is written in by the port's sysroot builder — `int`'s width, the types of `size_t`, `intptr_t` and `int16_t`, the limits and scanf length modifiers that go with them, `BUFSIZ`, `FOPEN_MAX`, `FILENAME_MAX`, and `@CONFIG_HEADER@`, the port's configuration header |
 | `include/sys/`, `include/netinet/`, `include/arpa/` | POSIX's `sys/socket.h`, `netinet/in.h` and `arpa/inet.h`, the parts that need no system, and `sys/stat.h`, a file's status |
-| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s) | each header's functions, one to a file, with the internals only that header uses |
+| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s), `src/threads/` | each header's functions, one to a file, with the internals only that header uses |
 | `src/internal/` | what several headers share: `__fp.h`, `__stdio.h`, `__mica_pack.c`, `__mica_unpack.c`, `__mica_fpwork.c` |
 | `arch/bitty8/` | the Bitty8 port: `include/` (`errno.h`, `fcntl.h`, `setjmp.h`, `sys/b8stubs.h`), `src/__port.h`, `src/*.s` and `src/int32/`, and `tests/`, the port's own tests |
 | `tests/` | mica's own suite: `tests/<area>/<name>.c` and the exact output it must print, with the helpers' headers at the top, and `tests/gen/`, the sysl oracles that compute the expectations of the sweeps and vectors (`tests/README.md`) |
@@ -189,7 +189,8 @@ any other library.
 C11's additions are mica's own, written from C11 (N1570) and C17's defect resolutions alone:
 `stdalign.h`, `stdnoreturn.h`, `assert.h`'s `static_assert`, `stddef.h`'s `max_align_t`, `float.h`'s
 nine new macros, `fopen`'s and `freopen`'s exclusive `x` modes, `aligned_alloc`, `at_quick_exit` and
-`quick_exit`, and the `_Noreturn` on the functions that do not return.
+`quick_exit`, the `_Noreturn` on the functions that do not return, and `threads.h`, its 25 functions
+over the one thread a program has and the table of thread-specific storage they share, `__mica_tss`.
 
 ## License
 
