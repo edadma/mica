@@ -6,11 +6,17 @@
 
 #include <stdint.h>
 
-/* An address family. */
+/* An address family; sys/un.h's too, under the same guard. */
+#ifndef __YALIBC_SA_FAMILY_T
+#define __YALIBC_SA_FAMILY_T
 typedef unsigned short sa_family_t;
+#endif
 
 /* The length of a socket address: an unsigned type of at least 32 bits. */
+#ifndef __YALIBC_SOCKLEN_T
+#define __YALIBC_SOCKLEN_T
 typedef uint32_t socklen_t;
+#endif
 
 /* A socket address: its family and then its bytes. */
 struct sockaddr {

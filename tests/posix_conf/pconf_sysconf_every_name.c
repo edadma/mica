@@ -1,0 +1,42 @@
+// sysconf answers every _SC_ name (POSIX.1-2024 sysconf, docs/libc.md § Configuration): a mandatory
+// option 202405 (or 1 where only "greater than zero" is asked), an option supported here 202405, one
+// whose functions can only fail, a utilities or programming-environment option, an XSI one, an
+// indeterminate limit -1; a limit limits.h's value, STREAM_MAX FOPEN_MAX (whatever the sysroot makes
+// it); errno left as it was, 7, for every one. Each line: the name, the answer, errno.
+#include <unistd.h>
+#include <errno.h>
+#include <stdio.h>
+static void show(const char *s, int name) {
+    long v;
+    errno = 7; v = sysconf(name);
+    if (name == _SC_STREAM_MAX) printf("%s %d %d\n", s, v == FOPEN_MAX, errno);
+    else printf("%s %ld %d\n", s, v, errno);
+}
+#define S(n) show(#n, n)
+int main(void) {
+    S(_SC_2_C_BIND); S(_SC_2_C_DEV); S(_SC_2_CHAR_TERM); S(_SC_2_FORT_RUN); S(_SC_2_LOCALEDEF); S(_SC_2_SW_DEV);
+    S(_SC_2_UPE); S(_SC_2_VERSION); S(_SC_ADVISORY_INFO); S(_SC_AIO_LISTIO_MAX); S(_SC_AIO_MAX);
+    S(_SC_AIO_PRIO_DELTA_MAX); S(_SC_ARG_MAX); S(_SC_ASYNCHRONOUS_IO); S(_SC_ATEXIT_MAX); S(_SC_BARRIERS);
+    S(_SC_BC_BASE_MAX); S(_SC_BC_DIM_MAX); S(_SC_BC_SCALE_MAX); S(_SC_BC_STRING_MAX); S(_SC_CHILD_MAX);
+    S(_SC_CLK_TCK); S(_SC_CLOCK_SELECTION); S(_SC_COLL_WEIGHTS_MAX); S(_SC_CPUTIME); S(_SC_DELAYTIMER_MAX);
+    S(_SC_DEVICE_CONTROL); S(_SC_EXPR_NEST_MAX); S(_SC_FSYNC); S(_SC_GETGR_R_SIZE_MAX); S(_SC_GETPW_R_SIZE_MAX);
+    S(_SC_HOST_NAME_MAX); S(_SC_IOV_MAX); S(_SC_IPV6); S(_SC_JOB_CONTROL); S(_SC_LINE_MAX); S(_SC_LOGIN_NAME_MAX);
+    S(_SC_MAPPED_FILES); S(_SC_MEMLOCK); S(_SC_MEMLOCK_RANGE); S(_SC_MEMORY_PROTECTION); S(_SC_MESSAGE_PASSING);
+    S(_SC_MONOTONIC_CLOCK); S(_SC_MQ_OPEN_MAX); S(_SC_MQ_PRIO_MAX); S(_SC_NGROUPS_MAX); S(_SC_NPROCESSORS_CONF);
+    S(_SC_NPROCESSORS_ONLN); S(_SC_NSIG); S(_SC_OPEN_MAX); S(_SC_PAGE_SIZE); S(_SC_PAGESIZE); S(_SC_PRIORITIZED_IO);
+    S(_SC_PRIORITY_SCHEDULING); S(_SC_RAW_SOCKETS); S(_SC_RE_DUP_MAX); S(_SC_READER_WRITER_LOCKS);
+    S(_SC_REALTIME_SIGNALS); S(_SC_REGEXP); S(_SC_RTSIG_MAX); S(_SC_SAVED_IDS); S(_SC_SEM_NSEMS_MAX);
+    S(_SC_SEM_VALUE_MAX); S(_SC_SEMAPHORES); S(_SC_SHARED_MEMORY_OBJECTS); S(_SC_SHELL); S(_SC_SIGQUEUE_MAX);
+    S(_SC_SPAWN); S(_SC_SPIN_LOCKS); S(_SC_SPORADIC_SERVER); S(_SC_SS_REPL_MAX); S(_SC_STREAM_MAX);
+    S(_SC_SYMLOOP_MAX); S(_SC_SYNCHRONIZED_IO); S(_SC_THREAD_ATTR_STACKADDR); S(_SC_THREAD_ATTR_STACKSIZE);
+    S(_SC_THREAD_CPUTIME); S(_SC_THREAD_DESTRUCTOR_ITERATIONS); S(_SC_THREAD_KEYS_MAX); S(_SC_THREAD_PRIO_INHERIT);
+    S(_SC_THREAD_PRIO_PROTECT); S(_SC_THREAD_PRIORITY_SCHEDULING); S(_SC_THREAD_PROCESS_SHARED);
+    S(_SC_THREAD_ROBUST_PRIO_INHERIT); S(_SC_THREAD_ROBUST_PRIO_PROTECT); S(_SC_THREAD_SAFE_FUNCTIONS);
+    S(_SC_THREAD_SPORADIC_SERVER); S(_SC_THREAD_STACK_MIN); S(_SC_THREAD_THREADS_MAX); S(_SC_THREADS);
+    S(_SC_TIMEOUTS); S(_SC_TIMER_MAX); S(_SC_TIMERS); S(_SC_TTY_NAME_MAX); S(_SC_TYPED_MEMORY_OBJECTS);
+    S(_SC_TZNAME_MAX); S(_SC_V8_ILP32_OFF32); S(_SC_V8_ILP32_OFFBIG); S(_SC_V8_LP64_OFF64); S(_SC_V8_LPBIG_OFFBIG);
+    S(_SC_V7_ILP32_OFF32); S(_SC_V7_ILP32_OFFBIG); S(_SC_V7_LP64_OFF64); S(_SC_V7_LPBIG_OFFBIG); S(_SC_VERSION);
+    S(_SC_XOPEN_CRYPT); S(_SC_XOPEN_ENH_I18N); S(_SC_XOPEN_REALTIME); S(_SC_XOPEN_REALTIME_THREADS);
+    S(_SC_XOPEN_SHM); S(_SC_XOPEN_UNIX); S(_SC_XOPEN_UUCP); S(_SC_XOPEN_VERSION);
+    return 0;
+}

@@ -1,6 +1,7 @@
-/* POSIX.1-2024's unistd.h (docs/libc.md § Descriptors, § Command options, § Clocks and sleeping):
-   getopt and its four variables, the descriptor functions read, write, close, lseek, isatty, unlink
-   and _exit, over the port's system stubs, and sleep, over time.h's clock_nanosleep. Each function and variable is its own member of the library, so a program
+/* POSIX.1-2024's unistd.h (docs/libc.md § Descriptors, § Command options, § Clocks and sleeping,
+   § Configuration): its constants, getopt and its four variables, the descriptor functions read,
+   write, close, lseek, isatty, unlink and _exit, over the port's system stubs, sleep, over time.h's
+   clock_nanosleep, and sysconf, pathconf, fpathconf and confstr. Each function and variable is its own member of the library, so a program
    defining any of them keeps its own; _exit is the port's stub itself (sys/b8stubs.h on Bitty8). */
 #ifndef _UNISTD_H
 #define _UNISTD_H
@@ -23,17 +24,317 @@ typedef @PTRDIFF_TYPE@ ssize_t;
 typedef long off_t;
 #endif
 
+/* Process, user and group ids, as sys/types.h has them. */
+#ifndef __YALIBC_PID_T
+#define __YALIBC_PID_T
+typedef int pid_t;
+#endif
+
+#ifndef __YALIBC_UID_T
+#define __YALIBC_UID_T
+typedef unsigned int uid_t;
+#endif
+
+#ifndef __YALIBC_GID_T
+#define __YALIBC_GID_T
+typedef unsigned int gid_t;
+#endif
+
 #define NULL ((void *)0)
+
+/* The version of POSIX.1 and of its Shell and Utilities volume this library follows. It does not
+   claim the XSI option: XSI's least PATH_MAX is 1024, and yalibc's is 256, so _XOPEN_VERSION and the
+   _XOPEN_ options are left out and sysconf answers -1 for them. */
+#define _POSIX_VERSION 202405L
+#define _POSIX2_VERSION 202405L
+
+/* The options. Each one POSIX.1-2024 makes mandatory is 202405L, or greater than zero where the page
+   asks only that; an optional one is 202405L where its functions work here; one whose functions can
+   only fail here is 0, "supported for compilation", and sysconf answers -1 for it, "not at run
+   time" (docs/libc.md § Configuration). An option for utilities or for programming environments
+   (int is narrower than ILP32's) is -1. */
+#define _POSIX_ADVISORY_INFO 202405L
+#define _POSIX_ASYNCHRONOUS_IO 202405L
+#define _POSIX_BARRIERS 202405L
+#define _POSIX_CHOWN_RESTRICTED 1
+#define _POSIX_CLOCK_SELECTION 202405L
+#define _POSIX_CPUTIME 202405L
+#define _POSIX_DEVICE_CONTROL 0
+#define _POSIX_FSYNC 202405L
+#define _POSIX_IPV6 0
+#define _POSIX_JOB_CONTROL 1
+#define _POSIX_MAPPED_FILES 202405L
+#define _POSIX_MEMLOCK 0
+#define _POSIX_MEMLOCK_RANGE 0
+#define _POSIX_MEMORY_PROTECTION 202405L
+#define _POSIX_MESSAGE_PASSING 0
+#define _POSIX_MONOTONIC_CLOCK 202405L
+#define _POSIX_NO_TRUNC 1
+#define _POSIX_PRIORITIZED_IO 0
+#define _POSIX_PRIORITY_SCHEDULING 0
+#define _POSIX_RAW_SOCKETS 0
+#define _POSIX_READER_WRITER_LOCKS 202405L
+#define _POSIX_REALTIME_SIGNALS 202405L
+#define _POSIX_REGEXP 1
+#define _POSIX_SAVED_IDS 1
+#define _POSIX_SEMAPHORES 202405L
+#define _POSIX_SHARED_MEMORY_OBJECTS 0
+#define _POSIX_SHELL 1
+#define _POSIX_SPAWN 0
+#define _POSIX_SPIN_LOCKS 202405L
+#define _POSIX_SPORADIC_SERVER 0
+#define _POSIX_SYNCHRONIZED_IO 202405L
+#define _POSIX_THREAD_ATTR_STACKADDR 0
+#define _POSIX_THREAD_ATTR_STACKSIZE 0
+#define _POSIX_THREAD_CPUTIME 0
+#define _POSIX_THREAD_PRIO_INHERIT 0
+#define _POSIX_THREAD_PRIO_PROTECT 0
+#define _POSIX_THREAD_PRIORITY_SCHEDULING 0
+#define _POSIX_THREAD_PROCESS_SHARED 0
+#define _POSIX_THREAD_ROBUST_PRIO_INHERIT 0
+#define _POSIX_THREAD_ROBUST_PRIO_PROTECT 0
+#define _POSIX_THREAD_SAFE_FUNCTIONS 202405L
+#define _POSIX_THREAD_SPORADIC_SERVER 0
+#define _POSIX_THREADS 202405L
+#define _POSIX_TIMEOUTS 202405L
+#define _POSIX_TIMERS 202405L
+#define _POSIX_TYPED_MEMORY_OBJECTS (-1)
+#define _POSIX_V7_ILP32_OFF32 (-1)
+#define _POSIX_V7_ILP32_OFFBIG (-1)
+#define _POSIX_V7_LP64_OFF64 (-1)
+#define _POSIX_V7_LPBIG_OFFBIG (-1)
+#define _POSIX_V8_ILP32_OFF32 (-1)
+#define _POSIX_V8_ILP32_OFFBIG (-1)
+#define _POSIX_V8_LP64_OFF64 (-1)
+#define _POSIX_V8_LPBIG_OFFBIG (-1)
+#define _POSIX2_C_BIND 202405L
+#define _POSIX2_C_DEV (-1)
+#define _POSIX2_CHAR_TERM 1
+#define _POSIX2_FORT_RUN (-1)
+#define _POSIX2_LOCALEDEF (-1)
+#define _POSIX2_SW_DEV (-1)
+#define _POSIX2_UPE (-1)
+
+/* The options that hold for every file alike: every file takes asynchronous input and output (each
+   operation complete when it is asked for), synchronized input and output and posix_fallocate, none
+   takes prioritized input and output, timestamps are whole seconds, and no symbolic link can be
+   made. */
+#define _POSIX_ASYNC_IO 1
+#define _POSIX_FALLOC 1
+#define _POSIX_PRIO_IO (-1)
+#define _POSIX_SYNC_IO 1
+#define _POSIX_TIMESTAMP_RESOLUTION 1000000000L
+#define _POSIX2_SYMLINKS (-1)
+
+/* The character that disables a terminal's special character. */
+#define _POSIX_VDISABLE 0
+
+/* open's flags for a descriptor closed by exec and by fork, as fcntl.h has them. */
+#define O_CLOEXEC 0x0040
+#define O_CLOFORK 0x0080
+
+/* access's and faccessat's tests: existence, then read, write and search permission, each its own
+   bit. */
+#define F_OK 0
+#define R_OK 4
+#define W_OK 2
+#define X_OK 1
 
 /* The descriptors of the standard streams. */
 #define STDIN_FILENO 0
 #define STDOUT_FILENO 1
 #define STDERR_FILENO 2
 
-/* lseek's whence, the values stdio.h gives fseek's. */
+/* lseek's whence, the values stdio.h gives fseek's, then the next hole and the next data. */
 #define SEEK_SET 0
 #define SEEK_CUR 1
 #define SEEK_END 2
+#define SEEK_DATA 3
+#define SEEK_HOLE 4
+
+/* lockf's functions. */
+#define F_ULOCK 0
+#define F_LOCK 1
+#define F_TLOCK 2
+#define F_TEST 3
+
+/* posix_close's flag. */
+#define POSIX_CLOSE_RESTART 1
+
+/* confstr's names. */
+#define _CS_PATH 1
+#define _CS_POSIX_V8_ILP32_OFF32_CFLAGS 2
+#define _CS_POSIX_V8_ILP32_OFF32_LDFLAGS 3
+#define _CS_POSIX_V8_ILP32_OFF32_LIBS 4
+#define _CS_POSIX_V8_ILP32_OFFBIG_CFLAGS 5
+#define _CS_POSIX_V8_ILP32_OFFBIG_LDFLAGS 6
+#define _CS_POSIX_V8_ILP32_OFFBIG_LIBS 7
+#define _CS_POSIX_V8_LP64_OFF64_CFLAGS 8
+#define _CS_POSIX_V8_LP64_OFF64_LDFLAGS 9
+#define _CS_POSIX_V8_LP64_OFF64_LIBS 10
+#define _CS_POSIX_V8_LPBIG_OFFBIG_CFLAGS 11
+#define _CS_POSIX_V8_LPBIG_OFFBIG_LDFLAGS 12
+#define _CS_POSIX_V8_LPBIG_OFFBIG_LIBS 13
+#define _CS_POSIX_V8_THREADS_CFLAGS 14
+#define _CS_POSIX_V8_THREADS_LDFLAGS 15
+#define _CS_POSIX_V8_WIDTH_RESTRICTED_ENVS 16
+#define _CS_V8_ENV 17
+#define _CS_POSIX_V7_ILP32_OFF32_CFLAGS 18
+#define _CS_POSIX_V7_ILP32_OFF32_LDFLAGS 19
+#define _CS_POSIX_V7_ILP32_OFF32_LIBS 20
+#define _CS_POSIX_V7_ILP32_OFFBIG_CFLAGS 21
+#define _CS_POSIX_V7_ILP32_OFFBIG_LDFLAGS 22
+#define _CS_POSIX_V7_ILP32_OFFBIG_LIBS 23
+#define _CS_POSIX_V7_LP64_OFF64_CFLAGS 24
+#define _CS_POSIX_V7_LP64_OFF64_LDFLAGS 25
+#define _CS_POSIX_V7_LP64_OFF64_LIBS 26
+#define _CS_POSIX_V7_LPBIG_OFFBIG_CFLAGS 27
+#define _CS_POSIX_V7_LPBIG_OFFBIG_LDFLAGS 28
+#define _CS_POSIX_V7_LPBIG_OFFBIG_LIBS 29
+#define _CS_POSIX_V7_THREADS_CFLAGS 30
+#define _CS_POSIX_V7_THREADS_LDFLAGS 31
+#define _CS_POSIX_V7_WIDTH_RESTRICTED_ENVS 32
+#define _CS_V7_ENV 33
+
+/* pathconf's and fpathconf's names. */
+#define _PC_2_SYMLINKS 1
+#define _PC_ALLOC_SIZE_MIN 2
+#define _PC_ASYNC_IO 3
+#define _PC_CHOWN_RESTRICTED 4
+#define _PC_FALLOC 5
+#define _PC_FILESIZEBITS 6
+#define _PC_LINK_MAX 7
+#define _PC_MAX_CANON 8
+#define _PC_MAX_INPUT 9
+#define _PC_NAME_MAX 10
+#define _PC_NO_TRUNC 11
+#define _PC_PATH_MAX 12
+#define _PC_PIPE_BUF 13
+#define _PC_PRIO_IO 14
+#define _PC_REC_INCR_XFER_SIZE 15
+#define _PC_REC_MAX_XFER_SIZE 16
+#define _PC_REC_MIN_XFER_SIZE 17
+#define _PC_REC_XFER_ALIGN 18
+#define _PC_SYMLINK_MAX 19
+#define _PC_SYNC_IO 20
+#define _PC_TEXTDOMAIN_MAX 21
+#define _PC_TIMESTAMP_RESOLUTION 22
+#define _PC_VDISABLE 23
+
+/* sysconf's names. */
+#define _SC_2_C_BIND 1
+#define _SC_2_C_DEV 2
+#define _SC_2_CHAR_TERM 3
+#define _SC_2_FORT_RUN 4
+#define _SC_2_LOCALEDEF 5
+#define _SC_2_SW_DEV 6
+#define _SC_2_UPE 7
+#define _SC_2_VERSION 8
+#define _SC_ADVISORY_INFO 9
+#define _SC_AIO_LISTIO_MAX 10
+#define _SC_AIO_MAX 11
+#define _SC_AIO_PRIO_DELTA_MAX 12
+#define _SC_ARG_MAX 13
+#define _SC_ASYNCHRONOUS_IO 14
+#define _SC_ATEXIT_MAX 15
+#define _SC_BARRIERS 16
+#define _SC_BC_BASE_MAX 17
+#define _SC_BC_DIM_MAX 18
+#define _SC_BC_SCALE_MAX 19
+#define _SC_BC_STRING_MAX 20
+#define _SC_CHILD_MAX 21
+#define _SC_CLK_TCK 22
+#define _SC_CLOCK_SELECTION 23
+#define _SC_COLL_WEIGHTS_MAX 24
+#define _SC_CPUTIME 25
+#define _SC_DELAYTIMER_MAX 26
+#define _SC_DEVICE_CONTROL 27
+#define _SC_EXPR_NEST_MAX 28
+#define _SC_FSYNC 29
+#define _SC_GETGR_R_SIZE_MAX 30
+#define _SC_GETPW_R_SIZE_MAX 31
+#define _SC_HOST_NAME_MAX 32
+#define _SC_IOV_MAX 33
+#define _SC_IPV6 34
+#define _SC_JOB_CONTROL 35
+#define _SC_LINE_MAX 36
+#define _SC_LOGIN_NAME_MAX 37
+#define _SC_MAPPED_FILES 38
+#define _SC_MEMLOCK 39
+#define _SC_MEMLOCK_RANGE 40
+#define _SC_MEMORY_PROTECTION 41
+#define _SC_MESSAGE_PASSING 42
+#define _SC_MONOTONIC_CLOCK 43
+#define _SC_MQ_OPEN_MAX 44
+#define _SC_MQ_PRIO_MAX 45
+#define _SC_NGROUPS_MAX 46
+#define _SC_NPROCESSORS_CONF 47
+#define _SC_NPROCESSORS_ONLN 48
+#define _SC_NSIG 49
+#define _SC_OPEN_MAX 50
+#define _SC_PAGE_SIZE 51
+#define _SC_PAGESIZE 51
+#define _SC_PRIORITIZED_IO 52
+#define _SC_PRIORITY_SCHEDULING 53
+#define _SC_RAW_SOCKETS 54
+#define _SC_RE_DUP_MAX 55
+#define _SC_READER_WRITER_LOCKS 56
+#define _SC_REALTIME_SIGNALS 57
+#define _SC_REGEXP 58
+#define _SC_RTSIG_MAX 59
+#define _SC_SAVED_IDS 60
+#define _SC_SEM_NSEMS_MAX 61
+#define _SC_SEM_VALUE_MAX 62
+#define _SC_SEMAPHORES 63
+#define _SC_SHARED_MEMORY_OBJECTS 64
+#define _SC_SHELL 65
+#define _SC_SIGQUEUE_MAX 66
+#define _SC_SPAWN 67
+#define _SC_SPIN_LOCKS 68
+#define _SC_SPORADIC_SERVER 69
+#define _SC_SS_REPL_MAX 70
+#define _SC_STREAM_MAX 71
+#define _SC_SYMLOOP_MAX 72
+#define _SC_SYNCHRONIZED_IO 73
+#define _SC_THREAD_ATTR_STACKADDR 74
+#define _SC_THREAD_ATTR_STACKSIZE 75
+#define _SC_THREAD_CPUTIME 76
+#define _SC_THREAD_DESTRUCTOR_ITERATIONS 77
+#define _SC_THREAD_KEYS_MAX 78
+#define _SC_THREAD_PRIO_INHERIT 79
+#define _SC_THREAD_PRIO_PROTECT 80
+#define _SC_THREAD_PRIORITY_SCHEDULING 81
+#define _SC_THREAD_PROCESS_SHARED 82
+#define _SC_THREAD_ROBUST_PRIO_INHERIT 83
+#define _SC_THREAD_ROBUST_PRIO_PROTECT 84
+#define _SC_THREAD_SAFE_FUNCTIONS 85
+#define _SC_THREAD_SPORADIC_SERVER 86
+#define _SC_THREAD_STACK_MIN 87
+#define _SC_THREAD_THREADS_MAX 88
+#define _SC_THREADS 89
+#define _SC_TIMEOUTS 90
+#define _SC_TIMER_MAX 91
+#define _SC_TIMERS 92
+#define _SC_TTY_NAME_MAX 93
+#define _SC_TYPED_MEMORY_OBJECTS 94
+#define _SC_TZNAME_MAX 95
+#define _SC_V8_ILP32_OFF32 96
+#define _SC_V8_ILP32_OFFBIG 97
+#define _SC_V8_LP64_OFF64 98
+#define _SC_V8_LPBIG_OFFBIG 99
+#define _SC_V7_ILP32_OFF32 100
+#define _SC_V7_ILP32_OFFBIG 101
+#define _SC_V7_LP64_OFF64 102
+#define _SC_V7_LPBIG_OFFBIG 103
+#define _SC_VERSION 104
+#define _SC_XOPEN_CRYPT 105
+#define _SC_XOPEN_ENH_I18N 106
+#define _SC_XOPEN_REALTIME 107
+#define _SC_XOPEN_REALTIME_THREADS 108
+#define _SC_XOPEN_SHM 109
+#define _SC_XOPEN_UNIX 110
+#define _SC_XOPEN_UUCP 111
+#define _SC_XOPEN_VERSION 112
 
 extern char *optarg;
 extern int opterr, optind, optopt;
@@ -52,5 +353,12 @@ _Noreturn
 void _exit(int status);
 
 unsigned sleep(unsigned seconds);
+
+/* The configuration (docs/libc.md § Configuration): a limit or option by name, for the system, for a
+   file named or open, and a string by name. */
+long sysconf(int name);
+long pathconf(const char *path, int name);
+long fpathconf(int fildes, int name);
+size_t confstr(int name, char *buf, size_t len);
 
 #endif
