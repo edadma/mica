@@ -25,7 +25,7 @@ float tanhf(float x)
         a = 1.0f;
     } else {
         y = __mica_expf_k(2.0f * a, 0.0f, &n);
-        p.u = (unsigned long)(n + 127) << 23;
+        p.u = (__mica_u32)(n + 127) << 23;
         __MICA_FTWO_SUM(s, e, y.hi * p.f, 1.0f);
         q = __mica_div_ff(2.0f, 0.0f, s, e + y.lo * p.f);
         __MICA_FTWO_SUM(s, e, 1.0f, -q.hi);

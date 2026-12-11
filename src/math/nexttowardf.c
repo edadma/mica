@@ -20,7 +20,7 @@ float nexttowardf(float x, long double y)
         unsigned long long u;
     } w;
     unsigned long long xd;
-    unsigned long m;
+    __mica_u32 m;
     int e;
 
     v.f = x;

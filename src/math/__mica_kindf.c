@@ -5,7 +5,7 @@
 int __mica_kindf(float y)
 {
     union __mica_fbits v;
-    unsigned long m;
+    __mica_u32 m;
     int field;
 
     v.f = y;
@@ -17,7 +17,7 @@ int __mica_kindf(float y)
     if (field < 127)
         return !(v.u << 1);
     m = (v.u & 0x7FFFFF) | 0x800000;
-    if (m & (((unsigned long)1 << (150 - field)) - 1))
+    if (m & (((__mica_u32)1 << (150 - field)) - 1))
         return 0;
     return (int)(m >> (150 - field) & 1) + 1;
 }

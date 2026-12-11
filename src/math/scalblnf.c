@@ -6,7 +6,7 @@
 float scalblnf(float x, long n)
 {
     union __mica_fbits v;
-    unsigned long m;
+    __mica_u32 m;
     int e;
 
     v.f = x;

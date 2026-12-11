@@ -17,15 +17,15 @@ static const unsigned char TWO_PI[25] = {
 #define PIO2_LO -0x1.777a5cp-25f
 
 /* The 32 bits of p from bit o up. */
-static unsigned long bits32(const unsigned char *p, int o)
+static __mica_u32 bits32(const unsigned char *p, int o)
 {
     int k = o >> 3, b = o & 7;
-    unsigned long v = p[k] | (unsigned long)p[k + 1] << 8 | (unsigned long)p[k + 2] << 16 |
-        (unsigned long)p[k + 3] << 24;
+    __mica_u32 v = p[k] | (__mica_u32)p[k + 1] << 8 | (__mica_u32)p[k + 2] << 16 |
+        (__mica_u32)p[k + 3] << 24;
 
     v >>= b;
     if (b)
-        v |= (unsigned long)p[k + 4] << (32 - b);
+        v |= (__mica_u32)p[k + 4] << (32 - b);
     return v;
 }
 
@@ -33,7 +33,7 @@ int __mica_rem_pio2f(float x, struct __mica_ff *r)
 {
     union __mica_fbits v, sc;
     unsigned char p[18], m[3];
-    unsigned long fh, fl;
+    __mica_u32 fh, fl;
     unsigned t;
     float a;
     int s, start, frac, i, j, q, e = 0, neg = 0;
@@ -69,7 +69,7 @@ int __mica_rem_pio2f(float x, struct __mica_ff *r)
         fl <<= 1;
         e++;
     }
-    sc.u = (unsigned long)(95 - e) << 23;
+    sc.u = (__mica_u32)(95 - e) << 23;
     a = (float)(fh & 0xFFFFFF00) * sc.f;
     *r = __mica_mul_ff(a, PIO2_HI);
     r->lo += a * PIO2_LO + ((float)(fh & 0xFF) + (float)fl * 0x1p-32f) * sc.f * PIO2_HI;

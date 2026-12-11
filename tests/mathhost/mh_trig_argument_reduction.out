@@ -1,0 +1,87 @@
+x 0
+sinf(x[i]) 3ef57744 0
+cosf(x[i]) 3f60a940 0
+tanf(x[i]) 3f0bda7b 0
+x 1
+sinf(x[i]) 3f3504f4 0
+cosf(x[i]) 3f3504f3 0
+tanf(x[i]) 3f800000 0
+x 2
+sinf(x[i]) 3f576aa4 0
+cosf(x[i]) 3f0a5140 0
+tanf(x[i]) 3fc75923 0
+x 3
+sinf(x[i]) bf576aa4 0
+cosf(x[i]) 3f0a5140 0
+tanf(x[i]) bfc75923 0
+x 4
+sinf(x[i]) 3f800000 0
+cosf(x[i]) b33bbd2e 0
+tanf(x[i]) cbae8a4a 0
+x 5
+sinf(x[i]) 3f68c7b7 0
+cosf(x[i]) bed51133 0
+tanf(x[i]) c00bd7b1 0
+x 6
+sinf(x[i]) 3e1081c3 0
+cosf(x[i]) bf7d7026 0
+tanf(x[i]) be11f7b9 0
+x 7
+sinf(x[i]) b3bbbd2e 0
+cosf(x[i]) bf800000 0
+tanf(x[i]) 33bbbd2e 0
+x 8
+sinf(x[i]) 3f41bdcf 0
+cosf(x[i]) bf275530 0
+tanf(x[i]) bf94337d 0
+x 9
+sinf(x[i]) bf0b44f8 0
+cosf(x[i]) bf56cd64 0
+tanf(x[i]) 3f25fafa 0
+x 10
+sinf(x[i]) bf01a12e 0
+cosf(x[i]) 3f5cc0ee 0
+tanf(x[i]) bf1653a7 0
+x 11
+sinf(x[i]) bf53ae61 0
+cosf(x[i]) 3f0ff813 0
+tanf(x[i]) bfbc3395 0
+x 12
+sinf(x[i]) be9c797d 0
+cosf(x[i]) bf73c074 0
+tanf(x[i]) 3ea45654 0
+x 13
+sinf(x[i]) bf489522 0
+cosf(x[i]) bf1f116b 0
+tanf(x[i]) 3fa167fc 0
+x 14
+sinf(x[i]) beb33259 0
+cosf(x[i]) 3f6fcefd 0
+tanf(x[i]) bebf4bb4 0
+x 15
+sinf(x[i]) 3f800000 0
+cosf(x[i]) b0ddeea9 0
+tanf(x[i]) ce13a60e 0
+x 16
+sinf(x[i]) bf800000 0
+cosf(x[i]) b0ddeea9 0
+tanf(x[i]) 4e13a60e 0
+x 17
+sinf(x[i]) bf4a89b0 0
+cosf(x[i]) bf1c9222 0
+tanf(x[i]) 3fa5943b 0
+x 18
+sinf(x[i]) 3f4a89b0 0
+cosf(x[i]) bf1c9222 0
+tanf(x[i]) bfa5943b 0
+x 19
+sinf(x[i]) bf0599b3 0
+cosf(x[i]) 3f5a5f96 0
+tanf(x[i]) bf1c9eca 0
+x 20
+sinf(x[i]) 3f0599b3 0
+cosf(x[i]) 3f5a5f96 0
+tanf(x[i]) 3f1c9eca 0
+sinf(INFINITY) nan 33
+cosf(-INFINITY) nan 33
+tanf(INFINITY) nan 33

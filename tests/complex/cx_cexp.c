@@ -25,7 +25,7 @@ int main(void)
     }
     d = cexp(CMPLX(710.0, 1.0));
     f = cexpf(CMPLXF(89.0f, 1.0f));
-    printf("beyond exp's overflow:%d %d %d %d\n", isfinite(creal(d)), isinf(cimag(d)), isfinite(crealf(f)),
+    printf("beyond exp's overflow: %d %d %d %d\n", isfinite(creal(d)), isinf(cimag(d)), isfinite(crealf(f)),
         isinf(cimagf(f)));
     return 0;
 }

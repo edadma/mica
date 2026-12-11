@@ -11,7 +11,7 @@
 float __mica_remainderf(float x, float y, int nearest, int *quo)
 {
     union __mica_fbits a, b;
-    unsigned long mx, my, r;
+    __mica_u32 mx, my, r;
     unsigned q = 0;
     int ex, ey, neg, flip = 0;
 

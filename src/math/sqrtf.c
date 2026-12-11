@@ -11,7 +11,7 @@
 float sqrtf(float x)
 {
     union __mica_fbits v;
-    unsigned long top, root = 0, rem = 0, trial;
+    __mica_u32 top, root = 0, rem = 0, trial;
     int e, i;
 
     v.f = x;

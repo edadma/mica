@@ -7,10 +7,10 @@
 #include <errno.h>
 #include "__math.h"
 
-float __mica_packf(unsigned long q, int e, int neg)
+float __mica_packf(__mica_u32 q, int e, int neg)
 {
     union __mica_fbits v;
-    unsigned long rest;
+    __mica_u32 rest;
     int field, s;
 
     v.u = 0;
@@ -24,7 +24,7 @@ float __mica_packf(unsigned long q, int e, int neg)
             field = e < -400 ? -400 : e + 158;
             if (field <= 0) {
                 s = 1 - field;
-                rest = s > 31 ? q : q & (((unsigned long)1 << s) - 1);
+                rest = s > 31 ? q : q & (((__mica_u32)1 << s) - 1);
                 q = s > 31 ? 0 : q >> s;
                 if (rest)
                     q |= 1;
@@ -34,7 +34,7 @@ float __mica_packf(unsigned long q, int e, int neg)
             q >>= 8;
             if (rest > 0x80 || (rest == 0x80 && (q & 1)))
                 q++;
-            v.u = ((unsigned long)(field - 1) << 23) + q;
+            v.u = ((__mica_u32)(field - 1) << 23) + q;
             if ((v.u & __MICA_FEXP) == __MICA_FEXP || (!(v.u & __MICA_FEXP) && rest))
                 errno = ERANGE;
         }

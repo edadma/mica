@@ -24,7 +24,7 @@ float erff(float x)
         a = 1.0f;
     } else {
         r = __mica_erfcf_k(a, &n);
-        p.u = (unsigned long)(n + 127) << 23;
+        p.u = (__mica_u32)(n + 127) << 23;
         __MICA_FTWO_SUM(s, e, 1.0f, -r.hi * p.f);
         a = s + (e - r.lo * p.f);
     }

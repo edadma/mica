@@ -36,7 +36,7 @@ float cbrtf(float x)
     e = (m - y * y * y) / (y * y * y);
     y += y * (e * (0x1.555556p-2f - e * (0x1.c71c72p-4f - e * 0x1.f9add4p-5f)));
     v.f = y;
-    v.u += (unsigned long)q << 23;
+    v.u += (__mica_u32)q << 23;
     if (x < 0.0f)
         v.b[3] |= 0x80;
     return v.f;

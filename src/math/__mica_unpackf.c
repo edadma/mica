@@ -2,10 +2,10 @@
    normalized. The float twin of __mica_unpack. */
 #include "__math.h"
 
-unsigned long __mica_unpackf(float x, int *e)
+__mica_u32 __mica_unpackf(float x, int *e)
 {
     union __mica_fbits v;
-    unsigned long m;
+    __mica_u32 m;
     int field;
 
     v.f = x;

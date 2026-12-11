@@ -6,7 +6,7 @@
 int __mica_fpclassifyf(float x)
 {
     union __mica_fbits v;
-    unsigned long field;
+    __mica_u32 field;
 
     v.f = x;
     field = v.u & __MICA_FEXP;

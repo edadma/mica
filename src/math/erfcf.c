@@ -31,7 +31,7 @@ float erfcf(float x)
     if (x < -3.9f)
         return 2.0f;
     r = __mica_erfcf_k(-x, &n);
-    p.u = (unsigned long)(n + 127) << 23;
+    p.u = (__mica_u32)(n + 127) << 23;
     __MICA_FTWO_SUM(s, e, 2.0f, -r.hi * p.f);
     return s + (e - r.lo * p.f);
 }

@@ -8,7 +8,7 @@
 float __mica_scaledf(float hi, float lo, int n, int inexact)
 {
     union __mica_fbits v;
-    unsigned long m;
+    __mica_u32 m;
     float d;
     int field;
 

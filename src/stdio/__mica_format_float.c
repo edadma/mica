@@ -26,7 +26,7 @@
 /* The significand's type and its top bit; for a, the fraction field as m holds it, its width FB in
    bits (HEX hexadecimal digits), the leading bit above it, and the exponent bias. */
 #if __SIZEOF_DOUBLE__ == 4
-typedef unsigned long sig;
+typedef __mica_u32 sig;
 #define TOP 31
 #define FB 24
 #define HEX 6

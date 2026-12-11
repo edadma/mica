@@ -1,0 +1,31 @@
+sqrtf(2.0f) 3fb504f3 0
+sqrtf(3.0f) 3fddb3d7 0
+sqrtf(0.5f) 3f3504f3 0
+sqrtf(4.0f) 40000000 0
+sqrtf(10.0f) 404a62c2 0
+sqrtf(0x1.000002p+0f) 3f800000 0
+sqrtf(0x1.fffffep+127f) 5f7fffff 0
+sqrtf(0x1p-149f) 1a3504f3 0
+sqrtf(0x1p-148f) 1a800000 0
+sqrtf(1e-40f) 1e3ce4e7 0
+sqrtf(-0.0f) 80000000 0
+sqrtf(-1.0f) nan 33
+sqrtf(INFINITY) 7f800000 0
+hypotf(3.0f, 4.0f) 40a00000 0
+hypotf(-5.0f, 12.0f) 41500000 0
+hypotf(1.0f, 1.0f) 3fb504f3 0
+hypotf(1.0f, 0x1p-20f) 3f800000 0
+hypotf(1.0f, 0x1p-40f) 3f800000 0
+hypotf(0x1p100f, 3.0f) 71800000 0
+hypotf(1e30f, 1e30f) 718ecc90 0
+hypotf(0x1p-140f, 0x1p-140f) 000002d4 34
+hypotf(0x1p-149f, 0x1p-149f) 00000001 34
+hypotf(0x1p-70f, 0x1.8p-70f) 1ce6c15a 0
+hypotf(0x1.fffffep+127f, 0x1.fffffep+127f) 7f800000 34
+hypotf(0.0f, -2.0f) 40000000 0
+cbrtf(27.0f) 40400000 0
+cbrtf(2.0f) 3fa14518 0
+cbrtf(-8.0f) c0000000 0
+cbrtf(1e30f) 501502f9 0
+cbrtf(1e-40f) 295109c8 0
+cbrtf(-0x1p-149f) a6a14518 0

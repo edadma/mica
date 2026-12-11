@@ -136,7 +136,12 @@ source of those directories with clang (`-std=c17 -Wall -Werror -nostdinc -fno-b
 
 An area of the host runner holds programs with `.out` (or `.host.out`, which takes its place on the
 host where its answer must differ from a port's — a width, say), `.exit` and `.err`, as above; any
-other file is refused. A program has no input and no root. Bitty8's gate runs the host runner too
+other file is refused. A program has no input and no root. `mathhost/` runs the float members on
+the host, where `long` is 64 bits: each result prints as its bits, read a byte at a time
+(`fb_prelude.h`), so its `.out` is line for line what Bitty8 prints at either `int`, holding mica's
+32-bit words (`__mica_u32` in `src/internal/__fp.h`) to wrapping at 2^32 whatever `long` is. A
+port's second names (`ldexpf`, `nearbyintf`, … — Bitty8's `docs/libc.md` § Porting) are not mica's,
+so on the host they bind to the host's library and an area leaves them out. Bitty8's gate runs the host runner too
 (`tests_mica.sysl`'s `mica_the_host_runner_passes_every_program`) and pins its count of programs.
 
 Bitty8's runner is `libccheck/sh/sysl/bitty8/libccheck/mica_tests.sysl` in its repository: it runs

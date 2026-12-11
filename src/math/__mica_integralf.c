@@ -8,7 +8,7 @@
 float __mica_integralf(float x, int mode)
 {
     union __mica_fbits v;
-    unsigned long mask, rest, half, one;
+    __mica_u32 mask, rest, half, one;
     int field, neg, up;
 
     v.f = x;
@@ -25,7 +25,7 @@ float __mica_integralf(float x, int mode)
         return v.f;
     }
     /* The bits below the units place go; rounding up adds a unit, a carry moving into the exponent. */
-    one = (unsigned long)1 << (150 - field);
+    one = (__mica_u32)1 << (150 - field);
     mask = one - 1;
     rest = v.u & mask;
     if (!rest)

@@ -212,7 +212,9 @@ run_area(tmp: string, inc: string, area: string) -> Result[(Buf[string], usize),
         val r = capture(exe, [], stderr = true, stdin = Stdio.FromPath("/dev/null")).unwrap()
         val exit = text_or(s"${name}.exit", "0").trim()
         val got = s"${r.text}|${r.err.unwrap_or("")}|${r.status}"
-        val wanted = s"${want}|${text_or(s"${name}.err", "")}|Exited(${exit})"
+        // A status shows as `exited`, or `exited N` for a nonzero N (sysl.process's Display).
+        val shown = if exit == "0" then "exited" else s"exited ${exit}"
+        val wanted = s"${want}|${text_or(s"${name}.err", "")}|${shown}"
 
         if got != wanted then failures.push(s"${name}.c: ${first_difference(got, wanted)}")
 

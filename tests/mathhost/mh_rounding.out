@@ -1,0 +1,107 @@
+x 0
+truncf(x[i]) 40000000 0
+floorf(x[i]) 40000000 0
+ceilf(x[i]) 40400000 0
+roundf(x[i]) 40400000 0
+rintf(x[i]) 40000000 0
+  2 3 2 3
+modff(x[i], &ip) 3f000000 0
+ip 40000000 0
+x 1
+truncf(x[i]) c0000000 0
+floorf(x[i]) c0400000 0
+ceilf(x[i]) c0000000 0
+roundf(x[i]) c0400000 0
+rintf(x[i]) c0000000 0
+  -2 -3 -2 -3
+modff(x[i], &ip) bf000000 0
+ip c0000000 0
+x 2
+truncf(x[i]) 00000000 0
+floorf(x[i]) 00000000 0
+ceilf(x[i]) 3f800000 0
+roundf(x[i]) 3f800000 0
+rintf(x[i]) 00000000 0
+  0 1 0 1
+modff(x[i], &ip) 3f000000 0
+ip 00000000 0
+x 3
+truncf(x[i]) 80000000 0
+floorf(x[i]) bf800000 0
+ceilf(x[i]) 80000000 0
+roundf(x[i]) bf800000 0
+rintf(x[i]) 80000000 0
+  0 -1 0 -1
+modff(x[i], &ip) bf000000 0
+ip 80000000 0
+x 4
+truncf(x[i]) 3f800000 0
+floorf(x[i]) 3f800000 0
+ceilf(x[i]) 40000000 0
+roundf(x[i]) 40000000 0
+rintf(x[i]) 40000000 0
+  2 2 2 2
+modff(x[i], &ip) 3f000000 0
+ip 3f800000 0
+x 5
+truncf(x[i]) 00000000 0
+floorf(x[i]) 00000000 0
+ceilf(x[i]) 3f800000 0
+roundf(x[i]) 00000000 0
+rintf(x[i]) 00000000 0
+  0 0 0 0
+modff(x[i], &ip) 3effffff 0
+ip 00000000 0
+x 6
+truncf(x[i]) 80000000 0
+floorf(x[i]) 80000000 0
+ceilf(x[i]) 80000000 0
+roundf(x[i]) 80000000 0
+rintf(x[i]) 80000000 0
+  0 0 0 0
+modff(x[i], &ip) 80000000 0
+ip 80000000 0
+x 7
+truncf(x[i]) 00000000 0
+floorf(x[i]) 00000000 0
+ceilf(x[i]) 3f800000 0
+roundf(x[i]) 00000000 0
+rintf(x[i]) 00000000 0
+  0 0 0 0
+modff(x[i], &ip) 00000001 0
+ip 00000000 0
+x 8
+truncf(x[i]) 4afffffe 0
+floorf(x[i]) 4afffffe 0
+ceilf(x[i]) 4b000000 0
+roundf(x[i]) 4b000000 0
+rintf(x[i]) 4b000000 0
+  8388608 8388608 8388608 8388608
+modff(x[i], &ip) 3f000000 0
+ip 4afffffe 0
+x 9
+truncf(x[i]) cafffffe 0
+floorf(x[i]) cb000000 0
+ceilf(x[i]) cafffffe 0
+roundf(x[i]) cb000000 0
+rintf(x[i]) cb000000 0
+  -8388608 -8388608 -8388608 -8388608
+modff(x[i], &ip) bf000000 0
+ip cafffffe 0
+x 10
+truncf(x[i]) 501502f9 0
+floorf(x[i]) 501502f9 0
+ceilf(x[i]) 501502f9 0
+roundf(x[i]) 501502f9 0
+rintf(x[i]) 501502f9 0
+modff(x[i], &ip) 00000000 0
+ip 501502f9 0
+x 11
+truncf(x[i]) 40400000 0
+floorf(x[i]) 40400000 0
+ceilf(x[i]) 40400000 0
+roundf(x[i]) 40400000 0
+rintf(x[i]) 40400000 0
+  3 3 3 3
+modff(x[i], &ip) 00000000 0
+ip 40400000 0

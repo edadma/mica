@@ -1,0 +1,58 @@
+expf(1.0f) 402df854 0
+expf(-1.0f) 3ebc5ab2 0
+expf(88.7f) 7f7a37fc 0
+expf(-103.0f) 00000001 34
+expf(89.0f) 7f800000 34
+expm1f(1e-5f) 3727c5e3 0
+expm1f(0.5f) 3f261299 0
+expm1f(-2.0f) bf5d5aab 0
+expm1f(30.0f) 551b8238 0
+expm1f(60.0f) 6abcede5 0
+exp2f(0.5f) 3fb504f3 0
+exp2f(-149.5f) 00000001 34
+logf(2.0f) 3f317218 0
+logf(0.75f) be934b11 0
+logf(1.5f) 3ecf991f 0
+logf(0x1.fffffep-1f) b3800000 0
+logf(0x1p-149f) c2ce8ed0 0
+logf(0x1.fffffep+127f) 42b17218 0
+logf(-1.0f) nan 33
+logf(0.0f) ff800000 34
+log2f(3.0f) 3fcae00d 0
+log10f(7.0f) 3f585858 0
+log1pf(1e-3f) 3a8301ab 0
+log1pf(-0.5f) bf317218 0
+powf(-2.0f, 3.0f) c1000000 0
+powf(-2.0f, 2.0f) 40800000 0
+powf(-2.0f, 0.5f) nan 33
+powf(-0.5f, 0x1.fffffep+23f) 80000000 34
+powf(-1.5f, 0x1p+24f) 7f800000 34
+powf(2.0f, 0.5f) 3fb504f3 0
+powf(1.5f, 100.0f) 5cb48ca8 0
+powf(0.75f, -300.0f) 7db66fb8 0
+tanhf(0.5f) 3eec9a9f 0
+tanhf(2.0f) 3f76ca83 0
+tanhf(-9.0f) bf7fffff 0
+sinhf(1.0f) 3f966cfe 0
+sinhf(-20.0f) cd675844 0
+coshf(1.0f) 3fc583ab 0
+coshf(20.0f) 4d675844 0
+coshf(89.5f) 7f800000 34
+erff(0.7f) 3f2d8461 0
+erff(1.0f) 3f57bb3d 0
+erff(-3.0f) bf7ffe8d 0
+erfcf(1.0f) 3e21130b 0
+erfcf(5.0f) 2bd860d4 0
+erfcf(-1.0f) 3febdd9f 0
+erfcf(-2.5f) 3ffff2aa 0
+tgammaf(4.5f) 413a1b8f 0
+tgammaf(-2.5f) bf71ffc1 0
+lgammaf(0.5f) 3f128682 0
+lgammaf(100.0f) 43b3912e 0
+asinf(0.5f) 3f060a92 0
+acosf(0.3f) 3fa20faf 0
+atanf(2.0f) 3f8db70d 0
+atan2f(1.0f, -1.0f) 4016cbe4 0
+asinhf(2.0f) 3fb8c90c 0
+acoshf(2.0f) 3fa89214 0
+atanhf(0.5f) 3f0c9f54 0

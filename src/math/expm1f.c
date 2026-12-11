@@ -37,7 +37,7 @@ float expm1f(float x)
     y = __mica_expf_k(x, 0.0f, &n);
     if (n > 50)
         return __mica_scaledf(y.hi, y.lo, n, 1);
-    p.u = (unsigned long)(n + 127) << 23;
+    p.u = (__mica_u32)(n + 127) << 23;
     __MICA_FTWO_SUM(s, e, y.hi * p.f, -1.0f);
     return s + (e + y.lo * p.f);
 }

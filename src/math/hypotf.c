@@ -41,7 +41,7 @@ float hypotf(float x, float y)
     fb = __MICA_FFIELD(vb);
     k += fa - 127;
     va.u = (va.u & 0x7FFFFF) | 0x3F800000;
-    vb.u = (vb.u & 0x7FFFFF) | (unsigned long)(fb - fa + 127) << 23;
+    vb.u = (vb.u & 0x7FFFFF) | (__mica_u32)(fb - fa + 127) << 23;
     pa = __mica_mul_ff(va.f, va.f);
     pb = __mica_mul_ff(vb.f, vb.f);
     __MICA_FTWO_SUM(s, e, pa.hi, pb.hi);

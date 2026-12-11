@@ -1,0 +1,29 @@
+fmodf(10.0f, 3.0f) 3f800000 0
+fmodf(-10.0f, 3.0f) bf800000 0
+fmodf(5.5f, 0x1p-149f) 00000000 0
+fmodf(1e30f, 3.0f) 00000000 0
+fmodf(0x1p-140f, 0x1.8p-148f) 00000002 0
+fmodf(1.0f, 0.0f) nan 33
+remainderf(5.0f, 2.0f) 3f800000 0
+remainderf(7.0f, 2.0f) bf800000 0
+remainderf(3.0f, 2.0f) bf800000 0
+remainderf(1e30f, 7.0f) 3f800000 0
+remainderf(-0x1.8p-148f, 0x1p-148f) 00000001 0
+remquof 3f800000 0
+  q 3
+remquof 3f800000 0
+  q -4
+remquof 3f800000 0
+  q 4681
+remquof 00000000 0
+  q 0
+fmaf(3.0f, 4.0f, 5.0f) 41880000 0
+fmaf(0x1.000002p+0f, 0x1.fffffcp-1f, -1.0f) a8800000 0
+fmaf(0x1.000002p+0f, 0x1.000002p+0f, 0x1p-60f) 3f800002 0
+fmaf(0x1.000002p+0f, 0x1.000002p+0f, -0x1p-60f) 3f800002 0
+fmaf(0x1.000002p+0f, 1.5f, 0x1p-25f) 3fc00002 0
+fmaf(0x1.000002p+0f, 1.5f, 0x1.000002p-25f) 3fc00002 0
+fmaf(0x1p-75f, 0x1p-75f, 0.0f) 00000000 34
+fmaf(0x1p-75f, 0x1.8p-75f, 0x1p-149f) 00000002 34
+fmaf(0x1.fffffep+127f, 2.0f, -0x1.fffffep+127f) 7f7fffff 0
+fmaf(1.0f, 1.0f, -1.0f) 00000000 0

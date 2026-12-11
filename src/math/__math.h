@@ -156,11 +156,11 @@ struct __mica_ff __mica_sqrt_ff(float vh, float vl);
 /* The value q · 2^e, made negative when neg, rounded once to the nearest binary32, ties to even, into
    the subnormals; ERANGE when it overflows to an infinity, or when it is subnormal or zero and not
    exact (docs/libc.md § Range errors). q is 0 for a zero (__mica_packf.c). */
-float __mica_packf(unsigned long q, int e, int neg);
+float __mica_packf(__mica_u32 q, int e, int neg);
 
 /* The magnitude of a finite nonzero float as m · 2^e, m with bit 23 set: subnormals are normalized
    (__mica_unpackf.c). */
-unsigned long __mica_unpackf(float x, int *e);
+__mica_u32 __mica_unpackf(float x, int *e);
 
 /* (hi + lo) · 2^n for a finite nonzero sum, rounded as the pair's value would be; ERANGE on overflow,
    and on a result below FLT_MIN that is inexact — always when `inexact`, else when the scaling loses

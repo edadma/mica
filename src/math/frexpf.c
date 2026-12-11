@@ -6,7 +6,7 @@
 float frexpf(float x, int *e)
 {
     union __mica_fbits v;
-    unsigned long m;
+    __mica_u32 m;
     int k;
 
     v.f = x;

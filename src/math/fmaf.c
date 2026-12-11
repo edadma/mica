@@ -77,5 +77,5 @@ float fmaf(float x, float y, float z)
         p <<= 1;
         ep--;
     }
-    return __mica_packf((unsigned long)(p >> 32) | ((unsigned long)p != 0), ep + 32, sp);
+    return __mica_packf((__mica_u32)(p >> 32) | ((__mica_u32)p != 0), ep + 32, sp);
 }

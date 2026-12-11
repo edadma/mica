@@ -13,10 +13,23 @@ union __mica_dbits {
     unsigned char b[8];
 };
 
+/* An unsigned 32-bit word: a float's bits, and the words the binary32 members compute in, whose
+   arithmetic wraps at 2^32. long is 32 bits wherever mica's int is 16, and where long is wider (an LP64
+   host) int is 32; the type is chosen from the widths themselves, not from <stdint.h>, so the library's
+   internals name no public header's type. __mica_i32 is its signed twin, for a word read as two's
+   complement. */
+#if __SIZEOF_LONG__ == 4
+typedef unsigned long __mica_u32;
+typedef long __mica_i32;
+#else
+typedef unsigned int __mica_u32;
+typedef int __mica_i32;
+#endif
+
 /* A float and its bits. */
 union __mica_fbits {
     float f;
-    unsigned long u;
+    __mica_u32 u;
     unsigned char b[4];
 };
 

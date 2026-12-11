@@ -54,8 +54,8 @@ struct __mica_ff __mica_logf_k(float h, float l)
 {
     union __mica_fbits v, p;
     struct __mica_ff r;
-    unsigned long z;
-    long d;
+    __mica_u32 z;
+    __mica_i32 d;
     float u, du, u1, s, e1, e2, e3, sc, fm;
     int m, k;
 
@@ -71,19 +71,19 @@ struct __mica_ff __mica_logf_k(float h, float l)
     if (z >= 0xC00000) {
         m++;
         k = (int)((z + 0x40000) >> 19) - 24;
-        d = (long)(z * C[k] - 0x80000000);
+        d = (__mica_i32)(z * C[k] - 0x80000000);
         sc = 0x1p-31f;
     } else {
         k = (int)((z + 0x20000) >> 18) - 24;
-        d = (long)(z * C[k] - 0x40000000);
+        d = (__mica_i32)(z * C[k] - 0x40000000);
         sc = 0x1p-30f;
     }
     u = (float)d;
-    d -= (long)u;
+    d -= (__mica_i32)u;
     u *= sc;
     du = (float)d * sc;
     if (l != 0.0f && m > -127 && m < 127) {
-        p.u = (unsigned long)(127 - m) << 23;
+        p.u = (__mica_u32)(127 - m) << 23;
         __MICA_FTWO_SUM(u, du, u, du + l * (float)C[k] * 0x1p-7f * p.f);
     }
     fm = (float)m;

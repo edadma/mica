@@ -14,7 +14,7 @@ float __mica_ehalff(float a, float sign)
     y = __mica_expf_k(a, 0.0f, &n);
     if (a > 10.5f)
         return __mica_scaledf(y.hi, y.lo, n - 1, 1);
-    p.u = (unsigned long)(n + 127) << 23;
+    p.u = (__mica_u32)(n + 127) << 23;
     y.hi *= p.f;
     y.lo *= p.f;
     f = __mica_div_ff(sign, 0.0f, y.hi, y.lo);

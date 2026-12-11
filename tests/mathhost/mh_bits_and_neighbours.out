@@ -1,0 +1,47 @@
+frexpf 3f000000 0
+  e 1
+frexpf bf600000 0
+  e 2
+frexpf 3f000000 0
+  e -148
+frexpf 3f400000 0
+  e -139
+frexpf 3f49f2ca 0
+  e 100
+frexpf 00000000 0
+  e 0
+scalblnf(1.5f, 10L) 44c00000 0
+scalblnf(1.0f, -149L) 00000001 0
+scalblnf(1.0f, -150L) 00000000 34
+scalblnf(1.5f, -149L) 00000002 34
+scalblnf(1.0f, 128L) 7f800000 34
+scalblnf(0x1p-149f, 149L) 3f800000 0
+scalblnf(-0x1.fffffep+127f, -253L) 80ffffff 0
+scalbnf(0x1.fffffep-1f, -126) 00800000 0
+scalbnf(3.0f, -150) 00000002 34
+nexttowardf(1.0f, 2.0) 3f800001 0
+nexttowardf(1.0f, 0.0) 3f7fffff 0
+nexttowardf(0.0f, 1.0) 00000001 34
+nexttowardf(-0.0f, -1.0) 80000001 34
+nexttowardf(0x1.fffffep+127f, INFINITY) 7f800000 34
+nexttowardf(0x1p-149f, 0.0) 00000000 34
+nexttowardf(1.0f, 1.0 + 0x1p-40) 3f800001 0
+nexttowardf(-1.0f, -1.0 - 0x1p-40) bf800001 0
+nextafterf(1.0f, 2.0f) 3f800001 0
+nextafterf(-0x1p-126f, 0.0f) 807fffff 34
+nextafterf(0x1.fffffep+127f, INFINITY) 7f800000 34
+0 fpclassify 2 isnormal 0 ilogbf -1
+1 fpclassify 2 isnormal 0 ilogbf -1
+2 fpclassify 3 isnormal 0 ilogbf -149
+3 fpclassify 3 isnormal 0 ilogbf -127
+4 fpclassify 4 isnormal 1 ilogbf 0
+5 fpclassify 4 isnormal 1 ilogbf 1
+6 fpclassify 1 isnormal 0 ilogbf -1
+logbf(0x1p-130f) c3020000 33
+logbf(-6.0f) 40000000 0
+copysignf(2.0f, -0.0f) c0000000 0
+fabsf(-0x1p-149f) 00000001 0
+fmaxf(-0.0f, 0x1p-149f) 00000001 0
+fminf(-1.0f, 0x1p-149f) bf800000 0
+fdimf(3.0f, 1.0f) 40000000 0
+fdimf(1.0f, 3.0f) 00000000 0

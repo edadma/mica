@@ -31,14 +31,14 @@
 #define KEEP 120
 #define BIG 40
 #define SMALL (-46)
-typedef unsigned long qword;
+typedef __mica_u32 qword;
 #define WBITS 32
 #define HEXKEEP 8
 
-float __mica_packf(unsigned long q, int e, int neg);
+float __mica_packf(__mica_u32 q, int e, int neg);
 
 /* q · 2^e rounded once into binary32 by __mica_packf, as its bits. */
-static unsigned long pack(unsigned long q, int e, int neg)
+static __mica_u32 pack(__mica_u32 q, int e, int neg)
 {
     union __mica_fbits v;
 
