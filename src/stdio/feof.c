@@ -3,5 +3,5 @@
 
 int feof(FILE *f)
 {
-    return f->flags & __MICA_EOF;
+    return f->flags & __YALIBC_EOF;
 }

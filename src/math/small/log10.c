@@ -1,4 +1,4 @@
-/* log10, small tier (C99 §7.12.6.8, F.9.3.8): m log10 2 + log z / log 10 by __mica_small_logk. log z is
+/* log10, small tier (C99 §7.12.6.8, F.9.3.8): m log10 2 + log z / log 10 by __yalibc_small_logk. log z is
    y + yl exactly, y its top 21 bits h and the rest, and 1/log 10 a part of 21 bits and the rest, so h
    times the first is exact and the result is rounded once beside m log10 2, itself in two parts with
    the first of 42 bits. log10 1 is +0, log10 +∞ +∞; log10 ±0 is -∞ with ERANGE (a pole) and a negative
@@ -15,7 +15,7 @@
 
 double log10(double x)
 {
-    union __mica_dbits v;
+    union __yalibc_dbits v;
     double p, f, y, h;
     int m;
 
@@ -27,12 +27,12 @@ double log10(double x)
     }
     if (x < 0) {
         errno = EDOM;
-        v.u = __MICA_DNAN;
+        v.u = __YALIBC_DNAN;
         return v.d;
     }
-    p = __mica_small_logk(x, &m, &f);
+    p = __yalibc_small_logk(x, &m, &f);
     y = f - p;
-    __MICA_HI21(h, y);
+    __YALIBC_HI21(h, y);
     p = ((f - y) - p) * INVLN10 + ((y - h) * INVLN10_1 + y * INVLN10_2);
     return m * LOG10_2_1 + (h * INVLN10_1 + (p + m * LOG10_2_2));
 }

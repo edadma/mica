@@ -4,7 +4,7 @@
 
 double fabs(double x)
 {
-    union __mica_dbits v;
+    union __yalibc_dbits v;
 
     v.d = x;
     v.b[7] &= 0x7F;

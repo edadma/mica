@@ -1,4 +1,4 @@
-/* log: the natural logarithm (C99 §7.12.6.7, F.9.3.7) by __mica_log_dd. log ±0 is -∞ with ERANGE (a
+/* log: the natural logarithm (C99 §7.12.6.7, F.9.3.7) by __yalibc_log_dd. log ±0 is -∞ with ERANGE (a
    pole), log 1 is +0, log +∞ is +∞, and a negative x is a NaN with EDOM (docs/libc.md
    § Transcendental functions). */
 #include <math.h>
@@ -7,7 +7,7 @@
 
 double log(double x)
 {
-    union __mica_dbits v;
+    union __yalibc_dbits v;
 
     if (x != x || x == HUGE_VAL)
         return x;
@@ -17,8 +17,8 @@ double log(double x)
     }
     if (x < 0) {
         errno = EDOM;
-        v.u = __MICA_DNAN;
+        v.u = __YALIBC_DNAN;
         return v.d;
     }
-    return __mica_log_dd(x, 0).hi;
+    return __yalibc_log_dd(x, 0).hi;
 }

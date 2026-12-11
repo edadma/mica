@@ -11,48 +11,48 @@
 
 /* The types of a file's status. off_t is long, as unistd.h and fcntl.h have it; mode_t as fcntl.h has
    it. */
-#ifndef __MICA_DEV_T
-#define __MICA_DEV_T
+#ifndef __YALIBC_DEV_T
+#define __YALIBC_DEV_T
 typedef unsigned int dev_t;
 #endif
 
-#ifndef __MICA_INO_T
-#define __MICA_INO_T
+#ifndef __YALIBC_INO_T
+#define __YALIBC_INO_T
 typedef unsigned long ino_t;
 #endif
 
-#ifndef __MICA_MODE_T
-#define __MICA_MODE_T
+#ifndef __YALIBC_MODE_T
+#define __YALIBC_MODE_T
 typedef unsigned int mode_t;
 #endif
 
-#ifndef __MICA_NLINK_T
-#define __MICA_NLINK_T
+#ifndef __YALIBC_NLINK_T
+#define __YALIBC_NLINK_T
 typedef unsigned int nlink_t;
 #endif
 
-#ifndef __MICA_UID_T
-#define __MICA_UID_T
+#ifndef __YALIBC_UID_T
+#define __YALIBC_UID_T
 typedef unsigned int uid_t;
 #endif
 
-#ifndef __MICA_GID_T
-#define __MICA_GID_T
+#ifndef __YALIBC_GID_T
+#define __YALIBC_GID_T
 typedef unsigned int gid_t;
 #endif
 
-#ifndef __MICA_OFF_T
-#define __MICA_OFF_T
+#ifndef __YALIBC_OFF_T
+#define __YALIBC_OFF_T
 typedef long off_t;
 #endif
 
-#ifndef __MICA_BLKSIZE_T
-#define __MICA_BLKSIZE_T
+#ifndef __YALIBC_BLKSIZE_T
+#define __YALIBC_BLKSIZE_T
 typedef int blksize_t;
 #endif
 
-#ifndef __MICA_BLKCNT_T
-#define __MICA_BLKCNT_T
+#ifndef __YALIBC_BLKCNT_T
+#define __YALIBC_BLKCNT_T
 typedef long blkcnt_t;
 #endif
 

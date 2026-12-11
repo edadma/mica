@@ -1,5 +1,5 @@
 // Each path's base name and directory, `|` between them, each function given its own copy: an empty
-// string, '/'s alone (`//` is `/`, mica's choice where POSIX lets it choose), trailing '/'s, '/'s
+// string, '/'s alone (`//` is `/`, yalibc's choice where POSIX lets it choose), trailing '/'s, '/'s
 // doubled between components, no '/' at all, `.` and `..`, which are names like any other, and a `..`
 // before the last component, which stays (POSIX.1-2024 basename, dirname).
 #include "test.h"

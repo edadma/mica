@@ -7,9 +7,9 @@ int fflush(FILE *f)
     int r = 0;
 
     if (f)
-        return __mica_flush(f);
-    for (f = __mica_files; f != __mica_files + FOPEN_MAX; f++)
-        if (f->flags & (__MICA_R | __MICA_W) && __mica_flush(f))
+        return __yalibc_flush(f);
+    for (f = __yalibc_files; f != __yalibc_files + FOPEN_MAX; f++)
+        if (f->flags & (__YALIBC_R | __YALIBC_W) && __yalibc_flush(f))
             r = EOF;
     return r;
 }

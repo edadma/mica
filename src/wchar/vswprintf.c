@@ -4,16 +4,16 @@
    encoding error. */
 #include "__stdio.h"
 
-int vswprintf(wchar_t *restrict s, size_t n, const wchar_t *restrict format, __mica_va_list arg)
+int vswprintf(wchar_t *restrict s, size_t n, const wchar_t *restrict format, __yalibc_va_list arg)
 {
-    struct __mica_wsink k;
+    struct __yalibc_wsink k;
     int r;
 
     k.at = s;
     k.room = n ? n - 1 : 0;
     k.file = 0;
     k.count = 0;
-    r = __mica_wformat(&k, format, arg);
+    r = __yalibc_wformat(&k, format, arg);
     if (n)
         *k.at = 0;
     return (size_t)r < n ? r : -1;

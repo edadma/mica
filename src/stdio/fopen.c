@@ -1,5 +1,5 @@
 /* fopen: the file at path opened through the _open stub as mode says (C11 §7.21.5.3, docs/libc.md
-   § Streams), in the first free slot of the table, with a buffer of __MICA_BUF bytes from malloc — or
+   § Streams), in the first free slot of the table, with a buffer of __YALIBC_BUF bytes from malloc — or
    unbuffered when the heap has no room. Answers the stream, or NULL with errno set: EINVAL for a mode
    that does not start with r, w or a, EMFILE when every slot is taken, or the stub's error — EEXIST
    for an x mode ("wx", "w+x", "ax" …) naming a file that exists. */
@@ -13,7 +13,7 @@ static const unsigned char opens[] = { O_RDONLY, O_WRONLY | O_CREAT | O_TRUNC, O
 
 FILE *fopen(const char *path, const char *mode)
 {
-    FILE *f = __mica_files;
+    FILE *f = __yalibc_files;
     int i = 0, o, fd;
 
     while ("rwa"[i] != *mode)
@@ -30,8 +30,8 @@ FILE *fopen(const char *path, const char *mode)
             o = (o & ~3) | O_RDWR;
         else if (*mode == 'x' && o & O_CREAT)
             o |= O_EXCL;
-    while (f->flags & (__MICA_R | __MICA_W))
-        if (++f == __mica_files + FOPEN_MAX) {
+    while (f->flags & (__YALIBC_R | __YALIBC_W))
+        if (++f == __yalibc_files + FOPEN_MAX) {
             errno = EMFILE;
             return NULL;
         }
@@ -42,14 +42,14 @@ FILE *fopen(const char *path, const char *mode)
     /* The access mode 0, 1 or 2 is R, W or both; a and a+ append. */
     f->flags = (unsigned)((o & 3) + 1);
     if (o & O_APPEND)
-        f->flags |= __MICA_APP;
+        f->flags |= __YALIBC_APP;
     f->len = 0;
-    f->buf = malloc(__MICA_BUF);
+    f->buf = malloc(__YALIBC_BUF);
     if (f->buf) {
-        f->flags |= __MICA_HEAP;
-        f->size = __MICA_BUF;
+        f->flags |= __YALIBC_HEAP;
+        f->size = __YALIBC_BUF;
     } else {
-        f->flags |= __MICA_NBF;
+        f->flags |= __YALIBC_NBF;
         f->buf = &f->one;
         f->size = 1;
     }

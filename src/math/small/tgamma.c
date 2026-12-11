@@ -1,6 +1,6 @@
 /* tgamma, small tier: Γ(x) (C99 §7.12.8.4, F.9.5.4) as a quotient of two pairs, rounded once. From 3
-   to 171.7, e^log Γ(x) with log Γ a pair from __mica_small_lgamma_big and __mica_small_expk; between -3
-   and 3, x = k + t with k the nearest integer, Γ(1 + t) = 1/(1 + t w) by __mica_small_rgam with t w a
+   to 171.7, e^log Γ(x) with log Γ a pair from __yalibc_small_lgamma_big and __yalibc_small_expk; between -3
+   and 3, x = k + t with k the nearest integer, Γ(1 + t) = 1/(1 + t w) by __yalibc_small_rgam with t w a
    pair, times the factors t + 1 ... t + k - 1 or divided by t - 0 ... t + k (each exact); at or below
    -3, π/(|x| |sin(π x)| Γ(-x)), Γ(-x) = (1 + e) 2^n found the first way with 1 + e kept as a pair, and
    Γ's sign that of sin(π x); below -190 the result is ±0 with ERANGE. Below 2^-54 in magnitude it is
@@ -17,12 +17,12 @@
 /* *p = *p · (b + c), c below an ulp of b, to some 2^-70: with a = p->hi and a_h, b_h their top 21 bits,
    a_h b_h and (a - a_h) b_h are exact and only a (b - b_h) and the low parts' products, some 2^-19 of
    the whole, are rounded; the result's low part may be as large as 2^-19 of its high one. */
-static void mul(struct __mica_dd *p, double b, double c)
+static void mul(struct __yalibc_dd *p, double b, double c)
 {
     double a = p->hi, ah, bh;
 
-    __MICA_HI21(ah, a);
-    __MICA_HI21(bh, b);
+    __YALIBC_HI21(ah, a);
+    __YALIBC_HI21(bh, b);
     p->hi = ah * bh;
     p->lo = ((a - ah) * bh + a * (b - bh)) + (p->lo * b + a * c);
 }
@@ -30,16 +30,16 @@ static void mul(struct __mica_dd *p, double b, double c)
 /* Γ(a) = (1 + result) · 2^n for 3 <= a <= 190. */
 static double far(double a, int *n)
 {
-    struct __mica_dd p;
+    struct __yalibc_dd p;
 
-    p = __mica_small_lgamma_big(a, 1);
-    return __mica_small_expk(p.hi, p.lo, n);
+    p = __yalibc_small_lgamma_big(a, 1);
+    return __yalibc_small_expk(p.hi, p.lo, n);
 }
 
 double tgamma(double x)
 {
-    union __mica_dbits v;
-    struct __mica_dd u, d, q, *m;
+    union __yalibc_dbits v;
+    struct __yalibc_dd u, d, q, *m;
     double a, r, f, t;
     int n, neg, k, i;
 
@@ -51,7 +51,7 @@ double tgamma(double x)
     }
     if (x < 0 && (x <= -0x1p52 || x == (x - 0x1p52) + 0x1p52)) {
         errno = EDOM;
-        v.u = __MICA_DNAN;
+        v.u = __YALIBC_DNAN;
         return v.d;
     }
     a = x < 0 ? -x : x;
@@ -67,7 +67,7 @@ double tgamma(double x)
     }
     if (x >= 3) {
         r = far(x, &n);
-        return __mica_small_scaled(1 + r, n, 1);
+        return __yalibc_small_scaled(1 + r, n, 1);
     }
     neg = 0;
     n = 0;
@@ -75,7 +75,7 @@ double tgamma(double x)
         /* u/d with d = (1 + t w) · t ... (t + k) for k <= 0, and u = (t + 1) ... (t + k - 1) above. */
         k = (int)(x < 0 ? x - 0.5 : x + 0.5);
         t = x - k;
-        r = __mica_small_rgam(t, 2);
+        r = __yalibc_small_rgam(t, 2);
         f = G_HI + r;
         d.hi = t;
         d.lo = 0;
@@ -112,7 +112,7 @@ double tgamma(double x)
         u.lo = PI_LO;
         d.hi = a;
         d.lo = 0;
-        mul(&d, __mica_small_sinpi(x), 0);
+        mul(&d, __yalibc_small_sinpi(x), 0);
         f = 1 + r;
         mul(&d, f, (1 - f) + r);
     }
@@ -124,6 +124,6 @@ double tgamma(double x)
     q.hi = t;
     q.lo = 0;
     mul(&q, f, d.lo);
-    r = __mica_small_scaled(t + (((u.hi - q.hi) - q.lo) + u.lo) / f, n, 1);
+    r = __yalibc_small_scaled(t + (((u.hi - q.hi) - q.lo) + u.lo) / f, n, 1);
     return neg ? -r : r;
 }

@@ -1,4 +1,4 @@
-// Thread-specific storage without thrd_exit. tss_create makes 8 keys, mica's 0 to 7, each with a null
+// Thread-specific storage without thrd_exit. tss_create makes 8 keys, yalibc's 0 to 7, each with a null
 // value, and refuses a ninth with thrd_error, the key untouched; tss_set gives a key a value that
 // tss_get answers, and a null one again. tss_delete drops a key, its destructor not called: tss_get
 // then answers null and tss_set thrd_error, and the next tss_create makes the same key again, its

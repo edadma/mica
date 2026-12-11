@@ -1,5 +1,5 @@
 /* cosh (C99 §7.12.5.4, F.9.2.4): for |x| < 0.5, 1 + x^2/2 + x^4 C(x^2), C a minimax polynomial of
-   degree 4 (error under 2^-62), x^2/2's top part exact and 1 + it summed exactly; to 22 by __mica_ehalf;
+   degree 4 (error under 2^-62), x^2/2's top part exact and 1 + it summed exactly; to 22 by __yalibc_ehalf;
    beyond, e^|x|/2 scaled once, overflowing (ERANGE) past 710.4758600739440. cosh ±0 is 1 and cosh ±∞
    +∞ (docs/libc.md § Transcendental functions). */
 #include <math.h>
@@ -13,7 +13,7 @@ static const double CH[5] = {
 
 double cosh(double x)
 {
-    struct __mica_dd y;
+    struct __yalibc_dd y;
     double a, z, h, l, s, e;
     int n;
 
@@ -25,18 +25,18 @@ double cosh(double x)
     if (a < 0x1p-27)
         return 1;
     if (a < 0.5) {
-        __MICA_HI21(h, a);
+        __YALIBC_HI21(h, a);
         l = a - h;
         z = a * a;
-        __MICA_TWO_SUM(s, e, 1.0, 0.5 * (h * h));
-        return s + (e + ((h * l + 0.5 * (l * l)) + z * z * __mica_poly(z, CH, 5)));
+        __YALIBC_TWO_SUM(s, e, 1.0, 0.5 * (h * h));
+        return s + (e + ((h * l + 0.5 * (l * l)) + z * z * __yalibc_poly(z, CH, 5)));
     }
     if (a < 22)
-        return __mica_ehalf(a, 1);
+        return __yalibc_ehalf(a, 1);
     if (a > 710.4758600739440) {
         errno = ERANGE;
         return HUGE_VAL;
     }
-    y = __mica_expk(a, 0, &n);
-    return __mica_scaled(y.hi, n - 1, 1);
+    y = __yalibc_expk(a, 0, &n);
+    return __yalibc_scaled(y.hi, n - 1, 1);
 }

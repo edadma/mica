@@ -5,16 +5,16 @@
 
 double frexp(double x, int *e)
 {
-    union __mica_dbits v;
+    union __yalibc_dbits v;
     unsigned long long m;
     int k;
 
     v.d = x;
     *e = 0;
-    if (!(v.u << 1) || __MICA_DFIELD(v.u) == 0x7FF)
+    if (!(v.u << 1) || __YALIBC_DFIELD(v.u) == 0x7FF)
         return x;
-    m = __mica_unpack(v.u, &k);
+    m = __yalibc_unpack(v.u, &k);
     *e = k + 53;
-    v.u = (v.u & __MICA_DSIGN) | 0x3FE0000000000000ull | (m & __MICA_DFRAC);
+    v.u = (v.u & __YALIBC_DSIGN) | 0x3FE0000000000000ull | (m & __YALIBC_DFRAC);
     return v.d;
 }

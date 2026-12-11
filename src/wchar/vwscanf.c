@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <wchar.h>
 
-int vwscanf(const wchar_t *restrict format, __mica_va_list arg)
+int vwscanf(const wchar_t *restrict format, __yalibc_va_list arg)
 {
     return vfwscanf(stdin, format, arg);
 }

@@ -5,8 +5,8 @@
 
 void srand48(long seedval)
 {
-    __mica_rand48_x[0] = 0x330E;
-    __mica_rand48_x[1] = (unsigned short)seedval;
-    __mica_rand48_x[2] = (unsigned short)((unsigned long)seedval >> 16);
-    __mica_rand48_standard();
+    __yalibc_rand48_x[0] = 0x330E;
+    __yalibc_rand48_x[1] = (unsigned short)seedval;
+    __yalibc_rand48_x[2] = (unsigned short)((unsigned long)seedval >> 16);
+    __yalibc_rand48_standard();
 }

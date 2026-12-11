@@ -5,14 +5,14 @@
 
 #include <@CONFIG_HEADER@>
 
-#ifndef __MICA_SIZE_T
-#define __MICA_SIZE_T
+#ifndef __YALIBC_SIZE_T
+#define __YALIBC_SIZE_T
 typedef @SIZE_TYPE@ size_t;
 #endif
 
 /* POSIX's signed size, which getline and getdelim answer: size_t's signed type. */
-#ifndef __MICA_SSIZE_T
-#define __MICA_SSIZE_T
+#ifndef __YALIBC_SSIZE_T
+#define __YALIBC_SSIZE_T
 typedef @PTRDIFF_TYPE@ ssize_t;
 #endif
 
@@ -48,9 +48,9 @@ typedef @PTRDIFF_TYPE@ ssize_t;
 
 /* wchar.h's mbstate_t: the bits of a character mbrtowc has read part of and the continuation bytes it
    still needs, none in the initial state. */
-#ifndef __MICA_MBSTATE
-#define __MICA_MBSTATE
-struct __mica_mbstate {
+#ifndef __YALIBC_MBSTATE
+#define __YALIBC_MBSTATE
+struct __yalibc_mbstate {
     unsigned short __wc;
     unsigned char __need;
 };
@@ -61,7 +61,7 @@ struct __mica_mbstate {
    byte. `state` is a wide-oriented stream's conversion state (C99 §7.19.2p6), and its __wc the wide
    character ungetwc pushed back. A slot of the table whose flags allow neither reading nor writing is
    free. */
-typedef struct __mica_file {
+typedef struct __yalibc_file {
     unsigned char *buf;
     size_t size;
     size_t pos;
@@ -70,23 +70,23 @@ typedef struct __mica_file {
     unsigned flags;
     unsigned char one;
     unsigned char back;
-    struct __mica_mbstate state;
+    struct __yalibc_mbstate state;
 } FILE;
 
 /* Every stream, stdin, stdout and stderr in the first three slots. */
-extern FILE __mica_files[FOPEN_MAX];
+extern FILE __yalibc_files[FOPEN_MAX];
 
-#define stdin (&__mica_files[0])
-#define stdout (&__mica_files[1])
-#define stderr (&__mica_files[2])
+#define stdin (&__yalibc_files[0])
+#define stdout (&__yalibc_files[1])
+#define stderr (&__yalibc_files[2])
 
 /* A file position for fgetpos and fsetpos: the byte offset ftell answers. */
 typedef long fpos_t;
 
 /* stdarg.h's va_list, which stdio.h may not define under that name (C99 §7.19.1p1). */
-#ifndef __MICA_VA_LIST
-#define __MICA_VA_LIST
-typedef char *__mica_va_list;
+#ifndef __YALIBC_VA_LIST
+#define __YALIBC_VA_LIST
+typedef char *__yalibc_va_list;
 #endif
 
 int remove(const char *filename);
@@ -129,23 +129,23 @@ int fprintf(FILE *stream, const char *format, ...);
 int printf(const char *format, ...);
 int sprintf(char *s, const char *format, ...);
 int snprintf(char *s, size_t n, const char *format, ...);
-int vfprintf(FILE *stream, const char *format, __mica_va_list arg);
-int vprintf(const char *format, __mica_va_list arg);
-int vsprintf(char *s, const char *format, __mica_va_list arg);
-int vsnprintf(char *s, size_t n, const char *format, __mica_va_list arg);
+int vfprintf(FILE *stream, const char *format, __yalibc_va_list arg);
+int vprintf(const char *format, __yalibc_va_list arg);
+int vsprintf(char *s, const char *format, __yalibc_va_list arg);
+int vsnprintf(char *s, size_t n, const char *format, __yalibc_va_list arg);
 int fscanf(FILE *stream, const char *format, ...);
 int scanf(const char *format, ...);
 int sscanf(const char *s, const char *format, ...);
-int vfscanf(FILE *stream, const char *format, __mica_va_list arg);
-int vscanf(const char *format, __mica_va_list arg);
-int vsscanf(const char *s, const char *format, __mica_va_list arg);
+int vfscanf(FILE *stream, const char *format, __yalibc_va_list arg);
+int vscanf(const char *format, __yalibc_va_list arg);
+int vsscanf(const char *s, const char *format, __yalibc_va_list arg);
 
 /* POSIX.1-2024's functions of stdio.h that need no system (docs/libc.md § Memory streams, § POSIX
    input and output). */
 ssize_t getdelim(char **restrict lineptr, size_t *restrict n, int delimiter, FILE *restrict stream);
 ssize_t getline(char **restrict lineptr, size_t *restrict n, FILE *restrict stream);
 int asprintf(char **restrict ptr, const char *restrict format, ...);
-int vasprintf(char **restrict ptr, const char *restrict format, __mica_va_list ap);
+int vasprintf(char **restrict ptr, const char *restrict format, __yalibc_va_list ap);
 FILE *fmemopen(void *restrict buf, size_t max_size, const char *restrict mode);
 FILE *open_memstream(char **bufp, size_t *sizep);
 

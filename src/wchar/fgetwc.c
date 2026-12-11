@@ -16,24 +16,24 @@ wint_t fgetwc(FILE *f)
     size_t k;
     char b;
 
-    if (__mica_wide(f))
+    if (__yalibc_wide(f))
         return WEOF;
-    if (f->flags & __MICA_BACK) {
-        f->flags &= ~__MICA_BACK;
+    if (f->flags & __YALIBC_BACK) {
+        f->flags &= ~__YALIBC_BACK;
         r = f->state.__wc;
     } else
         for (;;) {
-            if (!__mica_get(f, &b, 1)) {
-                if (f->state.__need && f->flags & __MICA_EOF) {
+            if (!__yalibc_get(f, &b, 1)) {
+                if (f->state.__need && f->flags & __YALIBC_EOF) {
                     f->state.__need = 0;
-                    f->flags |= __MICA_ERR;
+                    f->flags |= __YALIBC_ERR;
                     errno = EILSEQ;
                 }
                 break;
             }
             k = mbrtowc(&wc, &b, 1, &f->state);
             if (k == (size_t)-1) {
-                f->flags |= __MICA_ERR;
+                f->flags |= __YALIBC_ERR;
                 break;
             }
             if (k != (size_t)-2) {
@@ -41,6 +41,6 @@ wint_t fgetwc(FILE *f)
                 break;
             }
         }
-    __MICA_WIDE_END(f);
+    __YALIBC_WIDE_END(f);
     return r;
 }

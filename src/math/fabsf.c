@@ -4,7 +4,7 @@
 
 float fabsf(float x)
 {
-    union __mica_fbits v;
+    union __yalibc_fbits v;
 
     v.f = x;
     v.b[3] &= 0x7F;

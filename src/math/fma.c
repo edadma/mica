@@ -1,13 +1,13 @@
-/* fma: x·y + z rounded once (C99 §7.12.13.1), by __mica_fma. */
+/* fma: x·y + z rounded once (C99 §7.12.13.1), by __yalibc_fma. */
 #include <math.h>
 #include "__fp.h"
 
-unsigned long long __mica_fma(double x, double y, double z, int single);
+unsigned long long __yalibc_fma(double x, double y, double z, int single);
 
 double fma(double x, double y, double z)
 {
-    union __mica_dbits v;
+    union __yalibc_dbits v;
 
-    v.u = __mica_fma(x, y, z, 0);
+    v.u = __yalibc_fma(x, y, z, 0);
     return v.d;
 }

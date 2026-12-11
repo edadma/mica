@@ -7,5 +7,5 @@ int fputs(const char *s, FILE *f)
 {
     size_t n = strlen(s);
 
-    return __mica_put(f, s, n) == n ? 0 : EOF;
+    return __yalibc_put(f, s, n) == n ? 0 : EOF;
 }

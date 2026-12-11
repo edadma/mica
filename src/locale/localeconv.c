@@ -7,5 +7,5 @@
 
 struct lconv *localeconv(void)
 {
-    return __mica_localeconv(CHAR_MAX);
+    return __yalibc_localeconv(CHAR_MAX);
 }

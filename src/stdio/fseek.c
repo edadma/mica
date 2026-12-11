@@ -12,16 +12,16 @@ int fseek(FILE *f, long offset, int whence)
 {
     unsigned flags = f->flags;
 
-    if (__mica_flush(f))
+    if (__yalibc_flush(f))
         return -1;
-    if (whence == SEEK_CUR && flags & __MICA_IN) {
+    if (whence == SEEK_CUR && flags & __YALIBC_IN) {
         offset -= f->len - f->pos;
-        if (flags & __MICA_BACK)
+        if (flags & __YALIBC_BACK)
             offset--;
     }
-    if (__mica_lseek(f->fd, offset, whence) < 0)
+    if (__yalibc_lseek(f->fd, offset, whence) < 0)
         return -1;
-    f->flags = flags & ~(__MICA_IN | __MICA_BACK | __MICA_EOF);
+    f->flags = flags & ~(__YALIBC_IN | __YALIBC_BACK | __YALIBC_EOF);
     f->len = 0;
     return 0;
 }

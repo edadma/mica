@@ -14,16 +14,16 @@ void *realloc(void *p, size_t n)
 
     if (!p)
         return malloc(n);
-    if (n > __MICA_MOST) {
+    if (n > __YALIBC_MOST) {
         errno = ENOMEM;
         return NULL;
     }
     need = (n + 3) & ~1u;
     h = (size_t *)p - 1;
 
-    __mica_absorb(h);
-    if ((*h & ~__MICA_USED) >= need) {
-        __mica_take(h, need);
+    __yalibc_absorb(h);
+    if ((*h & ~__YALIBC_USED) >= need) {
+        __yalibc_take(h, need);
         return p;
     }
 
@@ -31,7 +31,7 @@ void *realloc(void *p, size_t n)
        is copied. */
     q = malloc(n);
     if (q) {
-        memcpy(q, p, (*h & ~__MICA_USED) - 2);
+        memcpy(q, p, (*h & ~__YALIBC_USED) - 2);
         free(p);
     }
     return q;

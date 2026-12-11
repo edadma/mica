@@ -1,6 +1,6 @@
-/* tgamma: Γ(x) (C99 §7.12.8.4, F.9.5.4). Between -8 and 8, __mica_gamma_small rounded once; from 8 to
-   171.7, e^log Γ(x) with log Γ a pair from __mica_lgamma_big and __mica_expk; below -8, the same through
-   __mica_lgamma_neg, with Γ's sign, that of sin(π x); below -190 the result is ±0 with ERANGE. Below
+/* tgamma: Γ(x) (C99 §7.12.8.4, F.9.5.4). Between -8 and 8, __yalibc_gamma_small rounded once; from 8 to
+   171.7, e^log Γ(x) with log Γ a pair from __yalibc_lgamma_big and __yalibc_expk; below -8, the same through
+   __yalibc_lgamma_neg, with Γ's sign, that of sin(π x); below -190 the result is ±0 with ERANGE. Below
    2^-54 in magnitude it is 1/x. Γ(±0) is ±∞ with ERANGE (a pole); a negative integer and -∞ are a NaN
    with EDOM; +∞ is +∞; overflow and underflow set ERANGE (docs/libc.md § Transcendental
    functions). */
@@ -10,8 +10,8 @@
 
 double tgamma(double x)
 {
-    union __mica_dbits v;
-    struct __mica_dd l, y;
+    union __yalibc_dbits v;
+    struct __yalibc_dd l, y;
     double a, r, f;
     int n, neg;
 
@@ -23,7 +23,7 @@ double tgamma(double x)
     }
     if (x < 0 && (x == -HUGE_VAL || x == floor(x))) {
         errno = EDOM;
-        v.u = __MICA_DNAN;
+        v.u = __YALIBC_DNAN;
         return v.d;
     }
     a = x < 0 ? -x : x;
@@ -38,11 +38,11 @@ double tgamma(double x)
         return HUGE_VAL;
     }
     if (x > -8 && x < 8)
-        return __mica_gamma_small(x).hi;
+        return __yalibc_gamma_small(x).hi;
     if (x >= 8) {
-        l = __mica_lgamma_big(x);
-        y = __mica_expk(l.hi, l.lo, &n);
-        return __mica_scaled(y.hi, n, 1);
+        l = __yalibc_lgamma_big(x);
+        y = __yalibc_expk(l.hi, l.lo, &n);
+        return __yalibc_scaled(y.hi, n, 1);
     }
     /* Γ(x) < 0 exactly when floor(x) is odd. */
     f = floor(x) * 0.5;
@@ -51,8 +51,8 @@ double tgamma(double x)
         errno = ERANGE;
         return neg ? -0.0 : 0;
     }
-    l = __mica_lgamma_neg(x);
-    y = __mica_expk(l.hi, l.lo, &n);
-    r = __mica_scaled(y.hi, n, 1);
+    l = __yalibc_lgamma_neg(x);
+    y = __yalibc_expk(l.hi, l.lo, &n);
+    r = __yalibc_scaled(y.hi, n, 1);
     return neg ? -r : r;
 }

@@ -11,13 +11,13 @@ wint_t fputwc(wchar_t c, FILE *f)
     size_t n;
     wint_t r = WEOF;
 
-    if (__mica_wide(f))
+    if (__yalibc_wide(f))
         return WEOF;
     n = wcrtomb(b, c, &f->state);
     if (n == (size_t)-1)
-        f->flags |= __MICA_ERR;
-    else if (__mica_put(f, b, n) == n)
+        f->flags |= __YALIBC_ERR;
+    else if (__yalibc_put(f, b, n) == n)
         r = c;
-    __MICA_WIDE_END(f);
+    __YALIBC_WIDE_END(f);
     return r;
 }

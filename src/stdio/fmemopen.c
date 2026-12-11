@@ -17,15 +17,15 @@ FILE *fmemopen(void *restrict buf, size_t max_size, const char *restrict mode)
 {
     unsigned flags;
     unsigned char *base = buf, *z;
-    struct __mica_mem *m;
+    struct __yalibc_mem *m;
     const char *s = mode;
     FILE *f;
     int plus = 0;
 
     if (*s == 'r')
-        flags = __MICA_R;
+        flags = __YALIBC_R;
     else if (*s == 'w' || *s == 'a')
-        flags = __MICA_W;
+        flags = __YALIBC_W;
     else {
         errno = EINVAL;
         return NULL;
@@ -34,22 +34,22 @@ FILE *fmemopen(void *restrict buf, size_t max_size, const char *restrict mode)
         if (*s == '+')
             plus = 1;
     if (plus)
-        flags = __MICA_R | __MICA_W;
+        flags = __YALIBC_R | __YALIBC_W;
     else if (!buf) {
         errno = EINVAL;
         return NULL;
     }
-    f = __mica_mem_open(flags);
+    f = __yalibc_mem_open(flags);
     if (!f)
         return NULL;
-    m = &__mica_mems[f - __mica_files];
+    m = &__yalibc_mems[f - __yalibc_files];
     if (!buf) {
         base = malloc(max_size);
         if (!base) {
             f->flags = 0;
             return NULL;
         }
-        m->kind = __MICA_MEM_OWN;
+        m->kind = __YALIBC_MEM_OWN;
         if (max_size)
             *base = 0;
     }
@@ -61,7 +61,7 @@ FILE *fmemopen(void *restrict buf, size_t max_size, const char *restrict mode)
         if (max_size)
             *base = 0;
     } else {
-        m->kind |= __MICA_MEM_APPEND;
+        m->kind |= __YALIBC_MEM_APPEND;
         z = memchr(base, 0, max_size);
         m->end = m->pos = z ? (size_t)(z - base) : max_size;
     }

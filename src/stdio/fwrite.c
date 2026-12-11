@@ -7,5 +7,5 @@ size_t fwrite(const void *ptr, size_t size, size_t nmemb, FILE *f)
 {
     if (!size || !nmemb)
         return 0;
-    return __mica_put(f, ptr, size * nmemb) / size;
+    return __yalibc_put(f, ptr, size * nmemb) / size;
 }

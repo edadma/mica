@@ -4,9 +4,9 @@
 
 float nanf(const char *tag)
 {
-    union __mica_fbits v;
+    union __yalibc_fbits v;
 
     (void)tag;
-    v.u = __MICA_FNAN;
+    v.u = __YALIBC_FNAN;
     return v.f;
 }

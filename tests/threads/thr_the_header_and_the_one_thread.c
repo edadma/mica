@@ -1,6 +1,6 @@
 // threads.h alone: it includes time.h (struct timespec, TIME_UTC), thread_local is spelled
 // _Thread_local, TSS_DTOR_ITERATIONS is 4, ONCE_FLAG_INIT initializes a once_flag alone and in an
-// array, and the enumeration constants are mica's distinct values (thrd_success 0, busy 1, error 2,
+// array, and the enumeration constants are yalibc's distinct values (thrd_success 0, busy 1, error 2,
 // nomem 3, timedout 4; mtx_plain 0, recursive 1, timed 2). The functions on the one thread:
 // thrd_create answers thrd_error, *thr untouched, its function never called; thrd_current answers the
 // same id each time, 1, thrd_equal says it equals itself (1) and no other id (0); thrd_detach and

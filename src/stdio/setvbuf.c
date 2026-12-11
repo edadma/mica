@@ -11,19 +11,19 @@ int setvbuf(FILE *f, char *buf, int mode, size_t size)
 
     if ((unsigned)mode > _IONBF || (buf && !size))
         return EOF;
-    __mica_flush(f);
-    flags = f->flags & ~(__MICA_LBF | __MICA_NBF | __MICA_PROBE);
+    __yalibc_flush(f);
+    flags = f->flags & ~(__YALIBC_LBF | __YALIBC_NBF | __YALIBC_PROBE);
     if (mode == _IOLBF)
-        flags |= __MICA_LBF;
+        flags |= __YALIBC_LBF;
     if (mode == _IONBF) {
-        flags |= __MICA_NBF;
+        flags |= __YALIBC_NBF;
         buf = (char *)&f->one;
         size = 1;
     }
     if (buf) {
-        if (flags & __MICA_HEAP)
+        if (flags & __YALIBC_HEAP)
             free(f->buf);
-        flags &= ~__MICA_HEAP;
+        flags &= ~__YALIBC_HEAP;
         f->buf = (unsigned char *)buf;
         f->size = size;
     }

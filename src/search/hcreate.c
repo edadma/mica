@@ -4,17 +4,17 @@
 #include <stdlib.h>
 #include "__search.h"
 
-ENTRY *__mica_htab;
-size_t __mica_hsize;
+ENTRY *__yalibc_htab;
+size_t __yalibc_hsize;
 
 int hcreate(size_t nel)
 {
-    if (__mica_htab)
+    if (__yalibc_htab)
         return 0;
     if (!nel)
         nel = 1;
-    if (!(__mica_htab = calloc(nel, sizeof(ENTRY))))
+    if (!(__yalibc_htab = calloc(nel, sizeof(ENTRY))))
         return 0;
-    __mica_hsize = nel;
+    __yalibc_hsize = nel;
     return 1;
 }

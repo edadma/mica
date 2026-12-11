@@ -1,6 +1,6 @@
 /* clock_nanosleep: waits on clock_id, CLOCK_REALTIME or CLOCK_MONOTONIC, until it reads *rqtp with
    TIMER_ABSTIME in flags, else for the interval *rqtp from its reading now (POSIX.1-2024
-   clock_nanosleep, docs/libc.md § Clocks and sleeping). The wait is __mica_wait_until's, a port hook;
+   clock_nanosleep, docs/libc.md § Clocks and sleeping). The wait is __yalibc_wait_until's, a port hook;
    a time already passed returns at once. Answers 0, or the error number: EINVAL for tv_nsec outside
    [0, 1e9), a negative tv_sec, a clock id time.h does not name or a clock the target cannot read;
    ENOTSUP for CLOCK_PROCESS_CPUTIME_ID, which a port's own wait may not advance. Nothing interrupts
@@ -23,8 +23,8 @@ int clock_nanosleep(clockid_t clock_id, int flags, const struct timespec *rqtp, 
     if (rqtp->tv_nsec < 0 || rqtp->tv_nsec >= 1000000000L || rqtp->tv_sec < 0)
         return EINVAL;
     if (flags & TIMER_ABSTIME)
-        return __mica_wait_until(clock_id, rqtp);
-    e = __mica_clock(clock_id, &t);
+        return __yalibc_wait_until(clock_id, rqtp);
+    e = __yalibc_clock(clock_id, &t);
     if (e)
         return e;
     t.tv_nsec += rqtp->tv_nsec;
@@ -36,5 +36,5 @@ int clock_nanosleep(clockid_t clock_id, int flags, const struct timespec *rqtp, 
         t.tv_nsec = 999999999L;
     } else
         t.tv_sec += rqtp->tv_sec + carry;
-    return __mica_wait_until(clock_id, &t);
+    return __yalibc_wait_until(clock_id, &t);
 }

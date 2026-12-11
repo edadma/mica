@@ -1,4 +1,4 @@
-/* coshf (C99 §7.12.5.4, F.9.2.4): (e^|x| + e^-|x|)/2 by __mica_ehalff, overflowing (ERANGE) past
+/* coshf (C99 §7.12.5.4, F.9.2.4): (e^|x| + e^-|x|)/2 by __yalibc_ehalff, overflowing (ERANGE) past
    89.4159851. cosh of a tiny x is 1, cosh ±∞ +∞ (docs/libc.md § The float forms). */
 #include <math.h>
 #include <errno.h>
@@ -16,5 +16,5 @@ float coshf(float x)
         errno = ERANGE;
         return HUGE_VALF;
     }
-    return __mica_ehalff(a, 1.0f);
+    return __yalibc_ehalff(a, 1.0f);
 }

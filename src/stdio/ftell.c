@@ -13,15 +13,15 @@ long ftell(FILE *f)
     int whence = SEEK_CUR;
     long p;
 
-    if (!(flags & __MICA_IN) && f->len && flags & __MICA_APP)
+    if (!(flags & __YALIBC_IN) && f->len && flags & __YALIBC_APP)
         whence = SEEK_END;
-    p = __mica_lseek(f->fd, 0L, whence);
+    p = __yalibc_lseek(f->fd, 0L, whence);
     if (p < 0)
         return -1L;
-    if (!(flags & __MICA_IN))
+    if (!(flags & __YALIBC_IN))
         return p + f->len;
     p -= f->len - f->pos;
-    if (flags & __MICA_BACK)
+    if (flags & __YALIBC_BACK)
         p--;
     if (p < 0) {
         errno = EINVAL;

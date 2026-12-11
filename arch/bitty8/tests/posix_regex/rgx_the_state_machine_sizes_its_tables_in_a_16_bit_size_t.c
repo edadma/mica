@@ -1,4 +1,4 @@
-// Bitty8's size_t is 16 bits at either width of int, so the state machine (src/regex/__mica_re_vm.c)
+// Bitty8's size_t is 16 bits at either width of int, so the state machine (src/regex/__yalibc_re_vm.c)
 // refuses, with REG_ESPACE, any table whose bytes a size_t cannot count, before it asks for it; then
 // regexec hands the pattern to the backtracker, which answers as it always does. Each line: regcomp's
 // answer and re_nsub, then regexec's on the default, the backtracker and (after "/") the state

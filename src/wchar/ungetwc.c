@@ -8,14 +8,14 @@ wint_t ungetwc(wint_t c, FILE *f)
 {
     wint_t r = WEOF;
 
-    if (c == WEOF || __mica_wide(f))
+    if (c == WEOF || __yalibc_wide(f))
         return WEOF;
-    if (!__mica_in(f) && !(f->flags & __MICA_BACK)) {
+    if (!__yalibc_in(f) && !(f->flags & __YALIBC_BACK)) {
         f->state.__wc = (wchar_t)c;
         f->state.__need = 0;
-        f->flags = (f->flags | __MICA_BACK) & ~__MICA_EOF;
+        f->flags = (f->flags | __YALIBC_BACK) & ~__YALIBC_EOF;
         r = c;
     }
-    __MICA_WIDE_END(f);
+    __YALIBC_WIDE_END(f);
     return r;
 }

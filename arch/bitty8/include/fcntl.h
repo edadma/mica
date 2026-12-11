@@ -7,14 +7,14 @@
 #define _FCNTL_H
 
 /* A file's mode, the permission bits open and creat give a file they create. */
-#ifndef __MICA_MODE_T
-#define __MICA_MODE_T
+#ifndef __YALIBC_MODE_T
+#define __YALIBC_MODE_T
 typedef unsigned int mode_t;
 #endif
 
 /* A file offset, as unistd.h has it. */
-#ifndef __MICA_OFF_T
-#define __MICA_OFF_T
+#ifndef __YALIBC_OFF_T
+#define __YALIBC_OFF_T
 typedef long off_t;
 #endif
 

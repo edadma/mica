@@ -1,4 +1,4 @@
-/* atan2f: the angle of (x, y) in [-π, π] (C99 §7.12.4.4, F.9.1.4): θ = atan(|y|/|x|) by __mica_atanf_k,
+/* atan2f: the angle of (x, y) in [-π, π] (C99 §7.12.4.4, F.9.1.4): θ = atan(|y|/|x|) by __yalibc_atanf_k,
    which takes the two magnitudes, both scaled by a power of two first so that neither under- nor
    overflows, and π - θ for x < 0 with π as a pair, rounding once. Annex F's cases: atan2(±0, -0 or
    x < 0) is ±π, atan2(±0, +0 or x > 0) ±0, a zero x gives ±π/2, atan2(±y, -∞) ±π and (±y, +∞) ±0 for
@@ -16,8 +16,8 @@
 
 float atan2f(float y, float x)
 {
-    union __mica_fbits v;
-    struct __mica_ff a;
+    union __yalibc_fbits v;
+    struct __yalibc_ff a;
     float ax, ay, s, e, r;
     int sy;
 
@@ -44,7 +44,7 @@ float atan2f(float y, float x)
     if (ay == HUGE_VALF)
         return sy ? -PIO2 : PIO2;
     if (x > 0.0f && ay < ax * 0x1p-26f) {
-        r = __mica_tinyf(ay / ax);
+        r = __yalibc_tinyf(ay / ax);
         return sy ? -r : r;
     }
     s = ax > ay ? ax : ay;
@@ -55,9 +55,9 @@ float atan2f(float y, float x)
         ax *= 0x1p64f;
         ay *= 0x1p64f;
     }
-    a = __mica_atanf_k(ay, ax);
+    a = __yalibc_atanf_k(ay, ax);
     if (x < 0.0f) {
-        __MICA_FTWO_SUM(s, e, PI_HI, -a.hi);
+        __YALIBC_FTWO_SUM(s, e, PI_HI, -a.hi);
         r = s + (e + (PI_LO - a.lo));
     } else {
         r = a.hi + a.lo;

@@ -17,7 +17,7 @@ char *tmpnam(char *s)
     if (!s)
         s = name;
     while (next < TMP_MAX) {
-        fd = _open(__mica_tmpname(s, next++), O_RDONLY, 0);
+        fd = _open(__yalibc_tmpname(s, next++), O_RDONLY, 0);
         if (fd >= 0)
             _close(fd);
         else if (errno == ENOENT) {

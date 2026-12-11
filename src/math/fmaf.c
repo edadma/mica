@@ -2,7 +2,7 @@
    product of the 24-bit significands, 48 bits, is placed in 64 with its top at bit 61, and z's
    significand likewise; the one with the smaller exponent is shifted right with every bit it loses
    jammed into its last, the sum or difference is exact but for that last bit, far below the rounding
-   place, and its top 32 bits, the rest jammed, go to __mica_packf, which rounds once. A NaN operand
+   place, and its top 32 bits, the rest jammed, go to __yalibc_packf, which rounds once. A NaN operand
    gives a NaN; an infinity times zero, or infinities cancelling, a NaN and EDOM; an exact zero sum is
    +0; overflow and an inexact tiny result set ERANGE. */
 #include <math.h>
@@ -21,7 +21,7 @@ static unsigned long long right_jam(unsigned long long a, int k)
 
 float fmaf(float x, float y, float z)
 {
-    union __mica_fbits a, b, c;
+    union __yalibc_fbits a, b, c;
     unsigned long long p, q;
     int ex, ey, ez, ep, sp, sz;
 
@@ -32,28 +32,28 @@ float fmaf(float x, float y, float z)
     c.f = z;
     sp = (a.b[3] ^ b.b[3]) >> 7;
     sz = c.b[3] >> 7;
-    if (__MICA_FFIELD(a) == 255 || __MICA_FFIELD(b) == 255) {
+    if (__YALIBC_FFIELD(a) == 255 || __YALIBC_FFIELD(b) == 255) {
         /* An infinite product, unless a factor is 0; less an infinity of the other sign it is
            undefined too. */
-        if (!(a.u << 1) || !(b.u << 1) || (__MICA_FFIELD(c) == 255 && sz != sp)) {
+        if (!(a.u << 1) || !(b.u << 1) || (__YALIBC_FFIELD(c) == 255 && sz != sp)) {
             errno = EDOM;
             return NAN;
         }
         return x * y;
     }
-    if (__MICA_FFIELD(c) == 255)
+    if (__YALIBC_FFIELD(c) == 255)
         return z;
     /* A zero product is exactly ±0, and adding it is exact. */
     if (!(a.u << 1) || !(b.u << 1))
         return x * y + z;
-    p = (unsigned long long)__mica_unpackf(x, &ex) * __mica_unpackf(y, &ey);
+    p = (unsigned long long)__yalibc_unpackf(x, &ex) * __yalibc_unpackf(y, &ey);
     ep = ex + ey;
     while (!(p >> 61)) {
         p <<= 1;
         ep--;
     }
     if (c.u << 1) {
-        q = (unsigned long long)__mica_unpackf(z, &ez) << 38;
+        q = (unsigned long long)__yalibc_unpackf(z, &ez) << 38;
         ez -= 38;
         if (ep >= ez) {
             q = right_jam(q, ep - ez);
@@ -77,5 +77,5 @@ float fmaf(float x, float y, float z)
         p <<= 1;
         ep--;
     }
-    return __mica_packf((__mica_u32)(p >> 32) | ((__mica_u32)p != 0), ep + 32, sp);
+    return __yalibc_packf((__yalibc_u32)(p >> 32) | ((__yalibc_u32)p != 0), ep + 32, sp);
 }

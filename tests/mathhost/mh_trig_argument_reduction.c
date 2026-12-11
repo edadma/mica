@@ -1,4 +1,4 @@
-/* sinf, cosf and tanf across __mica_rem_pio2f's range, whose fraction words are 32-bit and must wrap
+/* sinf, cosf and tanf across __yalibc_rem_pio2f's range, whose fraction words are 32-bit and must wrap
    there whatever the width of long: just past π/4, near π/2 and π, the nearest float to a multiple of
    π/2, large and huge arguments of both signs, FLT_MAX; below π/4 the kernels alone; an infinity is
    a NaN with EDOM. */

@@ -29,12 +29,12 @@ int posix_memalign(void **memptr, size_t alignment, size_t size)
             if (gap) {
                 size_t *a = (size_t *)(p + gap) - 1;
 
-                *a = (*h & ~__MICA_USED) - gap;
+                *a = (*h & ~__YALIBC_USED) - gap;
                 *h = gap;
                 h = a;
                 p += gap;
             }
-            __mica_take(h, (size + 3) & ~1u);
+            __yalibc_take(h, (size + 3) & ~1u);
         }
     }
     if (!p) {

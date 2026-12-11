@@ -1,5 +1,5 @@
 // gmtime_r fills the caller's structure and answers it: the epoch, a leap day, the last second a 32-bit
-// time_t holds and the one after (mica's time_t is 64 bits, so 2038 is a year like any), a second
+// time_t holds and the one after (yalibc's time_t is 64 bits, so 2038 is a year like any), a second
 // before the epoch, 1969's first day and 1900's; past what tm_year holds it answers NULL with
 // EOVERFLOW and leaves the structure; localtime_r answers the same, UTC being the one zone
 // (POSIX.1-2024 gmtime, localtime).

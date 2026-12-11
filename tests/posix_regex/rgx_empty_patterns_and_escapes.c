@@ -1,4 +1,4 @@
-// Empty patterns, empty alternatives and empty matches, which mica allows in both grammars (POSIX
+// Empty patterns, empty alternatives and empty matches, which yalibc allows in both grammars (POSIX
 // leaves an empty ERE branch undefined): each matches the null string where nothing longer does, the
 // leftmost such place winning over a longer match further on. Then escapes: a backslash before a
 // special character makes it ordinary in both grammars, before an ordinary one it is that character;

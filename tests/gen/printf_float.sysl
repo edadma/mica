@@ -5,7 +5,7 @@
 // exact digits written in), so there is one right answer. Where the host departs from C99 — it prints a
 // NaN without its sign or the `+` and space flags, and rounds `%a`'s halfway cases toward zero — the
 // program is held to the text written here. Values are written as bit patterns, so no constant of the
-// program can differ. Run it from mica's root: `sysl run tests/gen/printf_float.sysl`
+// program can differ. Run it from yalibc's root: `sysl run tests/gen/printf_float.sysl`
 // (`tests/README.md`).
 import sysl.buf.{Buf, buf}
 import sysl.fs.write_text

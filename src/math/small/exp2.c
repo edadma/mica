@@ -1,5 +1,5 @@
 /* exp2, small tier: 2^x (C99 §7.12.6.2, F.9.3.2): exact for an integer x, by scaling 1; otherwise
-   x = k + f with k the nearest integer, f exact, and 2^f = e^(f · log 2) by __mica_small_expk. 2^±0 is
+   x = k + f with k the nearest integer, f exact, and 2^f = e^(f · log 2) by __yalibc_small_expk. 2^±0 is
    1, 2^-∞ +0 and 2^+∞ +∞; overflow and underflow set ERANGE, an exact subnormal power not
    (docs/libc.md § The small math tier). */
 #include <math.h>
@@ -27,7 +27,7 @@ double exp2(double x)
     }
     k = (int)(x < 0 ? x - 0.5 : x + 0.5);
     if (x == k)
-        return __mica_small_scaled(1, k, 0);
-    e = __mica_small_expk((x - k) * LN2, 0, &n);
-    return __mica_small_scaled(1 + e, n + k, 1);
+        return __yalibc_small_scaled(1, k, 0);
+    e = __yalibc_small_expk((x - k) * LN2, 0, &n);
+    return __yalibc_small_scaled(1 + e, n + k, 1);
 }

@@ -1,5 +1,5 @@
-/* tan (C99 §7.12.4.7, F.9.1.7): x reduced by __mica_rem_pio2, then sin r / cos r, or -cos r / sin r in
-   an odd quadrant, each kernel's result a pair and the quotient one too (__mica_div_dd), rounded once.
+/* tan (C99 §7.12.4.7, F.9.1.7): x reduced by __yalibc_rem_pio2, then sin r / cos r, or -cos r / sin r in
+   an odd quadrant, each kernel's result a pair and the quotient one too (__yalibc_div_dd), rounded once.
    ±0 is ±0, a tiny x itself; ±∞ is a NaN with EDOM (docs/libc.md § Transcendental functions). */
 #include <math.h>
 #include <errno.h>
@@ -9,26 +9,26 @@
 
 double tan(double x)
 {
-    union __mica_dbits v;
-    struct __mica_dd r, s, c;
+    union __yalibc_dbits v;
+    struct __yalibc_dd r, s, c;
     int q = 0;
 
     if (x != x)
         return x;
     if (x == HUGE_VAL || x == -HUGE_VAL) {
         errno = EDOM;
-        v.u = __MICA_DNAN;
+        v.u = __YALIBC_DNAN;
         return v.d;
     }
     if (x < 0x1p-27 && x > -0x1p-27)
-        return __mica_tiny(x);
+        return __yalibc_tiny(x);
     r.hi = x;
     r.lo = 0;
     if (x > PIO4 || x < -PIO4)
-        q = __mica_rem_pio2(x, &r);
-    s = __mica_sin_k(r.hi, r.lo);
-    c = __mica_cos_k(r.hi, r.lo);
+        q = __yalibc_rem_pio2(x, &r);
+    s = __yalibc_sin_k(r.hi, r.lo);
+    c = __yalibc_cos_k(r.hi, r.lo);
     if (q & 1)
-        return -__mica_div_dd(c, s).hi;
-    return __mica_div_dd(s, c).hi;
+        return -__yalibc_div_dd(c, s).hi;
+    return __yalibc_div_dd(s, c).hi;
 }

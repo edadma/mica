@@ -3,14 +3,14 @@
    written, a conversion met an encoding error or f is byte-oriented. */
 #include "__stdio.h"
 
-int vfwprintf(FILE *restrict f, const wchar_t *restrict format, __mica_va_list arg)
+int vfwprintf(FILE *restrict f, const wchar_t *restrict format, __yalibc_va_list arg)
 {
-    struct __mica_wsink k;
+    struct __yalibc_wsink k;
 
-    if (__mica_wide(f))
+    if (__yalibc_wide(f))
         return EOF;
-    __MICA_WIDE_END(f);
+    __YALIBC_WIDE_END(f);
     k.file = f;
     k.count = 0;
-    return __mica_wformat(&k, format, arg);
+    return __yalibc_wformat(&k, format, arg);
 }

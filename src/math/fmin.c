@@ -5,7 +5,7 @@
 
 double fmin(double x, double y)
 {
-    union __mica_dbits v;
+    union __yalibc_dbits v;
 
     if (x != x)
         return y;

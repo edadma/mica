@@ -1,4 +1,4 @@
-/* __mica_remainderf's quotient loop and fmaf's 64-bit sum handed to __mica_packf as its top 32 bits
+/* __yalibc_remainderf's quotient loop and fmaf's 64-bit sum handed to __yalibc_packf as its top 32 bits
    with the rest jammed: fmodf, remainderf and remquof over near and far exponents, ties and
    subnormals; fmaf whose product's low half decides the rounding, cancels, or lands subnormal. */
 #include "fb_prelude.h"

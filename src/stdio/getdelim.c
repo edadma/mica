@@ -25,7 +25,7 @@ ssize_t getdelim(char **restrict lineptr, size_t *restrict n, int delimiter, FIL
     for (;;) {
         c = fgetc(f);
         if (c == EOF) {
-            if (!k || !(f->flags & __MICA_EOF))
+            if (!k || !(f->flags & __YALIBC_EOF))
                 return -1;
             break;
         }
@@ -55,6 +55,6 @@ ssize_t getdelim(char **restrict lineptr, size_t *restrict n, int delimiter, FIL
     return (ssize_t)k;
 
 fail:
-    f->flags |= __MICA_ERR;
+    f->flags |= __YALIBC_ERR;
     return -1;
 }

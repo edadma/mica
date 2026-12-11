@@ -14,12 +14,12 @@ double asinh(double x)
         return x;
     a = x < 0 ? -x : x;
     if (a < 0x1p-28)
-        return __mica_tiny(x);
+        return __yalibc_tiny(x);
     if (a > 0x1p28)
         r = log(a) + LN2;
     else if (a > 2)
-        r = log(2 * a + 1 / (a + __mica_small_sqrt(a * a + 1)));
+        r = log(2 * a + 1 / (a + __yalibc_small_sqrt(a * a + 1)));
     else
-        r = log1p(a + a * a / (1 + __mica_small_sqrt(1 + a * a)));
+        r = log1p(a + a * a / (1 + __yalibc_small_sqrt(1 + a * a)));
     return x < 0 ? -r : r;
 }

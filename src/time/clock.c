@@ -10,5 +10,5 @@ clock_t clock(void)
 
     if (c == (unsigned long long)-1)
         return (clock_t)-1;
-    return (clock_t)(c / (__MICA_CYCLES_PER_SECOND / CLOCKS_PER_SEC));
+    return (clock_t)(c / (__YALIBC_CYCLES_PER_SECOND / CLOCKS_PER_SEC));
 }

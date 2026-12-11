@@ -8,7 +8,7 @@
 
 double hypot(double x, double y)
 {
-    union __mica_dbits v;
+    union __yalibc_dbits v;
     double a, b, s, r;
     int k = 0, fa, fb;
 
@@ -41,9 +41,9 @@ double hypot(double x, double y)
         fa = ((v.b[7] & 0x7F) << 4) | (v.b[6] >> 4);
     }
     k += fa - 1023;
-    a = __mica_scale2(a, 1023 - fa);
-    b = __mica_scale2(b, 1023 - fa);
+    a = __yalibc_scale2(a, 1023 - fa);
+    b = __yalibc_scale2(b, 1023 - fa);
     s = a * a + b * b;
-    r = __mica_small_sqrt(s);
-    return __mica_small_scaled(r, k, r * r != s);
+    r = __yalibc_small_sqrt(s);
+    return __yalibc_small_scaled(r, k, r * r != s);
 }

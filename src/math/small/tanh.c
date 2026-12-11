@@ -18,10 +18,10 @@ double tanh(double x)
         return x;
     a = x < 0 ? -x : x;
     if (a < 0x1p-27)
-        return __mica_tiny(x);
+        return __yalibc_tiny(x);
     if (a < 0.55) {
         z = a * a;
-        r = a + a * z * __mica_poly(z, T, 11);
+        r = a + a * z * __yalibc_poly(z, T, 11);
     } else if (a < 22) {
         z = expm1(2 * a);
         r = z / (z + 2);

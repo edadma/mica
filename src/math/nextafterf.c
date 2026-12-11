@@ -5,7 +5,7 @@
 
 float nextafterf(float x, float y)
 {
-    union __mica_fbits v;
+    union __yalibc_fbits v;
 
     if (x != x || y != y)
         return x + y;
@@ -20,7 +20,7 @@ float nextafterf(float x, float y)
         v.u--;
     if (x == 0)
         v.f = y > 0 ? v.f : -v.f;
-    if ((v.u & __MICA_FEXP) == __MICA_FEXP || !(v.u & __MICA_FEXP))
+    if ((v.u & __YALIBC_FEXP) == __YALIBC_FEXP || !(v.u & __YALIBC_FEXP))
         errno = ERANGE;
     return v.f;
 }

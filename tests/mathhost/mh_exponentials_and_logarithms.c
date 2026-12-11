@@ -1,7 +1,7 @@
 /* The float transcendental members that build a power of two from its bits, read a logarithm's
-   argument as a 32-bit word (__mica_logf_k's signed difference) or ask __mica_kindf whether an
+   argument as a 32-bit word (__yalibc_logf_k's signed difference) or ask __yalibc_kindf whether an
    exponent is an odd integer: expf, expm1f, exp2f, the logarithms, powf of negative bases, the
-   hyperbolic functions through __mica_ehalff, erff, erfcf, the gammas and the inverse functions. */
+   hyperbolic functions through __yalibc_ehalff, erff, erfcf, the gammas and the inverse functions. */
 #include "fb_prelude.h"
 
 int main(void)

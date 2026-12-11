@@ -7,15 +7,15 @@
 
 #include <@CONFIG_HEADER@>
 
-#ifndef __MICA_SIZE_T
-#define __MICA_SIZE_T
+#ifndef __YALIBC_SIZE_T
+#define __YALIBC_SIZE_T
 typedef @SIZE_TYPE@ size_t;
 #endif
 
 typedef @PTRDIFF_TYPE@ ptrdiff_t;
 
-#ifndef __MICA_WCHAR_T
-#define __MICA_WCHAR_T
+#ifndef __YALIBC_WCHAR_T
+#define __YALIBC_WCHAR_T
 typedef @WCHAR_TYPE@ wchar_t;
 #endif
 

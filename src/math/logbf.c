@@ -7,7 +7,7 @@
 
 float logbf(float x)
 {
-    union __mica_fbits v;
+    union __yalibc_fbits v;
     int e;
 
     v.f = x;
@@ -17,8 +17,8 @@ float logbf(float x)
         errno = ERANGE;
         return -HUGE_VALF;
     }
-    if (__MICA_FFIELD(v) == 255)
+    if (__YALIBC_FFIELD(v) == 255)
         return HUGE_VALF;
-    __mica_unpackf(x, &e);
+    __yalibc_unpackf(x, &e);
     return (float)(e + 23);
 }

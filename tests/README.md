@@ -1,7 +1,7 @@
-# mica's tests
+# yalibc's tests
 
 Each test is a C program and the files beside it that say what it must do. Nothing here belongs to
-one toolchain: a port's runner compiles each program against mica, runs it and compares.
+one toolchain: a port's runner compiles each program against yalibc, runs it and compares.
 
 ```
 tests/<area>/<name>.c        the program
@@ -34,13 +34,13 @@ cannot be committed, so a program needing a root starts or ends with at least on
 ## Library builds
 
 A configuration (`int`'s and `double`'s widths, plain `char`) changes how a program and the library
-are compiled; a **build** changes which of mica's code the library is made of. A program runs over
+are compiled; a **build** changes which of yalibc's code the library is made of. A program runs over
 the builds its `.build` names, in every configuration it runs in, each build made for that
 configuration:
 
 | build | the library |
 |---|---|
-| `default` | mica as the port builds it: the core under `src/`, with each member the port supplies under `arch/<port>/src/` in place of the core's of the same name, and the configuration's `math = exact` tier |
+| `default` | yalibc as the port builds it: the core under `src/`, with each member the port supplies under `arch/<port>/src/` in place of the core's of the same name, and the configuration's `math = exact` tier |
 | `portable` | the same with no member of the port's in the core's place: the core's own C for every member a port may supply in its own way (`README.md` § Porting), so a program holds the portable code to what the port's gives. A port that supplies none builds it as `default` |
 | `math-small` | the default with `math = small`: the double transcendental functions' small tier (Bitty8's `docs/libc.md` § The small math tier), the program compiled for it too (`-mmath=small`). The tier has no binary32 form, so it never stands beside a `.double32.out` |
 
@@ -70,11 +70,11 @@ Some expectations are not written by hand but computed: every argument of `ctype
 printf and strtod conversions' vectors, `math.h`'s exact functions, the transcendental functions'
 vectors, the `rand`, `rand_r` and `drand48` sequences. The sysl program that computes them is the **oracle**,
 in `tests/gen/` (which a runner does not read): it writes each program and its `.out`, and those
-files are committed, so a port needs only them, not sysl. Each oracle is independent of mica's code —
+files are committed, so a port needs only them, not sysl. Each oracle is independent of yalibc's code —
 its values come from host clang's C library, captured once into its tables, from a high-precision
 reference, from the C standard's or POSIX's own generator, or from exact arithmetic in sysl — with
 one kind of exception, named in the oracle: `transcend.sysl`'s and `small.sysl`'s reports, the largest
-distance from the expected values that mica's own run printed, where the vectors alone decide whether
+distance from the expected values that yalibc's own run printed, where the vectors alone decide whether
 a program passes. An oracle writes a program's `.build` too, where the program runs over a build but
 the default (`strtod.sysl` and `printf_float.sysl` mark their hardest programs to run over `portable`).
 
@@ -89,12 +89,12 @@ the default (`strtod.sysl` and `printf_float.sysl` mark their hardest programs t
 | `gen/complex.sysl` | `complex/`'s `cx_acc_` programs: each vector's exact result (binary floating point of 320 bits over `BigInt`), rounded to the type with what is left over, so each program measures its error and holds it to D11's bound (README.md § complex.h) |
 | `gen/rand.sysl` | the `.out` of `stdlib/`'s `rand` and `srand` programs and `posix_stdlib/`'s `rand_r` and 48-bit generator programs |
 
-To regenerate, run the oracle from mica's root, `sysl run tests/gen/<oracle>.sysl`, and commit what
+To regenerate, run the oracle from yalibc's root, `sysl run tests/gen/<oracle>.sysl`, and commit what
 changed: a change to an oracle's tables or code is a change to what the tests expect, and `git diff`
 of `tests/` shows exactly which expectations it moved. A test of several programs is written as
 `<name>_1.c`, `<name>_2.c`, ….
 
-The outputs are written for mica's own assumptions (`README.md` § Layout) and, beyond them, for
+The outputs are written for yalibc's own assumptions (`README.md` § Layout) and, beyond them, for
 what the Bitty8 port fixes and a test prints: `long` 32 bits, `wchar_t` 16 bits, and `errno.h`'s
 numbers Linux's. A port that differs there gives those programs more expectation files, as the two
 widths of `int` have theirs.
@@ -114,38 +114,38 @@ beside a `.double32.out` alone, an expectation, a
 Some areas need what a port's compiler may leave out — complex types, which C11 §6.10.8.3 makes
 optional and b8cc does not have — so they are run on the host instead: an area holding a file
 `host-links` is the **host runner**'s, and a port's runner does not read it (nor `host/`, which holds
-the runner). Run it from mica's root, with nothing but sysl and the host's clang:
+the runner). Run it from yalibc's root, with nothing but sysl and the host's clang:
 
 ```
 sysl run tests/host/run.sysl
 ```
 
 It prints each failure — the program, the first line that differs, what it printed and what it was to
-print — then `mica host tests: N programs, F failed`, and exits 1 where any failed or the suite is
+print — then `yalibc host tests: N programs, F failed`, and exits 1 where any failed or the suite is
 refused. `host-links` names, one a line, the `src/` directories whose members the area's programs are
 linked with (`complex`, `math`, `internal` for `complex/`). For each area the runner compiles every
 source of those directories with clang (`-std=c17 -Wall -Werror -nostdinc -fno-builtin
 -ffp-contract=off`) into one archive, and each program the same way, linked with it:
 
-- **Headers**: mica's own alone (`-nostdinc`), their templates filled for an LP64 host (`int` 32 bits,
-  `long` and pointers 64) and `errno.h` the Bitty8 port's, whose numbers are mica's.
-- **Names**: the archive comes before the host's C library on the link line, so each name mica
-  defines — `exp`, `atan2`, `cexp` — binds to mica's member, in the program and within mica; a name the
-  archive does not hold — `printf`, `putchar` — binds to the host's, called through mica's standard
-  declaration of it. A program prints with those alone, never `stdout` or `stderr`, which name mica's
+- **Headers**: yalibc's own alone (`-nostdinc`), their templates filled for an LP64 host (`int` 32 bits,
+  `long` and pointers 64) and `errno.h` the Bitty8 port's, whose numbers are yalibc's.
+- **Names**: the archive comes before the host's C library on the link line, so each name yalibc
+  defines — `exp`, `atan2`, `cexp` — binds to yalibc's member, in the program and within yalibc; a name the
+  archive does not hold — `printf`, `putchar` — binds to the host's, called through yalibc's standard
+  declaration of it. A program prints with those alone, never `stdout` or `stderr`, which name yalibc's
   own streams; `cx_prelude.h`'s helpers do so.
 
 An area of the host runner holds programs with `.out` (or `.host.out`, which takes its place on the
 host where its answer must differ from a port's — a width, say), `.exit` and `.err`, as above; any
 other file is refused. A program has no input and no root. `mathhost/` runs the float members on
 the host, where `long` is 64 bits: each result prints as its bits, read a byte at a time
-(`fb_prelude.h`), so its `.out` is line for line what Bitty8 prints at either `int`, holding mica's
-32-bit words (`__mica_u32` in `src/internal/__fp.h`) to wrapping at 2^32 whatever `long` is. A
-port's second names (`ldexpf`, `nearbyintf`, … — Bitty8's `docs/libc.md` § Porting) are not mica's,
+(`fb_prelude.h`), so its `.out` is line for line what Bitty8 prints at either `int`, holding yalibc's
+32-bit words (`__yalibc_u32` in `src/internal/__fp.h`) to wrapping at 2^32 whatever `long` is. A
+port's second names (`ldexpf`, `nearbyintf`, … — Bitty8's `docs/libc.md` § Porting) are not yalibc's,
 so on the host they bind to the host's library and an area leaves them out. Bitty8's gate runs the host runner too
-(`tests_mica.sysl`'s `mica_the_host_runner_passes_every_program`) and pins its count of programs.
+(`tests_yalibc.sysl`'s `yalibc_the_host_runner_passes_every_program`) and pins its count of programs.
 
-Bitty8's runner is `libccheck/sh/sysl/bitty8/libccheck/mica_tests.sysl` in its repository: it runs
+Bitty8's runner is `libccheck/sh/sysl/bitty8/libccheck/yalibc_tests.sysl` in its repository: it runs
 each program with `int` 16 and 32 bits, each with b8cc's peephole pass on and off, then the binary32 and
 signed-`char` runs where asked, over every build a `.build` names (it makes all three), and pins the
 number of programs and runs so that a test cannot vanish unnoticed.

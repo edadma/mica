@@ -1,7 +1,7 @@
 /* What the stream functions and the printf and scanf families share, inside the C library
    (docs/libc.md § Streams, § printf subset, § Formatted input). */
-#ifndef __MICA_STDIO_INTERNAL_H
-#define __MICA_STDIO_INTERNAL_H
+#ifndef __YALIBC_STDIO_INTERNAL_H
+#define __YALIBC_STDIO_INTERNAL_H
 
 #include <stdio.h>
 #include <wchar.h>
@@ -9,47 +9,47 @@
 
 /* The bytes of the library's own stream buffers, the sysroot's stream_buffer (docs/libc.md
    § Buffering, § Configuration). */
-#define __MICA_BUF __MICA_CONFIG_STREAM_BUFFER
+#define __YALIBC_BUF __YALIBC_CONFIG_STREAM_BUFFER
 
 /* A stream's flags. R and W are what it was opened for; IN says its buffer holds input; EOF and ERR
    are its indicators; LBF and NBF its buffering, full when neither; PROBE that stdout's buffering is
    decided by _isatty at its first write; BACK that ungetc's byte waits; HEAP that the buffer came
    from malloc; APP that its fd appends, so its waiting output lands at the end (ftell); TMP that its
    file is tmpfile's, removed when it is closed. BYTE and WIDE are its orientation (C99 §7.19.2p4),
-   neither until its first byte or wide operation: __mica_put and __mica_in refuse a WIDE stream and
-   set BYTE, and a wide operation refuses a BYTE stream (__mica_wide). On a WIDE stream BACK says that
+   neither until its first byte or wide operation: __yalibc_put and __yalibc_in refuse a WIDE stream and
+   set BYTE, and a wide operation refuses a BYTE stream (__yalibc_wide). On a WIDE stream BACK says that
    ungetwc's wide character waits in state.__wc. A memory stream, fmemopen's or open_memstream's, is
-   told by its fd, -1 - its slot (__mica_mem_open). */
-#define __MICA_R 1u
-#define __MICA_W 2u
-#define __MICA_IN 4u
-#define __MICA_EOF 8u
-#define __MICA_ERR 16u
-#define __MICA_LBF 32u
-#define __MICA_NBF 64u
-#define __MICA_PROBE 128u
-#define __MICA_BACK 256u
-#define __MICA_HEAP 512u
-#define __MICA_APP 1024u
-#define __MICA_TMP 2048u
-#define __MICA_BYTE 4096u
-#define __MICA_WIDE 8192u
+   told by its fd, -1 - its slot (__yalibc_mem_open). */
+#define __YALIBC_R 1u
+#define __YALIBC_W 2u
+#define __YALIBC_IN 4u
+#define __YALIBC_EOF 8u
+#define __YALIBC_ERR 16u
+#define __YALIBC_LBF 32u
+#define __YALIBC_NBF 64u
+#define __YALIBC_PROBE 128u
+#define __YALIBC_BACK 256u
+#define __YALIBC_HEAP 512u
+#define __YALIBC_APP 1024u
+#define __YALIBC_TMP 2048u
+#define __YALIBC_BYTE 4096u
+#define __YALIBC_WIDE 8192u
 
 /* The stream core reaches a stream's file through these four, which are the system stubs _write,
    _read, _lseek and _close until the first memory stream is opened (docs/libc.md § Memory streams):
    it puts in their place the memory streams' own, which serve a negative fd, -1 - the stream's slot,
    from its memory and hand any other fd to the stub. So a program with no memory stream calls the
-   stubs as before, through a pointer. __mica_flush.c, __mica_get.c, __mica_lseek.c and fclose.c hold
+   stubs as before, through a pointer. __yalibc_flush.c, __yalibc_get.c, __yalibc_lseek.c and fclose.c hold
    them. */
-extern __MICA_SYS_INT (*__mica_write)(__MICA_SYS_INT fd, const void *p, __MICA_SYS_UINT n);
-extern __MICA_SYS_INT (*__mica_read)(__MICA_SYS_INT fd, void *p, __MICA_SYS_UINT n);
-extern long (*__mica_lseek)(__MICA_SYS_INT fd, long offset, __MICA_SYS_INT whence);
-extern __MICA_SYS_INT (*__mica_close)(__MICA_SYS_INT fd);
+extern __YALIBC_SYS_INT (*__yalibc_write)(__YALIBC_SYS_INT fd, const void *p, __YALIBC_SYS_UINT n);
+extern __YALIBC_SYS_INT (*__yalibc_read)(__YALIBC_SYS_INT fd, void *p, __YALIBC_SYS_UINT n);
+extern long (*__yalibc_lseek)(__YALIBC_SYS_INT fd, long offset, __YALIBC_SYS_INT whence);
+extern __YALIBC_SYS_INT (*__yalibc_close)(__YALIBC_SYS_INT fd);
 
 /* A memory stream's memory, one for each slot of the table: `base`, `cap` bytes, of which the
-   contents run to `end`, and the position `pos`; `kind` is its __MICA_MEM_ flags, and an
+   contents run to `end`, and the position `pos`; `kind` is its __YALIBC_MEM_ flags, and an
    open_memstream's `bufp` and `sizep` are where it publishes the buffer and its size. */
-struct __mica_mem {
+struct __yalibc_mem {
     unsigned char *base;
     size_t cap;
     size_t end;
@@ -61,52 +61,52 @@ struct __mica_mem {
 
 /* APPEND: every write goes to the end (fmemopen's a); GROW: the memory is open_memstream's, grown with
    realloc and published at bufp and sizep; OWN: fmemopen allocated it, freed when the stream closes. */
-#define __MICA_MEM_APPEND 1u
-#define __MICA_MEM_GROW 2u
-#define __MICA_MEM_OWN 4u
+#define __YALIBC_MEM_APPEND 1u
+#define __YALIBC_MEM_GROW 2u
+#define __YALIBC_MEM_OWN 4u
 
-extern struct __mica_mem __mica_mems[FOPEN_MAX];
+extern struct __yalibc_mem __yalibc_mems[FOPEN_MAX];
 
 /* Takes the first free slot of the table for a memory stream opened with `flags`, R and W:
    unbuffered, its fd -1 - the slot and its memory's fields zeroed, with the memory streams' reader,
    writer, lseek and close put in place of the stubs; answers it, or NULL with errno EMFILE when every
    slot is taken. */
-FILE *__mica_mem_open(unsigned flags);
+FILE *__yalibc_mem_open(unsigned flags);
 
 /* Begins a wide operation on f (docs/libc.md § Streams): answers EOF, setting the error indicator and
    EBADF, when f is byte-oriented; else 0, with f's conversion state made initial when f was not yet
-   wide-oriented and WIDE cleared, so that __mica_put, __mica_get and __mica_in serve the operation.
-   __MICA_WIDE_END(f) ends it, f wide-oriented. */
-int __mica_wide(FILE *f);
-#define __MICA_WIDE_END(f) ((f)->flags = ((f)->flags & ~__MICA_BYTE) | __MICA_WIDE)
+   wide-oriented and WIDE cleared, so that __yalibc_put, __yalibc_get and __yalibc_in serve the operation.
+   __YALIBC_WIDE_END(f) ends it, f wide-oriented. */
+int __yalibc_wide(FILE *f);
+#define __YALIBC_WIDE_END(f) ((f)->flags = ((f)->flags & ~__YALIBC_BYTE) | __YALIBC_WIDE)
 
-/* Removes the file of f, a __MICA_TMP stream whose fd is closed, for fclose and exit; set by the first
+/* Removes the file of f, a __YALIBC_TMP stream whose fd is closed, for fclose and exit; set by the first
    tmpfile (exit.c holds it, tmpfile.c sets it). */
-extern void (*__mica_close_hook)(FILE *f);
+extern void (*__yalibc_close_hook)(FILE *f);
 
 /* The name of temporary file n, below TMP_MAX, written at s (L_tmpnam bytes); answers s. */
-char *__mica_tmpname(char *s, unsigned n);
+char *__yalibc_tmpname(char *s, unsigned n);
 
 /* Writes the output waiting in f's buffer to its fd, again after a short count; answers 0, or EOF
    with the error indicator set and the waiting bytes dropped when a write fails. Nothing while f is
    reading. */
-int __mica_flush(FILE *f);
+int __yalibc_flush(FILE *f);
 
 /* Puts the n bytes at p on f, flushing as its buffering says; answers how many it took, fewer than n
    when f is not open for writing (EBADF) or a write fails. */
-size_t __mica_put(FILE *f, const char *p, size_t n);
+size_t __yalibc_put(FILE *f, const char *p, size_t n);
 
 /* Turns f to reading, flushing its output first; answers 0, or EOF when f is not open for reading
    (EBADF, the error indicator set) or the flush fails. */
-int __mica_in(FILE *f);
+int __yalibc_in(FILE *f);
 
 /* Reads up to n bytes of f into p, ungetc's byte first; answers how many, fewer than n at the end of
    the file (the end-of-file indicator set) or on a failed read (the error indicator set). */
-size_t __mica_get(FILE *f, char *p, size_t n);
+size_t __yalibc_get(FILE *f, char *p, size_t n);
 
 /* The bytes of a stream sink's buffer, the sysroot's sink_buffer: printf and fprintf hand their
    output to the stream in chunks of this many. */
-#define __SINK_BUFFER __MICA_CONFIG_SINK_BUFFER
+#define __SINK_BUFFER __YALIBC_CONFIG_SINK_BUFFER
 
 /* Where formatted bytes go. Each byte is stored at `at` while `room` lasts; a stream sink (one with a
    `file`) then puts the full buffer, the __SINK_BUFFER bytes before `at`, on the stream and starts it
@@ -119,39 +119,39 @@ struct __sink {
 };
 
 /* Formats `format` with the arguments at `ap` into `s`; answers s->count. */
-int __format(struct __sink *s, const char *format, __mica_va_list ap);
+int __format(struct __sink *s, const char *format, __yalibc_va_list ap);
 
 /* A conversion's flags, each the bit of its place in "-0+ #": - 0 + space #. */
-#define __MICA_LEFT 1u
-#define __MICA_ZERO 2u
-#define __MICA_PLUS 4u
-#define __MICA_SPACE 8u
-#define __MICA_ALT 16u
+#define __YALIBC_LEFT 1u
+#define __YALIBC_ZERO 2u
+#define __YALIBC_PLUS 4u
+#define __YALIBC_SPACE 8u
+#define __YALIBC_ALT 16u
 
 /* Writes n bytes from p, p moving on by step after each (n copies of *p when step is 0); nothing when
    n is not positive. */
-typedef void __mica_put_n(const char *p, int n, int step);
+typedef void __yalibc_put_n(const char *p, int n, int step);
 
 /* A conversion __format reaches through a hook, the floating formatter or the writer of wide
    characters: c with the flags, the field width (not negative), the precision (negative when there is
    none), the arguments at *ap and what `mode` says, written through put_n; answers 0, or INT_MIN for an
    encoding error, which __format ORs into its count so that the count is negative. */
-typedef int __mica_conv(int c, unsigned flags, int width, int prec, __mica_va_list *ap, int mode, __mica_put_n *put_n);
+typedef int __yalibc_conv(int c, unsigned flags, int width, int prec, __yalibc_va_list *ap, int mode, __yalibc_put_n *put_n);
 
 /* Writes the floating conversion c (one of a A e E f F g G) of the next argument at *ap — a long
    double when mode is 1, else a double — through put_n (docs/libc.md § Floating conversions);
    answers 0. */
-__mica_conv __mica_format_float;
+__yalibc_conv __yalibc_format_float;
 
-/* __mica_format_float's address, or a null pointer when the port's member of this name holds it
+/* __yalibc_format_float's address, or a null pointer when the port's member of this name holds it
    through a weak import and the program links no unit importing the formatter, so __format never
-   pulls the formatter in (docs/libc.md § Porting; __mica_float_hook.c is the portable definition). */
-extern __mica_conv *const __mica_float_hook;
+   pulls the formatter in (docs/libc.md § Porting; __yalibc_float_hook.c is the portable definition). */
+extern __yalibc_conv *const __yalibc_float_hook;
 
 /* What the scanf family reads (docs/libc.md § Formatted input): the stream `file`, or when it is null
    the string at `s`, whose NUL is its end of file; `left`, the characters the directive being executed
    may still read; and `count`, the characters read so far, which %n stores. */
-struct __mica_scan {
+struct __yalibc_scan {
     FILE *file;
     const unsigned char *s;
     size_t left;
@@ -159,36 +159,36 @@ struct __mica_scan {
 };
 
 /* Executes `format` over `in`, storing through the pointers at ap; answers the input items assigned,
-   or EOF for an input failure before the first conversion (__mica_scan.c). */
-int __mica_scan(struct __mica_scan *in, const char *format, __mica_va_list ap);
+   or EOF for an input failure before the first conversion (__yalibc_scan.c). */
+int __yalibc_scan(struct __yalibc_scan *in, const char *format, __yalibc_va_list ap);
 
 /* The next character of `in` as an unsigned char, or EOF at its end, on a failed read or when `left`
    is 0; and c pushed back to be read again, nothing for EOF. */
-int __mica_scan_get(struct __mica_scan *in);
-void __mica_scan_unget(struct __mica_scan *in, int c);
+int __yalibc_scan_get(struct __yalibc_scan *in);
+void __yalibc_scan_unget(struct __yalibc_scan *in, int c);
 
 /* Reads a floating input item from `in`, its first character there and not white space, and stores
    it at p, unless p is null, as a float when mod is 0 and as a double (long double) for l (L);
    answers 1, or 0 when the item read is not a matching sequence (docs/libc.md § Formatted input). */
-int __mica_scan_float(struct __mica_scan *in, int mod, void *p);
+int __yalibc_scan_float(struct __yalibc_scan *in, int mod, void *p);
 
-/* __mica_scan_float's address, or a null pointer when the port's member of this name holds it through
-   a weak import and the program links no unit importing it (__mica_scan_hook.c is the portable
+/* __yalibc_scan_float's address, or a null pointer when the port's member of this name holds it through
+   a weak import and the program links no unit importing it (__yalibc_scan_hook.c is the portable
    definition). */
-extern int (*const __mica_scan_hook)(struct __mica_scan *, int, void *);
+extern int (*const __yalibc_scan_hook)(struct __yalibc_scan *, int, void *);
 
 /* Writes the conversion c, 'c' or 's', of the next argument at *ap where it is or makes wide
    characters (docs/libc.md § Formatted output) — %lc and %ls of the printf family, every c and s of
    the wprintf family: from an int or a multibyte string when `mode` has bit 0 (no l), else from a
-   wint_t or a wide string, and into wide characters when it has bit 1 (__mica_wformat), else into
+   wint_t or a wide string, and into wide characters when it has bit 1 (__yalibc_wformat), else into
    bytes; through put_n, which takes a wide character at p for a step of 2. An encoding error sets
    errno EILSEQ and writes nothing more of the conversion. */
-__mica_conv __mica_format_wide;
+__yalibc_conv __yalibc_format_wide;
 
-/* __mica_format_wide's address, or a null pointer when the port's member of this name holds it
+/* __yalibc_format_wide's address, or a null pointer when the port's member of this name holds it
    through a weak import and the program links no unit importing it, so __format never pulls it in
-   and writes %lc and %ls as they stand (__mica_wide_hook.c is the portable definition). */
-extern __mica_conv *const __mica_wide_hook;
+   and writes %lc and %ls as they stand (__yalibc_wide_hook.c is the portable definition). */
+extern __yalibc_conv *const __yalibc_wide_hook;
 
 /* Stores c, a character a %c, %s or %[ conversion read, as `mode` says (docs/libc.md § Formatted
    input): with bit 1 clear c is a byte, gathered with those before it into a multibyte character
@@ -198,23 +198,23 @@ extern __mica_conv *const __mica_wide_hook;
    family's. *k moves past what was stored; nothing is stored where p is null. c of EOF ends the
    conversion. Answers 0, or -1 with errno EILSEQ for an encoding error, a multibyte character left
    incomplete at the end among them. */
-typedef int __mica_scan_conv(int c, char *p, size_t *k, int mode);
-__mica_scan_conv __mica_scan_wide;
+typedef int __yalibc_scan_conv(int c, char *p, size_t *k, int mode);
+__yalibc_scan_conv __yalibc_scan_wide;
 
-/* __mica_scan_wide's address, or a null pointer when the port's member of this name holds it through
+/* __yalibc_scan_wide's address, or a null pointer when the port's member of this name holds it through
    a weak import and the program links no unit importing it, so that %lc, %ls and %l[ are matching
-   failures (__mica_scan_wide_hook.c is the portable definition). */
-extern __mica_scan_conv *const __mica_scan_wide_hook;
+   failures (__yalibc_scan_wide_hook.c is the portable definition). */
+extern __yalibc_scan_conv *const __yalibc_scan_wide_hook;
 
-/* The wide formatted functions' cores are __format.c, __mica_scan.c and __mica_scan_float.c compiled
-   a second time with __MICA_WIDE_BUILD defined (docs/libc.md § Porting): the same text over wchar_t
+/* The wide formatted functions' cores are __format.c, __yalibc_scan.c and __yalibc_scan_float.c compiled
+   a second time with __YALIBC_WIDE_BUILD defined (docs/libc.md § Porting): the same text over wchar_t
    in place of char, into members of their own, so a program of the narrow functions links what it
    would without them. Their sink and input, and their names: */
 
 /* Where the wprintf family's wide characters go: put on the stream `file` with fputwc when there is
    one, else stored at `at` while `room` lasts and dropped after. `count` counts every character,
    stored or dropped, and is made negative by an encoding error or a failed fputwc. */
-struct __mica_wsink {
+struct __yalibc_wsink {
     wchar_t *at;
     size_t room;
     FILE *file;
@@ -222,52 +222,52 @@ struct __mica_wsink {
 };
 
 /* Formats the wide `format` with the arguments at `ap` into `s`; answers s->count. */
-int __mica_wformat(struct __mica_wsink *s, const wchar_t *format, __mica_va_list ap);
+int __yalibc_wformat(struct __yalibc_wsink *s, const wchar_t *format, __yalibc_va_list ap);
 
-/* What the wscanf family reads, as struct __mica_scan: the wide stream `file` through fgetwc, or the
+/* What the wscanf family reads, as struct __yalibc_scan: the wide stream `file` through fgetwc, or the
    wide string at `s`. */
-struct __mica_wscan {
+struct __yalibc_wscan {
     FILE *file;
     const wchar_t *s;
     size_t left;
     int count;
 };
 
-int __mica_wscan(struct __mica_wscan *in, const wchar_t *format, __mica_va_list ap);
+int __yalibc_wscan(struct __yalibc_wscan *in, const wchar_t *format, __yalibc_va_list ap);
 
 /* The next wide character of `in` — an int, so one from U+8000 up is negative where int is 16 bits,
    and U+FFFF, which is WEOF, is EOF — or EOF at its end, on a failed read or an encoding error, or when
    `left` is 0; and c pushed back to be read again, nothing for EOF. */
-int __mica_wscan_get(struct __mica_wscan *in);
-void __mica_wscan_unget(struct __mica_wscan *in, int c);
+int __yalibc_wscan_get(struct __yalibc_wscan *in);
+void __yalibc_wscan_unget(struct __yalibc_wscan *in, int c);
 
-int __mica_wscan_float(struct __mica_wscan *in, int mod, void *p);
-extern int (*const __mica_wscan_hook)(struct __mica_wscan *, int, void *);
+int __yalibc_wscan_float(struct __yalibc_wscan *in, int mod, void *p);
+extern int (*const __yalibc_wscan_hook)(struct __yalibc_wscan *, int, void *);
 
 /* The names a source built twice uses for what differs between its builds: the character of a format
    and its unsigned value, the sink or the input and the functions over them. */
-#ifdef __MICA_WIDE_BUILD
-#define __MICA_CHAR wchar_t
-#define __MICA_UCHAR wchar_t
-#define __MICA_SINK struct __mica_wsink
-#define __MICA_FORMAT __mica_wformat
-#define __MICA_SCAN struct __mica_wscan
-#define __MICA_SCAN_CORE __mica_wscan
-#define __MICA_SCAN_GET __mica_wscan_get
-#define __MICA_SCAN_UNGET __mica_wscan_unget
-#define __MICA_SCAN_FLOAT __mica_wscan_float
-#define __MICA_SCAN_HOOK __mica_wscan_hook
+#ifdef __YALIBC_WIDE_BUILD
+#define __YALIBC_CHAR wchar_t
+#define __YALIBC_UCHAR wchar_t
+#define __YALIBC_SINK struct __yalibc_wsink
+#define __YALIBC_FORMAT __yalibc_wformat
+#define __YALIBC_SCAN struct __yalibc_wscan
+#define __YALIBC_SCAN_CORE __yalibc_wscan
+#define __YALIBC_SCAN_GET __yalibc_wscan_get
+#define __YALIBC_SCAN_UNGET __yalibc_wscan_unget
+#define __YALIBC_SCAN_FLOAT __yalibc_wscan_float
+#define __YALIBC_SCAN_HOOK __yalibc_wscan_hook
 #else
-#define __MICA_CHAR char
-#define __MICA_UCHAR unsigned char
-#define __MICA_SINK struct __sink
-#define __MICA_FORMAT __format
-#define __MICA_SCAN struct __mica_scan
-#define __MICA_SCAN_CORE __mica_scan
-#define __MICA_SCAN_GET __mica_scan_get
-#define __MICA_SCAN_UNGET __mica_scan_unget
-#define __MICA_SCAN_FLOAT __mica_scan_float
-#define __MICA_SCAN_HOOK __mica_scan_hook
+#define __YALIBC_CHAR char
+#define __YALIBC_UCHAR unsigned char
+#define __YALIBC_SINK struct __sink
+#define __YALIBC_FORMAT __format
+#define __YALIBC_SCAN struct __yalibc_scan
+#define __YALIBC_SCAN_CORE __yalibc_scan
+#define __YALIBC_SCAN_GET __yalibc_scan_get
+#define __YALIBC_SCAN_UNGET __yalibc_scan_unget
+#define __YALIBC_SCAN_FLOAT __yalibc_scan_float
+#define __YALIBC_SCAN_HOOK __yalibc_scan_hook
 #endif
 
 #endif

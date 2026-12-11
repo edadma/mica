@@ -6,5 +6,5 @@ int fgetc(FILE *f)
 {
     unsigned char c;
 
-    return __mica_get(f, (char *)&c, 1) ? c : EOF;
+    return __yalibc_get(f, (char *)&c, 1) ? c : EOF;
 }

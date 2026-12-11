@@ -1,8 +1,8 @@
 // The oracle of `ctype.h`'s sweeps: writes `tests/ctype/lib_<function>_over_every_argument.c` and its
 // `.out` for each classifier and conversion, over every argument they take — EOF and each value of an
 // unsigned char — in the "C" locale. Each answer is what C99 §7.4 gives, computed here from the
-// classes written out below, not by mica: a class is a set of ASCII characters, and nothing from 128
-// up belongs to one. Run it from mica's root: `sysl run tests/gen/ctype.sysl` (`tests/README.md`).
+// classes written out below, not by yalibc: a class is a set of ASCII characters, and nothing from 128
+// up belongs to one. Run it from yalibc's root: `sysl run tests/gen/ctype.sysl` (`tests/README.md`).
 import sysl.buf.{Buf, buf}
 import sysl.fs.write_text
 

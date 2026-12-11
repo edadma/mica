@@ -9,8 +9,8 @@ void lcong48(unsigned short param[7])
     int i;
 
     for (i = 0; i < 3; i++) {
-        __mica_rand48_x[i] = param[i];
-        __mica_rand48_a[i] = param[i + 3];
+        __yalibc_rand48_x[i] = param[i];
+        __yalibc_rand48_a[i] = param[i + 3];
     }
-    __mica_rand48_c = param[6];
+    __yalibc_rand48_c = param[6];
 }

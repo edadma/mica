@@ -1,4 +1,4 @@
-/* cos, small tier (C99 §7.12.4.5, F.9.1.5): x reduced by __mica_small_rem_pio2 to r in [-π/4, π/4] and
+/* cos, small tier (C99 §7.12.4.5, F.9.1.5): x reduced by __yalibc_small_rem_pio2 to r in [-π/4, π/4] and
    the quadrant q, then ±cos r or ±sin r by the kernels. ±0 is 1; ±∞ is a NaN with EDOM (docs/libc.md
    § The small math tier). */
 #include <math.h>
@@ -9,7 +9,7 @@
 
 double cos(double x)
 {
-    union __mica_dbits v;
+    union __yalibc_dbits v;
     double r[2], s;
     int q = 0;
 
@@ -17,7 +17,7 @@ double cos(double x)
         return x;
     if (x == HUGE_VAL || x == -HUGE_VAL) {
         errno = EDOM;
-        v.u = __MICA_DNAN;
+        v.u = __YALIBC_DNAN;
         return v.d;
     }
     if (x < 0x1p-27 && x > -0x1p-27)
@@ -25,8 +25,8 @@ double cos(double x)
     r[0] = x;
     r[1] = 0;
     if (x > PIO4 || x < -PIO4)
-        q = __mica_small_rem_pio2(x, r);
+        q = __yalibc_small_rem_pio2(x, r);
     q = (q + 1) & 3;
-    s = q & 1 ? __mica_small_cos_k(r[0], r[1]) : __mica_small_sin_k(r[0], r[1]);
+    s = q & 1 ? __yalibc_small_cos_k(r[0], r[1]) : __yalibc_small_sin_k(r[0], r[1]);
     return q & 2 ? -s : s;
 }

@@ -1,4 +1,4 @@
-/* log10f: the base-10 logarithm (C99 §7.12.6.8, F.9.3.8): the pair of __mica_logf_k times 1/log 10 as a
+/* log10f: the base-10 logarithm (C99 §7.12.6.8, F.9.3.8): the pair of __yalibc_logf_k times 1/log 10 as a
    pair, the leading product exact. Special values as logf's (docs/libc.md § The float forms). */
 #include <math.h>
 #include <errno.h>
@@ -9,7 +9,7 @@
 
 float log10f(float x)
 {
-    struct __mica_ff r, p;
+    struct __yalibc_ff r, p;
 
     if (x != x || x == HUGE_VALF)
         return x + x;
@@ -21,7 +21,7 @@ float log10f(float x)
         errno = EDOM;
         return NAN;
     }
-    r = __mica_logf_k(x, 0.0f);
-    p = __mica_mul_ff(r.hi, K1);
+    r = __yalibc_logf_k(x, 0.0f);
+    p = __yalibc_mul_ff(r.hi, K1);
     return p.hi + (p.lo + (r.hi * K2 + r.lo * K1));
 }

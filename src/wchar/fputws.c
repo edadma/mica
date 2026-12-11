@@ -5,9 +5,9 @@
 
 int fputws(const wchar_t *restrict s, FILE *restrict f)
 {
-    if (__mica_wide(f))
+    if (__yalibc_wide(f))
         return EOF;
-    __MICA_WIDE_END(f);
+    __YALIBC_WIDE_END(f);
     while (*s)
         if (fputwc(*s++, f) == WEOF)
             return EOF;

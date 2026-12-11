@@ -1,4 +1,4 @@
-/* log, small tier (C99 §7.12.6.7, F.9.3.7): m log 2 + log z by __mica_small_logk, log 2 in two parts
+/* log, small tier (C99 §7.12.6.7, F.9.3.7): m log 2 + log z by __yalibc_small_logk, log 2 in two parts
    with the first of 42 bits, so m times it is exact. log 1 is +0, log +∞ +∞; log ±0 is -∞ with ERANGE
    (a pole) and a negative x a NaN with EDOM (docs/libc.md § The small math tier). */
 #include <math.h>
@@ -10,7 +10,7 @@
 
 double log(double x)
 {
-    union __mica_dbits v;
+    union __yalibc_dbits v;
     double p, f;
     int m;
 
@@ -22,9 +22,9 @@ double log(double x)
     }
     if (x < 0) {
         errno = EDOM;
-        v.u = __MICA_DNAN;
+        v.u = __YALIBC_DNAN;
         return v.d;
     }
-    p = __mica_small_logk(x, &m, &f);
+    p = __yalibc_small_logk(x, &m, &f);
     return m * LN2_1 + (f - (p - m * LN2_2));
 }

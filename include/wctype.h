@@ -6,8 +6,8 @@
 #ifndef _WCTYPE_H
 #define _WCTYPE_H
 
-#ifndef __MICA_WINT_T
-#define __MICA_WINT_T
+#ifndef __YALIBC_WINT_T
+#define __YALIBC_WINT_T
 typedef unsigned int wint_t;
 #endif
 

@@ -7,14 +7,14 @@
 
 int ilogb(double x)
 {
-    union __mica_dbits v;
+    union __yalibc_dbits v;
     int e;
 
     v.d = x;
-    if (!(v.u << 1) || __MICA_DFIELD(v.u) == 0x7FF) {
+    if (!(v.u << 1) || __YALIBC_DFIELD(v.u) == 0x7FF) {
         errno = EDOM;
         return !(v.u << 1) ? FP_ILOGB0 : x != x ? FP_ILOGBNAN : INT_MAX;
     }
-    __mica_unpack(v.u, &e);
+    __yalibc_unpack(v.u, &e);
     return e + 52;
 }

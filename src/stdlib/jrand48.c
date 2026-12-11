@@ -5,5 +5,5 @@
 
 long jrand48(unsigned short xsubi[3])
 {
-    return (long)(unsigned long)(__mica_rand48(xsubi) >> 16);
+    return (long)(unsigned long)(__yalibc_rand48(xsubi) >> 16);
 }

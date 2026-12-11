@@ -5,9 +5,9 @@
 
 double nan(const char *tag)
 {
-    union __mica_dbits v;
+    union __yalibc_dbits v;
 
     (void)tag;
-    v.u = __MICA_DNAN;
+    v.u = __YALIBC_DNAN;
     return v.d;
 }

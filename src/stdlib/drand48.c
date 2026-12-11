@@ -4,5 +4,5 @@
 
 double drand48(void)
 {
-    return erand48(__mica_rand48_x);
+    return erand48(__yalibc_rand48_x);
 }

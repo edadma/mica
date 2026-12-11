@@ -6,7 +6,7 @@
 
 double logb(double x)
 {
-    union __mica_dbits v;
+    union __yalibc_dbits v;
     int e;
 
     v.d = x;
@@ -16,8 +16,8 @@ double logb(double x)
         errno = ERANGE;
         return -HUGE_VAL;
     }
-    if (__MICA_DFIELD(v.u) == 0x7FF)
+    if (__YALIBC_DFIELD(v.u) == 0x7FF)
         return HUGE_VAL;
-    __mica_unpack(v.u, &e);
+    __yalibc_unpack(v.u, &e);
     return e + 52;
 }

@@ -4,7 +4,7 @@
    is called for a null root (POSIX.1-2024 twalk). */
 #include "__search.h"
 
-static void walk(const struct __mica_tnode *n, void (*action)(const posix_tnode *, VISIT, int), int depth)
+static void walk(const struct __yalibc_tnode *n, void (*action)(const posix_tnode *, VISIT, int), int depth)
 {
     if (!n->left && !n->right) {
         action(n, leaf, depth);

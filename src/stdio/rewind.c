@@ -5,5 +5,5 @@
 void rewind(FILE *f)
 {
     fseek(f, 0L, SEEK_SET);
-    f->flags &= ~__MICA_ERR;
+    f->flags &= ~__YALIBC_ERR;
 }

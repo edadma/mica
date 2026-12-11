@@ -4,7 +4,7 @@
 
 float fminf(float x, float y)
 {
-    union __mica_fbits v;
+    union __yalibc_fbits v;
 
     if (x != x)
         return y;

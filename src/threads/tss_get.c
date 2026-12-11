@@ -4,5 +4,5 @@
 
 void *tss_get(tss_t key)
 {
-    return key < __MICA_TSS_KEYS ? __mica_tss.values[key] : 0;
+    return key < __YALIBC_TSS_KEYS ? __yalibc_tss.values[key] : 0;
 }

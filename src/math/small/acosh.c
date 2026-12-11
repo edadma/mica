@@ -9,14 +9,14 @@
 
 double acosh(double x)
 {
-    union __mica_dbits v;
+    union __yalibc_dbits v;
     double t;
 
     if (x != x || x == HUGE_VAL)
         return x;
     if (x < 1) {
         errno = EDOM;
-        v.u = __MICA_DNAN;
+        v.u = __YALIBC_DNAN;
         return v.d;
     }
     if (x == 1)
@@ -24,7 +24,7 @@ double acosh(double x)
     if (x > 0x1p28)
         return log(x) + LN2;
     if (x > 2)
-        return log(2 * x - 1 / (x + __mica_small_sqrt(x * x - 1)));
+        return log(2 * x - 1 / (x + __yalibc_small_sqrt(x * x - 1)));
     t = x - 1;
-    return log1p(t + __mica_small_sqrt(2 * t + t * t));
+    return log1p(t + __yalibc_small_sqrt(2 * t + t * t));
 }

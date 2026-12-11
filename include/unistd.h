@@ -5,21 +5,21 @@
 #ifndef _UNISTD_H
 #define _UNISTD_H
 
-#ifndef __MICA_SIZE_T
-#define __MICA_SIZE_T
+#ifndef __YALIBC_SIZE_T
+#define __YALIBC_SIZE_T
 typedef @SIZE_TYPE@ size_t;
 #endif
 
 /* POSIX's signed size, which read and write answer: size_t's signed type, as stdio.h has it. */
-#ifndef __MICA_SSIZE_T
-#define __MICA_SSIZE_T
+#ifndef __YALIBC_SSIZE_T
+#define __YALIBC_SSIZE_T
 typedef @PTRDIFF_TYPE@ ssize_t;
 #endif
 
 /* A file offset, which lseek takes and answers: long, the type of the offsets fseek and ftell take
    and of the port's _lseek, as fcntl.h has it. */
-#ifndef __MICA_OFF_T
-#define __MICA_OFF_T
+#ifndef __YALIBC_OFF_T
+#define __YALIBC_OFF_T
 typedef long off_t;
 #endif
 

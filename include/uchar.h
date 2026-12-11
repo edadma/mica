@@ -10,24 +10,24 @@
 
 #include <@CONFIG_HEADER@>
 
-#ifndef __MICA_SIZE_T
-#define __MICA_SIZE_T
+#ifndef __YALIBC_SIZE_T
+#define __YALIBC_SIZE_T
 typedef @SIZE_TYPE@ size_t;
 #endif
 
 /* wchar.h's conversion state: the bits of a character read so far and the continuation bytes it
    still needs, none in the initial state, which a zeroed mbstate_t describes; c16rtomb marks in it a
    high surrogate waiting for its partner. */
-#ifndef __MICA_MBSTATE
-#define __MICA_MBSTATE
-struct __mica_mbstate {
+#ifndef __YALIBC_MBSTATE
+#define __YALIBC_MBSTATE
+struct __yalibc_mbstate {
     unsigned short __wc;
     unsigned char __need;
 };
 #endif
-#ifndef __MICA_MBSTATE_T
-#define __MICA_MBSTATE_T
-typedef struct __mica_mbstate mbstate_t;
+#ifndef __YALIBC_MBSTATE_T
+#define __YALIBC_MBSTATE_T
+typedef struct __yalibc_mbstate mbstate_t;
 #endif
 
 typedef @UINT16_TYPE@ char16_t;

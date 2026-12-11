@@ -13,7 +13,7 @@
 
 FILE *open_memstream(char **bufp, size_t *sizep)
 {
-    struct __mica_mem *m;
+    struct __yalibc_mem *m;
     unsigned char *base;
     FILE *f;
 
@@ -21,7 +21,7 @@ FILE *open_memstream(char **bufp, size_t *sizep)
         errno = EINVAL;
         return NULL;
     }
-    f = __mica_mem_open(__MICA_W);
+    f = __yalibc_mem_open(__YALIBC_W);
     if (!f)
         return NULL;
     base = malloc(1);
@@ -30,12 +30,12 @@ FILE *open_memstream(char **bufp, size_t *sizep)
         return NULL;
     }
     *base = 0;
-    m = &__mica_mems[f - __mica_files];
+    m = &__yalibc_mems[f - __yalibc_files];
     m->base = base;
     m->cap = 1;
     m->bufp = bufp;
     m->sizep = sizep;
-    m->kind = __MICA_MEM_GROW;
+    m->kind = __YALIBC_MEM_GROW;
     *bufp = (char *)base;
     *sizep = 0;
     return f;

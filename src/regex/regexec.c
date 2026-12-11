@@ -3,8 +3,8 @@
    each subexpression the leftmost-longest the ones before it allow, a repeated one's iterations each
    the longest from left to right, a minimal repetition the shortest).
 
-   A program without a back-reference runs on the state machine (__mica_re_vm.c), in time linear in the
-   string's length; one with a back-reference on the backtracker (__mica_re_bt.c), which can take time
+   A program without a back-reference runs on the state machine (__yalibc_re_vm.c), in time linear in the
+   string's length; one with a back-reference on the backtracker (__yalibc_re_bt.c), which can take time
    exponential in it and gives up past a bound. A program too big for the state machine's tables goes to
    the backtracker too. Both answer the same for any program the state machine can run. With REG_NOSUB,
    or nmatch 0, any match is enough. A string longer than regoff_t can hold an offset into is
@@ -16,7 +16,7 @@
 #include <string.h>
 #include "__regex.h"
 
-int __mica_re_one(const unsigned char *a, int ch, int cflags)
+int __yalibc_re_one(const unsigned char *a, int ch, int cflags)
 {
     if (*a == R_CHAR)
         return ((cflags & REG_ICASE) ? tolower(ch) : ch) == a[1];
@@ -25,7 +25,7 @@ int __mica_re_one(const unsigned char *a, int ch, int cflags)
     return a[1 + (ch >> 3)] >> (ch & 7) & 1;
 }
 
-int __mica_re_cmp(const struct __mica_re *re, const regoff_t *x, const regoff_t *y, unsigned from, unsigned to,
+int __yalibc_re_cmp(const struct __yalibc_re *re, const regoff_t *x, const regoff_t *y, unsigned from, unsigned to,
                   int (*hc)(void *, unsigned, const regoff_t *, const regoff_t *), void *ctx)
 {
     unsigned i, k;
@@ -63,7 +63,7 @@ int __mica_re_cmp(const struct __mica_re *re, const regoff_t *x, const regoff_t 
 int regexec(const regex_t *restrict preg, const char *restrict string, size_t nmatch, regmatch_t pmatch[restrict],
             int eflags)
 {
-    const struct __mica_re *re = preg->__re_prog;
+    const struct __yalibc_re *re = preg->__re_prog;
     unsigned w = 2u * re->nrec + 2 + 2u * re->nhist, i;
     int quick = (re->cflags & REG_NOSUB) || !nmatch, result;
     size_t n = strlen(string);
@@ -71,11 +71,11 @@ int regexec(const regex_t *restrict preg, const char *restrict string, size_t nm
 
     if (n > PTRDIFF_MAX || !(out = malloc(w * sizeof *out)))
         return REG_ESPACE;
-    if (re->bref || (eflags & __MICA_REG_BACKTRACK))
-        result = __mica_re_bt(re, (const unsigned char *)string, len, eflags, quick, out);
-    else if ((result = __mica_re_vm(re, (const unsigned char *)string, len, eflags, quick, out)) == REG_ESPACE
-             && !(eflags & __MICA_REG_VM))
-        result = __mica_re_bt(re, (const unsigned char *)string, len, eflags, quick, out);
+    if (re->bref || (eflags & __YALIBC_REG_BACKTRACK))
+        result = __yalibc_re_bt(re, (const unsigned char *)string, len, eflags, quick, out);
+    else if ((result = __yalibc_re_vm(re, (const unsigned char *)string, len, eflags, quick, out)) == REG_ESPACE
+             && !(eflags & __YALIBC_REG_VM))
+        result = __yalibc_re_bt(re, (const unsigned char *)string, len, eflags, quick, out);
     if (!result && !quick) {
         pmatch[0].rm_so = out[2 * re->nrec];
         pmatch[0].rm_eo = out[2 * re->nrec + 1];

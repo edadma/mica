@@ -1,4 +1,4 @@
-// A program (or a port) defining its own __mica_wait_until, the wait's hook (README.md § Porting),
+// A program (or a port) defining its own __yalibc_wait_until, the wait's hook (README.md § Porting),
 // keeps it: clock_nanosleep, nanosleep and sleep call it once, with the clock and the absolute
 // deadline — the time given, with TIMER_ABSTIME; else the clock's reading (here its own _clock's
 // 300001 cycles, 1 s 3333 ns, and _time's 1700000000) plus the interval, carrying a second, and
@@ -16,7 +16,7 @@
 static int called, says;
 static clockid_t got_id;
 static struct timespec got;
-int __mica_wait_until(clockid_t clock_id, const struct timespec *until) { called++; got_id = clock_id; got = *until; return says; }
+int __yalibc_wait_until(clockid_t clock_id, const struct timespec *until) { called++; got_id = clock_id; got = *until; return says; }
 static unsigned long long cycles = 300001;
 static long long seconds = 1700000000;
 unsigned long long _clock(void) { return cycles; }

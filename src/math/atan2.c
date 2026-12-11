@@ -1,6 +1,6 @@
 /* atan2: the angle of (x, y) in [-π, π] (C99 §7.12.4.4, F.9.1.4). The smaller of |x|, |y| over the
    larger is formed as a pair (both scaled by a power of two first, so neither under- nor overflows),
-   its arctangent taken by __mica_atan_k, and the quadrant applied with π and π/2 as pairs, rounding once.
+   its arctangent taken by __yalibc_atan_k, and the quadrant applied with π and π/2 as pairs, rounding once.
    Annex F's cases: atan2(±0, -0 or x < 0) is ±π, atan2(±0, +0 or x > 0) ±0, a zero x gives ±π/2,
    atan2(±y, -∞) ±π and (±y, +∞) ±0 for a finite y, atan2(±∞, x) ±π/2 for a finite x, and (±∞, -∞)
    ±3π/4, (±∞, +∞) ±π/4; no domain error is raised for two zeros. A quotient below 2^-28 with x > 0 is
@@ -17,8 +17,8 @@
 
 double atan2(double y, double x)
 {
-    union __mica_dbits v;
-    struct __mica_dd n, d, q, a;
+    union __yalibc_dbits v;
+    struct __yalibc_dd n, d, q, a;
     double ax, ay, s, e, r;
     int sy, f;
 
@@ -46,7 +46,7 @@ double atan2(double y, double x)
         return sy ? -PIO2_HI : PIO2_HI;
     if (ay <= ax) {
         if (x > 0 && ay < ax * 0x1p-28) {
-            r = __mica_tiny(ay / ax);
+            r = __yalibc_tiny(ay / ax);
             return sy ? -r : r;
         }
         if (x < 0 && ay < ax * 0x1p-60)
@@ -60,24 +60,24 @@ double atan2(double y, double x)
     }
     v.d = ax > ay ? ax : ay;
     f = 1023 - (((v.b[7] & 0x7F) << 4) | (v.b[6] >> 4));
-    n.hi = __mica_scale2(ay <= ax ? ay : ax, f);
-    d.hi = __mica_scale2(ay <= ax ? ax : ay, f);
+    n.hi = __yalibc_scale2(ay <= ax ? ay : ax, f);
+    d.hi = __yalibc_scale2(ay <= ax ? ax : ay, f);
     n.lo = 0;
     d.lo = 0;
-    q = __mica_div_dd(n, d);
-    a = __mica_atan_k(q.hi, q.lo, (int)(q.hi * 16 + 0.5));
+    q = __yalibc_div_dd(n, d);
+    a = __yalibc_atan_k(q.hi, q.lo, (int)(q.hi * 16 + 0.5));
     if (ay <= ax) {
         if (x < 0) {
-            __MICA_TWO_SUM(s, e, PI_HI, -a.hi);
+            __YALIBC_TWO_SUM(s, e, PI_HI, -a.hi);
             r = s + (e + (PI_LO - a.lo));
         } else {
             r = a.hi;
         }
     } else if (x < 0) {
-        __MICA_TWO_SUM(s, e, PIO2_HI, a.hi);
+        __YALIBC_TWO_SUM(s, e, PIO2_HI, a.hi);
         r = s + (e + (PIO2_LO + a.lo));
     } else {
-        __MICA_TWO_SUM(s, e, PIO2_HI, -a.hi);
+        __YALIBC_TWO_SUM(s, e, PIO2_HI, -a.hi);
         r = s + (e + (PIO2_LO - a.lo));
     }
     return sy ? -r : r;

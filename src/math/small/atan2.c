@@ -1,4 +1,4 @@
-/* atan2, small tier (C99 §7.12.4.4, F.9.1.4): θ = atan(|y|/|x|) by __mica_small_atan, which never rounds
+/* atan2, small tier (C99 §7.12.4.4, F.9.1.4): θ = atan(|y|/|x|) by __yalibc_small_atan, which never rounds
    the quotient alone (both scaled down first when either is past 2^1000, up when both are below
    2^-900), and π - θ for a negative x,
    π's low part added with θ. The special cases are Annex F's, as the exact tier's: a zero y is
@@ -16,7 +16,7 @@
 
 double atan2(double y, double x)
 {
-    union __mica_dbits v;
+    union __yalibc_dbits v;
     double ax, ay, r;
     int sy;
 
@@ -44,7 +44,7 @@ double atan2(double y, double x)
         return sy ? -PIO2_HI : PIO2_HI;
     if (ay <= ax) {
         if (x > 0 && ay < ax * 0x1p-28) {
-            r = __mica_tiny(ay / ax);
+            r = __yalibc_tiny(ay / ax);
             return sy ? -r : r;
         }
         if (x < 0 && ay < ax * 0x1p-60)
@@ -59,7 +59,7 @@ double atan2(double y, double x)
         ax *= 0x1p600;
         ay *= 0x1p600;
     }
-    r = __mica_small_atan(ay, ax);
+    r = __yalibc_small_atan(ay, ax);
     if (x < 0)
         r = PI_HI - (r - PI_LO);
     return sy ? -r : r;

@@ -6,12 +6,12 @@
 
 int fwide(FILE *f, int mode)
 {
-    if (!(f->flags & (__MICA_BYTE | __MICA_WIDE))) {
+    if (!(f->flags & (__YALIBC_BYTE | __YALIBC_WIDE))) {
         if (mode > 0) {
-            __mica_wide(f);
-            __MICA_WIDE_END(f);
+            __yalibc_wide(f);
+            __YALIBC_WIDE_END(f);
         } else if (mode)
-            f->flags |= __MICA_BYTE;
+            f->flags |= __YALIBC_BYTE;
     }
-    return f->flags & __MICA_WIDE ? 1 : f->flags & __MICA_BYTE ? -1 : 0;
+    return f->flags & __YALIBC_WIDE ? 1 : f->flags & __YALIBC_BYTE ? -1 : 0;
 }

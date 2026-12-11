@@ -3,17 +3,17 @@
    destructor called with the old one, in rounds while values are left, TSS_DTOR_ITERATIONS rounds at
    most. The thread is the program's last, so the program then ends as exit(EXIT_SUCCESS) would end it
    (§7.26.5.5p4): whatever res is, the status is EXIT_SUCCESS's, the functions atexit registered are
-   called and the streams flushed. __mica_tss_hook is null until tss_create makes a key, so a program
+   called and the streams flushed. __yalibc_tss_hook is null until tss_create makes a key, so a program
    that makes none links no table of storage. exit and a return from main run no destructor. */
 #include <stdlib.h>
 #include <threads.h>
 
-void (*__mica_tss_hook)(void);
+void (*__yalibc_tss_hook)(void);
 
 _Noreturn void thrd_exit(int res)
 {
     (void)res;
-    if (__mica_tss_hook)
-        __mica_tss_hook();
+    if (__yalibc_tss_hook)
+        __yalibc_tss_hook();
     exit(EXIT_SUCCESS);
 }

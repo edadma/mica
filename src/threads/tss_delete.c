@@ -4,8 +4,8 @@
 
 void tss_delete(tss_t key)
 {
-    if (key < __MICA_TSS_KEYS) {
-        __mica_tss.used &= (unsigned char)~(1u << key);
-        __mica_tss.values[key] = 0;
+    if (key < __YALIBC_TSS_KEYS) {
+        __yalibc_tss.used &= (unsigned char)~(1u << key);
+        __yalibc_tss.values[key] = 0;
     }
 }

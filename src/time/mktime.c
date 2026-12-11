@@ -18,7 +18,7 @@ time_t mktime(struct tm *timeptr)
         mon += 12;
         year--;
     }
-    /* The year from March (__mica_tm.c), January and February ending the one before. */
+    /* The year from March (__yalibc_tm.c), January and February ending the one before. */
     if (mon < 2)
         year--;
     mp = mon < 2 ? mon + 10 : mon - 2;
@@ -30,7 +30,7 @@ time_t mktime(struct tm *timeptr)
     }
     days = era * 146097 + 365 * yoe + yoe / 4 - yoe / 100 + (153 * mp + 2) / 5 - 719468 + (timeptr->tm_mday - 1LL);
     t = days * 86400 + timeptr->tm_hour * 3600LL + timeptr->tm_min * 60LL + timeptr->tm_sec;
-    if (__mica_tm(t, &n))
+    if (__yalibc_tm(t, &n))
         return -1;
     *timeptr = n;
     return t;

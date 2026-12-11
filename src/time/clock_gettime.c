@@ -6,7 +6,7 @@
 
 int clock_gettime(clockid_t clock_id, struct timespec *tp)
 {
-    int e = __mica_clock(clock_id, tp);
+    int e = __yalibc_clock(clock_id, tp);
 
     if (e) {
         errno = e;

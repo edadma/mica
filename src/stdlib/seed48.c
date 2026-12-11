@@ -10,9 +10,9 @@ unsigned short *seed48(unsigned short seed16v[3])
     int i;
 
     for (i = 0; i < 3; i++) {
-        last[i] = __mica_rand48_x[i];
-        __mica_rand48_x[i] = seed16v[i];
+        last[i] = __yalibc_rand48_x[i];
+        __yalibc_rand48_x[i] = seed16v[i];
     }
-    __mica_rand48_standard();
+    __yalibc_rand48_standard();
     return last;
 }

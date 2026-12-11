@@ -2,7 +2,7 @@
    (C99 §7.19.6.13). The room is the rest of the address space. */
 #include "__stdio.h"
 
-int vsprintf(char *s, const char *format, __mica_va_list arg)
+int vsprintf(char *s, const char *format, __yalibc_va_list arg)
 {
     struct __sink k;
 

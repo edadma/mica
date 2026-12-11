@@ -10,13 +10,13 @@
 
 #include <@CONFIG_HEADER@>
 
-#ifndef __MICA_SIZE_T
-#define __MICA_SIZE_T
+#ifndef __YALIBC_SIZE_T
+#define __YALIBC_SIZE_T
 typedef @SIZE_TYPE@ size_t;
 #endif
 
-#ifndef __MICA_WCHAR_T
-#define __MICA_WCHAR_T
+#ifndef __YALIBC_WCHAR_T
+#define __YALIBC_WCHAR_T
 typedef @WCHAR_TYPE@ wchar_t;
 #endif
 
@@ -24,11 +24,11 @@ typedef @WCHAR_TYPE@ wchar_t;
 
 /* C11's function specifier for a function that does not return (§6.7.4), spelled only where the
    program is read as C11 or later. */
-#ifndef __MICA_NORETURN
+#ifndef __YALIBC_NORETURN
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-#define __MICA_NORETURN _Noreturn
+#define __YALIBC_NORETURN _Noreturn
 #else
-#define __MICA_NORETURN
+#define __YALIBC_NORETURN
 #endif
 #endif
 
@@ -79,9 +79,9 @@ void qsort(void *base, size_t nmemb, size_t size, int (*compar)(const void *, co
 void *bsearch(const void *key, const void *base, size_t nmemb, size_t size,
               int (*compar)(const void *, const void *));
 int atexit(void (*func)(void));
-__MICA_NORETURN void exit(int status);
-__MICA_NORETURN void _Exit(int status);
-__MICA_NORETURN void abort(void);
+__YALIBC_NORETURN void exit(int status);
+__YALIBC_NORETURN void _Exit(int status);
+__YALIBC_NORETURN void abort(void);
 char *getenv(const char *name);
 int system(const char *command);
 int mblen(const char *s, size_t n);

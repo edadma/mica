@@ -49,11 +49,11 @@ struct lconv *localeconv(void);
    char is unsigned (limits.h's test). The macro passes the unit's to the library, which may have been
    built the other way (§7.1.4 allows a function to be a macro as well); localeconv itself, through a
    pointer or in parentheses, gives the library's. */
-struct lconv *__mica_localeconv(int char_max);
+struct lconv *__yalibc_localeconv(int char_max);
 #ifdef __CHAR_UNSIGNED__
-#define localeconv() __mica_localeconv(255)
+#define localeconv() __yalibc_localeconv(255)
 #else
-#define localeconv() __mica_localeconv(127)
+#define localeconv() __yalibc_localeconv(127)
 #endif
 
 #endif

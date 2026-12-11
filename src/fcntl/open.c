@@ -14,7 +14,7 @@ int open(const char *path, int oflag, ...)
     va_list ap;
     mode_t mode = 0;
 
-    if (oflag != (__MICA_SYS_INT)oflag) {
+    if (oflag != (__YALIBC_SYS_INT)oflag) {
         errno = EINVAL;
         return -1;
     }

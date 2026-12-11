@@ -5,7 +5,7 @@
 
 void regfree(regex_t *preg)
 {
-    struct __mica_re *re = preg->__re_prog;
+    struct __yalibc_re *re = preg->__re_prog;
 
     if (re) {
         free(re->code);

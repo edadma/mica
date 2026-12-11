@@ -6,14 +6,14 @@
 
 float fdimf(float x, float y)
 {
-    union __mica_fbits v;
+    union __yalibc_fbits v;
 
     if (x != x || y != y)
         return x + y;
     if (!(x > y))
         return 0.0f;
     v.f = x - y;
-    if ((v.u & __MICA_FEXP) == __MICA_FEXP && x - x == 0 && y - y == 0)
+    if ((v.u & __YALIBC_FEXP) == __YALIBC_FEXP && x - x == 0 && y - y == 0)
         errno = ERANGE;
     return v.f;
 }

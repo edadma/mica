@@ -7,7 +7,7 @@
 
 double erand48(unsigned short xsubi[3])
 {
-    unsigned long long x = __mica_rand48(xsubi);
+    unsigned long long x = __yalibc_rand48(xsubi);
 
 #if DBL_MANT_DIG < 48
     return (double)(x >> (48 - DBL_MANT_DIG)) / (double)(1ull << DBL_MANT_DIG);

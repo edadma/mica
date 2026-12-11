@@ -131,7 +131,7 @@ static int year(struct st *st, const char **sp, long *v)
     return num(st, sp, 10, 1, INT_MIN + 1900L, INT_MAX, v);
 }
 
-/* One of count names from __mica_time_names[first], whole or its first three letters, its index in
+/* One of count names from __yalibc_time_names[first], whole or its first three letters, its index in
    *field. */
 static const char *name(const char *s, int first, int count, int *field)
 {
@@ -139,7 +139,7 @@ static const char *name(const char *s, int first, int count, int *field)
 
     s = skip(s);
     for (i = 0; i < count; i++) {
-        const char *n = __mica_time_names[first + i];
+        const char *n = __yalibc_time_names[first + i];
 
         k = same(s, n);
         if (!n[k] || k >= 3) {
@@ -188,7 +188,7 @@ static const char *convert_s(const char *s, struct tm *tm, struct st *st)
 
     for (s = skip(s); digit(*s) && n < 18; n++)
         t = t * 10 + (*s++ - '0');
-    if (!n || digit(*s) || __mica_tm(t, tm))
+    if (!n || digit(*s) || __yalibc_tm(t, tm))
         return NULL;
     st->seen &= ~(SEEN_C | SEEN_Y);
     return s;

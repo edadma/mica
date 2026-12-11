@@ -1,4 +1,4 @@
-/* __mica_integralf's modes, whose masks are 32-bit words, and the functions that round to long and
+/* __yalibc_integralf's modes, whose masks are 32-bit words, and the functions that round to long and
    long long on it: halfway cases of both signs, values just below a half, the last fractional binade,
    zeros, subnormals and integers already; modff beside them. (nearbyintf is a port's second name for
    rintf, so the host runner would bind the host's.) */

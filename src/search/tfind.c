@@ -5,7 +5,7 @@
 
 posix_tnode *tfind(const void *key, posix_tnode *const *rootp, int (*compar)(const void *, const void *))
 {
-    const struct __mica_tnode *n;
+    const struct __yalibc_tnode *n;
     int c;
 
     if (!rootp)

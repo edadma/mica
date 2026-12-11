@@ -1,5 +1,5 @@
 /* fdopen: a stream over fd, already open, in the first free slot of the table (POSIX.1-2024 fdopen,
-   docs/libc.md § Descriptors), as fopen makes one: a buffer of __MICA_BUF bytes from malloc, or
+   docs/libc.md § Descriptors), as fopen makes one: a buffer of __YALIBC_BUF bytes from malloc, or
    unbuffered when the heap has no room, and line-buffered where fd is a terminal. mode is r, w or a,
    then b and + at most once each in either order; w truncates nothing, the stream starts at fd's
    offset, and fclose closes fd. Answers the stream, or NULL with errno set: EINVAL for any other mode,
@@ -14,16 +14,16 @@
 
 FILE *fdopen(int fd, const char *mode)
 {
-    FILE *f = __mica_files;
+    FILE *f = __yalibc_files;
     unsigned flags, seen = 0;
     int e = errno, tty;
 
     if (*mode == 'r')
-        flags = __MICA_R;
+        flags = __YALIBC_R;
     else if (*mode == 'w')
-        flags = __MICA_W;
+        flags = __YALIBC_W;
     else if (*mode == 'a')
-        flags = __MICA_W | __MICA_APP;
+        flags = __YALIBC_W | __YALIBC_APP;
     else
         goto bad;
     while (*++mode)
@@ -34,8 +34,8 @@ FILE *fdopen(int fd, const char *mode)
         else
             goto bad;
     if (seen & 2)
-        flags |= __MICA_R | __MICA_W;
-    if (fd < 0 || fd != (__MICA_SYS_INT)fd) {
+        flags |= __YALIBC_R | __YALIBC_W;
+    if (fd < 0 || fd != (__YALIBC_SYS_INT)fd) {
         errno = EBADF;
         return NULL;
     }
@@ -43,21 +43,21 @@ FILE *fdopen(int fd, const char *mode)
     if (!tty && errno == EBADF)
         return NULL;
     errno = e;
-    while (f->flags & (__MICA_R | __MICA_W))
-        if (++f == __mica_files + FOPEN_MAX) {
+    while (f->flags & (__YALIBC_R | __YALIBC_W))
+        if (++f == __yalibc_files + FOPEN_MAX) {
             errno = EMFILE;
             return NULL;
         }
     f->fd = fd;
     f->len = 0;
-    f->buf = malloc(__MICA_BUF);
+    f->buf = malloc(__YALIBC_BUF);
     if (f->buf) {
-        flags |= __MICA_HEAP;
+        flags |= __YALIBC_HEAP;
         if (tty)
-            flags |= __MICA_LBF;
-        f->size = __MICA_BUF;
+            flags |= __YALIBC_LBF;
+        f->size = __YALIBC_BUF;
     } else {
-        flags |= __MICA_NBF;
+        flags |= __YALIBC_NBF;
         f->buf = &f->one;
         f->size = 1;
     }

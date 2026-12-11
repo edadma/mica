@@ -15,9 +15,9 @@ ENTRY *hsearch(ENTRY item, ACTION action)
 
     while (*k)
         h = h * 31 + *k++;
-    if (__mica_hsize) {
-        e = __mica_htab + h % __mica_hsize;
-        for (n = __mica_hsize; n; n--) {
+    if (__yalibc_hsize) {
+        e = __yalibc_htab + h % __yalibc_hsize;
+        for (n = __yalibc_hsize; n; n--) {
             if (!e->key) {
                 if (action == FIND)
                     return NULL;
@@ -26,8 +26,8 @@ ENTRY *hsearch(ENTRY item, ACTION action)
             }
             if (!strcmp(e->key, item.key))
                 return e;
-            if (++e == __mica_htab + __mica_hsize)
-                e = __mica_htab;
+            if (++e == __yalibc_htab + __yalibc_hsize)
+                e = __yalibc_htab;
         }
     }
     if (action == ENTER)

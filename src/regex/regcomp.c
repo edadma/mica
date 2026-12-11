@@ -45,7 +45,7 @@ struct cc {
     int err;
 };
 
-static const unsigned char lengths[] = __MICA_RE_LENGTHS;
+static const unsigned char lengths[] = __YALIBC_RE_LENGTHS;
 
 static void put16(unsigned char *p, unsigned v)
 {
@@ -66,7 +66,7 @@ static unsigned char *room(struct cc *c, unsigned at, unsigned n)
 
     if (c->err)
         return NULL;
-    if (n > __MICA_RE_PROG_MAX - c->len) {
+    if (n > __YALIBC_RE_PROG_MAX - c->len) {
         c->err = REG_ESPACE;
         return NULL;
     }
@@ -128,7 +128,7 @@ static void records(struct cc *c, unsigned r, unsigned k, unsigned from)
             c->map[i] += k;
 }
 
-/* The branch's last atom repeated from mn to mx times (mx __MICA_RE_FOREVER for no bound), its record
+/* The branch's last atom repeated from mn to mx times (mx __YALIBC_RE_FOREVER for no bound), its record
    taking the shorter match when `mini`. One byte's instruction becomes R_STAR; anything else is copied:
    mn times, then either a loop of one more, left after an empty iteration, or mx - mn copies each
    skipped to the end. Each iteration first clears the records within it, so that those the last
@@ -165,7 +165,7 @@ static void repeat(struct cc *c, struct frame *f, unsigned mn, unsigned mx, int 
         for (i = 0; i < mn; i++)
             if ((p = room(c, c->len, b)) != NULL)
                 memcpy(p, copy, b);
-        if (mx == __MICA_RE_FOREVER) {
+        if (mx == __YALIBC_RE_FOREVER) {
             op(c, c->len, R_SPLIT, b + 5, 0);
             if ((p = room(c, c->len, b)) != NULL)
                 memcpy(p, copy, b);
@@ -186,7 +186,7 @@ static void repeat(struct cc *c, struct frame *f, unsigned mn, unsigned mx, int 
 }
 
 /* The comparison's keys for the finished program (__regex.h), their number into *nkey, followed by
-   the n records' history slots and the histories' three values each (struct __mica_re's col), their
+   the n records' history slots and the histories' three values each (struct __yalibc_re's col), their
    number into *nhist; NULL without memory.
    Which record holds which comes from the program: the records' R_SAVEs nest as their text does. A
    record no R_SAVE names (one repeated zero times) never takes part and has no key. */
@@ -409,7 +409,7 @@ int regcomp(regex_t *restrict preg, const char *restrict pattern, int cflags)
 {
     struct cc c = { NULL, 0, 0, NULL, NULL, 0, 0, 0 };
     struct frame *fr = NULL, *f;
-    struct __mica_re *re;
+    struct __yalibc_re *re;
     const char *p = pattern;
     unsigned top = 0, cap = 0, i, q, nh, mn, mx;
     unsigned short *m, *order = NULL;
@@ -511,7 +511,7 @@ int regcomp(regex_t *restrict preg, const char *restrict pattern, int cflags)
                 break;
             }
             mn = t == '+';
-            mx = t == '?' ? 1 : __MICA_RE_FOREVER;
+            mx = t == '?' ? 1 : __YALIBC_RE_FOREVER;
             if (t == '{') {
                 int a, b;
 
@@ -524,11 +524,11 @@ int regcomp(regex_t *restrict preg, const char *restrict pattern, int cflags)
                     p++;
                     b = number(&p);
                     if (b < 0)
-                        b = __MICA_RE_FOREVER;
+                        b = __YALIBC_RE_FOREVER;
                 }
                 if (!*p || (!ere && p[0] == '\\' && !p[1]))
                     c.err = REG_EBRACE;
-                else if (a < 0 || a > RE_DUP_MAX || (b != (int)__MICA_RE_FOREVER && (b > RE_DUP_MAX || a > b))
+                else if (a < 0 || a > RE_DUP_MAX || (b != (int)__YALIBC_RE_FOREVER && (b > RE_DUP_MAX || a > b))
                          || (ere ? *p != '}' : p[0] != '\\' || p[1] != '}'))
                     c.err = REG_BADBR;
                 if (c.err)

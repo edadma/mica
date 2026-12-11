@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include "__stdio.h"
 
-int vasprintf(char **restrict ptr, const char *restrict format, __mica_va_list ap)
+int vasprintf(char **restrict ptr, const char *restrict format, __yalibc_va_list ap)
 {
     va_list again;
     char *s = NULL;

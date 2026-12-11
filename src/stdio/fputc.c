@@ -6,5 +6,5 @@ int fputc(int c, FILE *f)
 {
     unsigned char b = (unsigned char)c;
 
-    return __mica_put(f, (const char *)&b, 1) ? b : EOF;
+    return __yalibc_put(f, (const char *)&b, 1) ? b : EOF;
 }

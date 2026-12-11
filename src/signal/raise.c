@@ -12,22 +12,22 @@
 #include "__port.h"
 #include "__signal.h"
 
-void (*__mica_signal_handlers[16])(int);
+void (*__yalibc_signal_handlers[16])(int);
 
 int raise(int sig)
 {
     void (*h)(int);
 
-    if (!__MICA_IS_SIGNAL(sig))
+    if (!__YALIBC_IS_SIGNAL(sig))
         return -1;
-    h = __mica_signal_handlers[sig];
+    h = __yalibc_signal_handlers[sig];
     if (h == SIG_DFL) {
         if (sig == SIGABRT)
             _abort();
         _exit(128 + sig);
     }
     if (h != SIG_IGN) {
-        __mica_signal_handlers[sig] = SIG_DFL;
+        __yalibc_signal_handlers[sig] = SIG_DFL;
         h(sig);
     }
     return 0;

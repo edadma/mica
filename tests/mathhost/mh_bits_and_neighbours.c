@@ -1,5 +1,5 @@
 /* The float members that read and write a float's bits: frexpf, scalblnf and scalbnf through
-   __mica_unpackf and __mica_packf, nexttowardf and nextafterf, fpclassify and ilogbf, logbf,
+   __yalibc_unpackf and __yalibc_packf, nexttowardf and nextafterf, fpclassify and ilogbf, logbf,
    copysignf, fabsf, fmaxf, fminf and fdimf, at zeros, subnormals, the largest float and both signs.
    ilogbf of a zero or an infinity prints -1 where it is FP_ILOGB0 or INT_MAX, whose values follow
    int's width. (ldexpf is a port's second name for scalbnf, so the host runner would bind the host's.) */

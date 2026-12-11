@@ -1,5 +1,5 @@
 /* powf: x^y (C99 §7.12.7.4, F.9.4.4) as e^(y · log |x|): log |x| as a pair to some 2^-36 by
-   __mica_logf_k, its product with y as a pair, the leading part exact, and __mica_expf_k of that, so
+   __yalibc_logf_k, its product with y as a pair, the leading part exact, and __yalibc_expf_k of that, so
    the error of the product, up to 104 times the logarithm's, stays far below the result's last bit.
    The special cases are Annex F's, as pow's: x^±0 and 1^y are 1 (a NaN included), (-1)^±∞ is 1; ±0
    to a negative power is ±∞ for an odd integer, +∞ otherwise, with ERANGE (a pole), to a positive
@@ -13,8 +13,8 @@
 
 float powf(float x, float y)
 {
-    union __mica_fbits v;
-    struct __mica_ff l, p;
+    union __yalibc_fbits v;
+    struct __yalibc_ff l, p;
     float ax, ph, pl, res;
     int ky, neg = 0, n;
 
@@ -22,7 +22,7 @@ float powf(float x, float y)
         return 1.0f;
     if (x != x || y != y)
         return x + y;
-    ky = __mica_kindf(y);
+    ky = __yalibc_kindf(y);
     if (x == 0.0f) {
         if (y < 0.0f) {
             errno = ERANGE;
@@ -50,11 +50,11 @@ float powf(float x, float y)
     }
     ax = x < 0.0f ? -x : x;
     v.f = ax;
-    if (!(v.u & 0x7FFFFF) && __MICA_FFIELD(v)) {
+    if (!(v.u & 0x7FFFFF) && __YALIBC_FFIELD(v)) {
         /* x = ±2^k: exact when k · y is an integer, as the pair of the product shows. */
-        p = __mica_mul_ff((float)(__MICA_FFIELD(v) - 127), y);
-        if (p.lo == 0.0f && __mica_kindf(p.hi) && p.hi < 200.0f && p.hi > -200.0f) {
-            res = __mica_scaledf(1.0f, 0.0f, (int)p.hi, 0);
+        p = __yalibc_mul_ff((float)(__YALIBC_FFIELD(v) - 127), y);
+        if (p.lo == 0.0f && __yalibc_kindf(p.hi) && p.hi < 200.0f && p.hi > -200.0f) {
+            res = __yalibc_scaledf(1.0f, 0.0f, (int)p.hi, 0);
             return neg ? -res : res;
         }
     }
@@ -63,9 +63,9 @@ float powf(float x, float y)
         /* |log x| is at least 2^-24, so |y log x| is at least 128. */
         ph = (ax > 1.0f) == (y > 0.0f) ? 128.0f : -128.0f;
     } else {
-        l = __mica_logf_k(ax, 0.0f);
-        p = __mica_mul_ff(y, l.hi);
-        __MICA_FFAST_TWO_SUM(ph, pl, p.hi, p.lo + y * l.lo);
+        l = __yalibc_logf_k(ax, 0.0f);
+        p = __yalibc_mul_ff(y, l.hi);
+        __YALIBC_FFAST_TWO_SUM(ph, pl, p.hi, p.lo + y * l.lo);
     }
     if (ph > 89.0f) {
         errno = ERANGE;
@@ -75,7 +75,7 @@ float powf(float x, float y)
         errno = ERANGE;
         return neg ? -0.0f : 0.0f;
     }
-    p = __mica_expf_k(ph, pl, &n);
-    res = __mica_scaledf(p.hi, p.lo, n, 1);
+    p = __yalibc_expf_k(ph, pl, &n);
+    res = __yalibc_scaledf(p.hi, p.lo, n, 1);
     return neg ? -res : res;
 }

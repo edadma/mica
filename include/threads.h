@@ -1,8 +1,8 @@
-/* Threads (C11 §7.26, as C17 words it; docs/libc.md § Threads). mica runs one thread, the program's,
+/* Threads (C11 §7.26, as C17 words it; docs/libc.md § Threads). yalibc runs one thread, the program's,
    and has no way to start another: thrd_create answers thrd_error, and every other function does
    what C asks of it where the calling thread is the only one there will ever be. A mutex is a type
    and a lock count, a condition variable has no waiter but its caller, and thread-specific storage
-   is a table of __MICA_TSS_KEYS keys whose destructors thrd_exit runs. Each function is its own member of
+   is a table of __YALIBC_TSS_KEYS keys whose destructors thrd_exit runs. Each function is its own member of
    libc.b8a; a program that calls none links none of them. */
 #ifndef _THREADS_H
 #define _THREADS_H
@@ -20,7 +20,7 @@
 #define TSS_DTOR_ITERATIONS 4
 
 /* How many keys of thread-specific storage may exist at once: tss_create refuses the next. */
-#define __MICA_TSS_KEYS 8
+#define __YALIBC_TSS_KEYS 8
 
 /* A condition variable: nothing to record, there being no other thread to wait or signal. */
 typedef unsigned char cnd_t;
@@ -28,7 +28,7 @@ typedef unsigned char cnd_t;
 /* A thread's identifier: thrd_current answers the one thread's, 1. */
 typedef unsigned char thrd_t;
 
-/* A key of thread-specific storage: an index into the table, from 0 to __MICA_TSS_KEYS - 1. */
+/* A key of thread-specific storage: an index into the table, from 0 to __YALIBC_TSS_KEYS - 1. */
 typedef unsigned char tss_t;
 
 /* A mutex: its type, as mtx_init was given it, and how many times its thread holds it locked. */

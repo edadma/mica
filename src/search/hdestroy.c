@@ -5,7 +5,7 @@
 
 void hdestroy(void)
 {
-    free(__mica_htab);
-    __mica_htab = NULL;
-    __mica_hsize = 0;
+    free(__yalibc_htab);
+    __yalibc_htab = NULL;
+    __yalibc_hsize = 0;
 }

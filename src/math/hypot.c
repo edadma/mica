@@ -9,8 +9,8 @@
 
 double hypot(double x, double y)
 {
-    union __mica_dbits v;
-    struct __mica_dd pa, pb, p;
+    union __yalibc_dbits v;
+    struct __yalibc_dd pa, pb, p;
     double a, b, s, e, sh, sl, r, res;
     int k = 0, fa, fb;
 
@@ -43,14 +43,14 @@ double hypot(double x, double y)
         fa = ((v.b[7] & 0x7F) << 4) | (v.b[6] >> 4);
     }
     k += fa - 1023;
-    a = __mica_scale2(a, 1023 - fa);
-    b = __mica_scale2(b, 1023 - fa);
-    pa = __mica_mul_dd(a, a);
-    pb = __mica_mul_dd(b, b);
-    __MICA_TWO_SUM(s, e, pa.hi, pb.hi);
-    __MICA_FAST_TWO_SUM(sh, sl, s, (e + pa.lo) + pb.lo);
+    a = __yalibc_scale2(a, 1023 - fa);
+    b = __yalibc_scale2(b, 1023 - fa);
+    pa = __yalibc_mul_dd(a, a);
+    pb = __yalibc_mul_dd(b, b);
+    __YALIBC_TWO_SUM(s, e, pa.hi, pb.hi);
+    __YALIBC_FAST_TWO_SUM(sh, sl, s, (e + pa.lo) + pb.lo);
     r = sqrt(sh);
-    p = __mica_mul_dd(r, r);
+    p = __yalibc_mul_dd(r, r);
     res = ((sh - p.hi) - p.lo) + sl;
-    return __mica_scaled(r + res * 0.5 / r, k, res != 0);
+    return __yalibc_scaled(r + res * 0.5 / r, k, res != 0);
 }

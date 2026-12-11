@@ -14,13 +14,13 @@ static unsigned long long key(unsigned long long u)
 
 float nexttowardf(float x, long double y)
 {
-    union __mica_fbits v;
+    union __yalibc_fbits v;
     union {
         long double d;
         unsigned long long u;
     } w;
     unsigned long long xd;
-    __mica_u32 m;
+    __yalibc_u32 m;
     int e;
 
     v.f = x;
@@ -36,10 +36,10 @@ float nexttowardf(float x, long double y)
         errno = ERANGE;
         return v.f;
     }
-    if (__MICA_FFIELD(v) == 255) {
+    if (__YALIBC_FFIELD(v) == 255) {
         xd = 0x7FF0000000000000ull;
     } else {
-        m = __mica_unpackf(x, &e);
+        m = __yalibc_unpackf(x, &e);
         xd = (unsigned long long)(e + 23 + 1023) << 52 | (unsigned long long)(m & 0x7FFFFF) << 29;
     }
     xd |= (unsigned long long)(v.b[3] >> 7) << 63;
@@ -49,7 +49,7 @@ float nexttowardf(float x, long double y)
         v.u++;
     else
         v.u--;
-    if ((v.u & __MICA_FEXP) == __MICA_FEXP || !(v.u & __MICA_FEXP))
+    if ((v.u & __YALIBC_FEXP) == __YALIBC_FEXP || !(v.u & __YALIBC_FEXP))
         errno = ERANGE;
     return v.f;
 }

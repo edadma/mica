@@ -1,4 +1,4 @@
-/* exp2f: 2^x (C99 §7.12.6.2, F.9.3.2) as e^(x · log 2) by __mica_expf_k, the product a pair: x split
+/* exp2f: 2^x (C99 §7.12.6.2, F.9.3.2) as e^(x · log 2) by __yalibc_expf_k, the product a pair: x split
    into its top 12 bits and the rest, log 2 into 12 bits and a float. An integer x gives 2^x exactly,
    a subnormal one without ERANGE. 2^±0 is 1, 2^-∞ +0 and 2^+∞ +∞; overflow and underflow set ERANGE
    (docs/libc.md § The float forms). */
@@ -11,7 +11,7 @@
 
 float exp2f(float x)
 {
-    struct __mica_ff y;
+    struct __yalibc_ff y;
     float x1;
     int n;
 
@@ -28,7 +28,7 @@ float exp2f(float x)
     }
     if (x < 0x1p-25f && x > -0x1p-25f)
         return 1.0f + x;
-    __MICA_HI12(x1, x);
-    y = __mica_expf_k(x1 * L1, (x - x1) * L1 + x * L2, &n);
-    return __mica_scaledf(y.hi, y.lo, n, !__mica_kindf(x));
+    __YALIBC_HI12(x1, x);
+    y = __yalibc_expf_k(x1 * L1, (x - x1) * L1 + x * L2, &n);
+    return __yalibc_scaledf(y.hi, y.lo, n, !__yalibc_kindf(x));
 }

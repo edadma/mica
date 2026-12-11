@@ -1,5 +1,5 @@
 /* sinh (C99 §7.12.5.5, F.9.2.5): for |x| < 0.5, x + x^3 S(x^2), S a minimax polynomial of degree 5
-   (error under 2^-64 relative); to 22 by __mica_ehalf; beyond, e^|x|/2 from __mica_expk, scaled once, which
+   (error under 2^-64 relative); to 22 by __yalibc_ehalf; beyond, e^|x|/2 from __yalibc_expk, scaled once, which
    overflows (ERANGE) past 710.4758600739440. ±0, ±∞ and a tiny x are themselves (docs/libc.md
    § Transcendental functions). */
 #include <math.h>
@@ -13,7 +13,7 @@ static const double SH[6] = {
 
 double sinh(double x)
 {
-    struct __mica_dd y;
+    struct __yalibc_dd y;
     double a, z, r;
     int n;
 
@@ -21,18 +21,18 @@ double sinh(double x)
         return x;
     a = x < 0 ? -x : x;
     if (a < 0x1p-27)
-        return __mica_tiny(x);
+        return __yalibc_tiny(x);
     if (a < 0.5) {
         z = a * a;
-        r = a + a * z * __mica_poly(z, SH, 6);
+        r = a + a * z * __yalibc_poly(z, SH, 6);
     } else if (a < 22) {
-        r = __mica_ehalf(a, -1);
+        r = __yalibc_ehalf(a, -1);
     } else if (a > 710.4758600739440) {
         errno = ERANGE;
         r = HUGE_VAL;
     } else {
-        y = __mica_expk(a, 0, &n);
-        r = __mica_scaled(y.hi, n - 1, 1);
+        y = __yalibc_expk(a, 0, &n);
+        r = __yalibc_scaled(y.hi, n - 1, 1);
     }
     return x < 0 ? -r : r;
 }

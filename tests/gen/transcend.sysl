@@ -7,7 +7,7 @@
 // contract (a result within 1 ulp; for a float function, its double result rounded). The program
 // checks itself: it prints each failing vector, then a report of the count, the failures and the
 // largest distance it found. Its `.out` is that report with no failure, as this library printed it
-// (`trn_reports`). Run it from mica's root: `sysl run tests/gen/transcend.sysl` (`tests/README.md`).
+// (`trn_reports`). Run it from yalibc's root: `sysl run tests/gen/transcend.sysl` (`tests/README.md`).
 import sysl.buf.{Buf, buf}
 import sysl.fs.write_text
 

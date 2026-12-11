@@ -4,7 +4,7 @@
 
 double copysign(double x, double y)
 {
-    union __mica_dbits v, s;
+    union __yalibc_dbits v, s;
 
     v.d = x;
     s.d = y;

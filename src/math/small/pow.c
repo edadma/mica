@@ -1,5 +1,5 @@
 /* pow, small tier (C99 §7.12.7.4, F.9.4.4): e^(y · log |x|) with the product a pair from
-   __mica_small_ylogx and its exponential by __mica_small_expk, scaled once. The special cases are the
+   __yalibc_small_ylogx and its exponential by __yalibc_small_expk, scaled once. The special cases are the
    exact tier's, Annex F's: x^±0 and 1^y are 1 (a NaN included), (-1)^±∞ is 1; ±0 to a negative power
    is ±∞ for an odd integer, +∞ otherwise, with ERANGE (a pole), to a positive one ±0 or +0; |x| < 1 or
    > 1 to ±∞ is +0 or +∞ as the limit says; (±∞)^y is ±0 or ±∞, the sign kept for an odd integer y; a
@@ -31,8 +31,8 @@ static int kind(double y)
 
 double pow(double x, double y)
 {
-    union __mica_dbits v;
-    struct __mica_dd p;
+    union __yalibc_dbits v;
+    struct __yalibc_dd p;
     double ax, res;
     int ky, neg = 0, n;
 
@@ -62,13 +62,13 @@ double pow(double x, double y)
     if (x < 0) {
         if (!ky) {
             errno = EDOM;
-            v.u = __MICA_DNAN;
+            v.u = __YALIBC_DNAN;
             return v.d;
         }
         neg = ky == 2;
     }
     ax = x < 0 ? -x : x;
-    p = __mica_small_ylogx(ax, y);
+    p = __yalibc_small_ylogx(ax, y);
     if (p.hi > 709.79) {
         errno = ERANGE;
         return neg ? -HUGE_VAL : HUGE_VAL;
@@ -77,10 +77,10 @@ double pow(double x, double y)
         errno = ERANGE;
         return neg ? -0.0 : 0;
     }
-    res = 1 + __mica_small_expk(p.hi, p.lo, &n);
+    res = 1 + __yalibc_small_expk(p.hi, p.lo, &n);
     /* x = ±2^k with k y an integer leaves e^r 1 exactly — the pair is within 2^-55 of n log 2, and k y
        any further from an integer puts it 2^-44 away — and the result is exact. */
     v.d = ax;
-    res = __mica_small_scaled(res, n, res != 1 || (v.u & __MICA_DFRAC) || !((v.b[7] & 0x7F) | (v.b[6] & 0xF0)));
+    res = __yalibc_small_scaled(res, n, res != 1 || (v.u & __YALIBC_DFRAC) || !((v.b[7] & 0x7F) | (v.b[6] & 0xF0)));
     return neg ? -res : res;
 }

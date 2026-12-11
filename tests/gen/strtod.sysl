@@ -3,7 +3,7 @@
 // ERANGE and how far the end pointer moved; its expected line is what host clang's C library printed
 // for it, captured once into the tables below. That strtod is correctly rounded
 // (`std_correctly_rounded_against_exact_decimals` holds this one to exact decimals computed here), so
-// there is one right answer. Run it from mica's root: `sysl run tests/gen/strtod.sysl`
+// there is one right answer. Run it from yalibc's root: `sysl run tests/gen/strtod.sysl`
 // (`tests/README.md`).
 import sysl.buf.{Buf, buf}
 import sysl.fs.write_text

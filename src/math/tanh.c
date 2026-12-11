@@ -1,6 +1,6 @@
 /* tanh (C99 §7.12.5.6, F.9.2.6): for |x| < 0.55, x + x^3 T(x^2), T a minimax polynomial of degree 10
-   (error under 2^-60 relative); to 22, 1 - 2/(e^2|x| + 1) with e^2|x| a pair from __mica_expk and the
-   quotient a pair (__mica_div_dd), summed with 1 exactly before the one rounding; beyond, ±1. ±0 and a
+   (error under 2^-60 relative); to 22, 1 - 2/(e^2|x| + 1) with e^2|x| a pair from __yalibc_expk and the
+   quotient a pair (__yalibc_div_dd), summed with 1 exactly before the one rounding; beyond, ±1. ±0 and a
    tiny x are themselves, ±∞ ±1 (docs/libc.md § Transcendental functions). */
 #include <math.h>
 #include "__math.h"
@@ -14,7 +14,7 @@ static const double TH[11] = {
 
 double tanh(double x)
 {
-    struct __mica_dd y, n, d, q;
+    struct __yalibc_dd y, n, d, q;
     double a, z, s, e, r;
     int k;
 
@@ -22,18 +22,18 @@ double tanh(double x)
         return x;
     a = x < 0 ? -x : x;
     if (a < 0x1p-27)
-        return __mica_tiny(x);
+        return __yalibc_tiny(x);
     if (a < 0.55) {
         z = a * a;
-        r = a + a * z * __mica_poly(z, TH, 11);
+        r = a + a * z * __yalibc_poly(z, TH, 11);
     } else if (a < 22) {
-        y = __mica_expk(2 * a, 0, &k);
-        __MICA_TWO_SUM(d.hi, d.lo, __mica_scale2(y.hi, k), 1.0);
-        d.lo += __mica_scale2(y.lo, k);
+        y = __yalibc_expk(2 * a, 0, &k);
+        __YALIBC_TWO_SUM(d.hi, d.lo, __yalibc_scale2(y.hi, k), 1.0);
+        d.lo += __yalibc_scale2(y.lo, k);
         n.hi = 2;
         n.lo = 0;
-        q = __mica_div_dd(n, d);
-        __MICA_TWO_SUM(s, e, 1.0, -q.hi);
+        q = __yalibc_div_dd(n, d);
+        __YALIBC_TWO_SUM(s, e, 1.0, -q.hi);
         r = s + (e - q.lo);
     } else {
         r = 1;

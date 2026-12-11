@@ -1,5 +1,5 @@
 // fstat, stat and lstat over a program's own _isatty, _lseek, _open and _close (sys/b8stubs.h), each
-// failing where told. The core's __mica_fstat asks _isatty, then _lseek for the offset (c), the end
+// failing where told. The core's __yalibc_fstat asks _isatty, then _lseek for the offset (c), the end
 // (e) and back to the offset (s, with it); a failure of the first answers its error, ESPIPE making a
 // pipe; a failure of the second answers its error with the offset unmoved; a failure of the third
 // answers its error with the offset left at the end. st_blocks counts a part-filled block: 512 bytes

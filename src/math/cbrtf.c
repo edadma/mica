@@ -12,17 +12,17 @@ static const float TWO_R[3] = { 1.0f, 2.0f, 4.0f };
 
 float cbrtf(float x)
 {
-    union __mica_fbits v;
+    union __yalibc_fbits v;
     float m, y, e;
     int k, q, r;
 
     v.f = x;
-    k = __MICA_FFIELD(v);
+    k = __YALIBC_FFIELD(v);
     if (x != x || x == 0.0f || k == 255)
         return x + x;
     if (!k) {
         v.f *= 0x1p24f;
-        k = __MICA_FFIELD(v) - 24;
+        k = __YALIBC_FFIELD(v) - 24;
     }
     k += 300 - 127;
     q = k / 3 - 100;
@@ -36,7 +36,7 @@ float cbrtf(float x)
     e = (m - y * y * y) / (y * y * y);
     y += y * (e * (0x1.555556p-2f - e * (0x1.c71c72p-4f - e * 0x1.f9add4p-5f)));
     v.f = y;
-    v.u += (__mica_u32)q << 23;
+    v.u += (__yalibc_u32)q << 23;
     if (x < 0.0f)
         v.b[3] |= 0x80;
     return v.f;

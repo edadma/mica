@@ -17,7 +17,7 @@ static const double CBR[3] = { 1.0, 0x1.428a2f98d728bp+0, 0x1.965fea53d6e3dp+0 }
 
 double cbrt(double x)
 {
-    union __mica_dbits v;
+    union __yalibc_dbits v;
     double a, f, t, w, t3, d;
     int e = 0, r, q;
 
@@ -35,16 +35,16 @@ double cbrt(double x)
     f = v.d;
     r = (e % 3 + 3) % 3;
     q = (e - r) / 3;
-    v.d = __mica_poly(f, CB, 6) * CBR[r];
+    v.d = __yalibc_poly(f, CB, 6) * CBR[r];
     v.b[0] = 0;
     v.b[1] = 0;
     v.b[2] = 0;
     v.b[3] = 0;
     v.b[4] &= 0xF0;
     t = v.d;
-    w = __mica_scale2(f, r);
+    w = __yalibc_scale2(f, r);
     t3 = t * t * t;
     d = (w - t3) / t3;
-    a = __mica_scale2(t + t * (d * (1.0 / 3 - d * (1.0 / 9 - d * (5.0 / 81)))), q);
+    a = __yalibc_scale2(t + t * (d * (1.0 / 3 - d * (1.0 / 9 - d * (5.0 / 81)))), q);
     return x < 0 ? -a : a;
 }

@@ -11,42 +11,42 @@
 
 #include <@CONFIG_HEADER@>
 
-#ifndef __MICA_SIZE_T
-#define __MICA_SIZE_T
+#ifndef __YALIBC_SIZE_T
+#define __YALIBC_SIZE_T
 typedef @SIZE_TYPE@ size_t;
 #endif
 
-#ifndef __MICA_WCHAR_T
-#define __MICA_WCHAR_T
+#ifndef __YALIBC_WCHAR_T
+#define __YALIBC_WCHAR_T
 typedef @WCHAR_TYPE@ wchar_t;
 #endif
 
-#ifndef __MICA_WINT_T
-#define __MICA_WINT_T
+#ifndef __YALIBC_WINT_T
+#define __YALIBC_WINT_T
 typedef unsigned int wint_t;
 #endif
 
 /* The bits of a character read so far and the continuation bytes it still needs, none in the initial
    state, which a zeroed mbstate_t describes. */
-#ifndef __MICA_MBSTATE
-#define __MICA_MBSTATE
-struct __mica_mbstate {
+#ifndef __YALIBC_MBSTATE
+#define __YALIBC_MBSTATE
+struct __yalibc_mbstate {
     unsigned short __wc;
     unsigned char __need;
 };
 #endif
-#ifndef __MICA_MBSTATE_T
-#define __MICA_MBSTATE_T
-typedef struct __mica_mbstate mbstate_t;
+#ifndef __YALIBC_MBSTATE_T
+#define __YALIBC_MBSTATE_T
+typedef struct __yalibc_mbstate mbstate_t;
 #endif
 
 /* time.h's broken-down time, for wcsftime, and stdio.h's stream (C99 §7.24.1p2). */
 struct tm;
-struct __mica_file;
+struct __yalibc_file;
 
-#ifndef __MICA_VA_LIST
-#define __MICA_VA_LIST
-typedef char *__mica_va_list;
+#ifndef __YALIBC_VA_LIST
+#define __YALIBC_VA_LIST
+typedef char *__yalibc_va_list;
 #endif
 
 #define NULL ((void *)0)
@@ -57,29 +57,29 @@ typedef char *__mica_va_list;
 #define WEOF 0xFFFFu
 #endif
 
-int fwprintf(struct __mica_file *restrict stream, const wchar_t *restrict format, ...);
-int fwscanf(struct __mica_file *restrict stream, const wchar_t *restrict format, ...);
+int fwprintf(struct __yalibc_file *restrict stream, const wchar_t *restrict format, ...);
+int fwscanf(struct __yalibc_file *restrict stream, const wchar_t *restrict format, ...);
 int swprintf(wchar_t *restrict s, size_t n, const wchar_t *restrict format, ...);
 int swscanf(const wchar_t *restrict s, const wchar_t *restrict format, ...);
-int vfwprintf(struct __mica_file *restrict stream, const wchar_t *restrict format, __mica_va_list arg);
-int vfwscanf(struct __mica_file *restrict stream, const wchar_t *restrict format, __mica_va_list arg);
-int vswprintf(wchar_t *restrict s, size_t n, const wchar_t *restrict format, __mica_va_list arg);
-int vswscanf(const wchar_t *restrict s, const wchar_t *restrict format, __mica_va_list arg);
-int vwprintf(const wchar_t *restrict format, __mica_va_list arg);
-int vwscanf(const wchar_t *restrict format, __mica_va_list arg);
+int vfwprintf(struct __yalibc_file *restrict stream, const wchar_t *restrict format, __yalibc_va_list arg);
+int vfwscanf(struct __yalibc_file *restrict stream, const wchar_t *restrict format, __yalibc_va_list arg);
+int vswprintf(wchar_t *restrict s, size_t n, const wchar_t *restrict format, __yalibc_va_list arg);
+int vswscanf(const wchar_t *restrict s, const wchar_t *restrict format, __yalibc_va_list arg);
+int vwprintf(const wchar_t *restrict format, __yalibc_va_list arg);
+int vwscanf(const wchar_t *restrict format, __yalibc_va_list arg);
 int wprintf(const wchar_t *restrict format, ...);
 int wscanf(const wchar_t *restrict format, ...);
 
-wint_t fgetwc(struct __mica_file *stream);
-wchar_t *fgetws(wchar_t *restrict s, int n, struct __mica_file *restrict stream);
-wint_t fputwc(wchar_t c, struct __mica_file *stream);
-int fputws(const wchar_t *restrict s, struct __mica_file *restrict stream);
-int fwide(struct __mica_file *stream, int mode);
-wint_t getwc(struct __mica_file *stream);
+wint_t fgetwc(struct __yalibc_file *stream);
+wchar_t *fgetws(wchar_t *restrict s, int n, struct __yalibc_file *restrict stream);
+wint_t fputwc(wchar_t c, struct __yalibc_file *stream);
+int fputws(const wchar_t *restrict s, struct __yalibc_file *restrict stream);
+int fwide(struct __yalibc_file *stream, int mode);
+wint_t getwc(struct __yalibc_file *stream);
 wint_t getwchar(void);
-wint_t putwc(wchar_t c, struct __mica_file *stream);
+wint_t putwc(wchar_t c, struct __yalibc_file *stream);
 wint_t putwchar(wchar_t c);
-wint_t ungetwc(wint_t c, struct __mica_file *stream);
+wint_t ungetwc(wint_t c, struct __yalibc_file *stream);
 
 double wcstod(const wchar_t *restrict s, wchar_t **restrict end);
 float wcstof(const wchar_t *restrict s, wchar_t **restrict end);

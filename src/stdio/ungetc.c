@@ -5,9 +5,9 @@
 
 int ungetc(int c, FILE *f)
 {
-    if (c == EOF || __mica_in(f) || f->flags & __MICA_BACK)
+    if (c == EOF || __yalibc_in(f) || f->flags & __YALIBC_BACK)
         return EOF;
     f->back = (unsigned char)c;
-    f->flags = (f->flags | __MICA_BACK) & ~__MICA_EOF;
+    f->flags = (f->flags | __YALIBC_BACK) & ~__YALIBC_EOF;
     return f->back;
 }

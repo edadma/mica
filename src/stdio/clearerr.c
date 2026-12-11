@@ -3,5 +3,5 @@
 
 void clearerr(FILE *f)
 {
-    f->flags &= ~(__MICA_EOF | __MICA_ERR);
+    f->flags &= ~(__YALIBC_EOF | __YALIBC_ERR);
 }

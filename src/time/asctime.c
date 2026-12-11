@@ -43,9 +43,9 @@ char *asctime(const struct tm *timeptr)
 {
     char *p = r;
 
-    p = abbr(p, (unsigned)timeptr->tm_wday < 7 ? __mica_time_names[timeptr->tm_wday] : "???");
+    p = abbr(p, (unsigned)timeptr->tm_wday < 7 ? __yalibc_time_names[timeptr->tm_wday] : "???");
     *p++ = ' ';
-    p = abbr(p, (unsigned)timeptr->tm_mon < 12 ? __mica_time_names[7 + timeptr->tm_mon] : "???");
+    p = abbr(p, (unsigned)timeptr->tm_mon < 12 ? __yalibc_time_names[7 + timeptr->tm_mon] : "???");
     p = put(p, timeptr->tm_mday, 3, 1);
     *p++ = ' ';
     p = put(p, timeptr->tm_hour, 0, 2);

@@ -10,8 +10,8 @@
 
 float hypotf(float x, float y)
 {
-    union __mica_fbits va, vb;
-    struct __mica_ff pa, pb, p;
+    union __yalibc_fbits va, vb;
+    struct __yalibc_ff pa, pb, p;
     float a, b, s, e, sh, sl, r, res;
     int k = 0, fa, fb;
 
@@ -32,24 +32,24 @@ float hypotf(float x, float y)
         return a;
     va.f = a;
     vb.f = b;
-    if (__MICA_FFIELD(va) - __MICA_FFIELD(vb) > 30)
+    if (__YALIBC_FFIELD(va) - __YALIBC_FFIELD(vb) > 30)
         return a + b;
     if (a < 0x1p-60f) {
         va.f = a * 0x1p64f;
         vb.f = b * 0x1p64f;
         k = -64;
     }
-    fa = __MICA_FFIELD(va);
-    fb = __MICA_FFIELD(vb);
+    fa = __YALIBC_FFIELD(va);
+    fb = __YALIBC_FFIELD(vb);
     k += fa - 127;
     va.u = (va.u & 0x7FFFFF) | 0x3F800000;
-    vb.u = (vb.u & 0x7FFFFF) | (__mica_u32)(fb - fa + 127) << 23;
-    pa = __mica_mul_ff(va.f, va.f);
-    pb = __mica_mul_ff(vb.f, vb.f);
-    __MICA_FTWO_SUM(s, e, pa.hi, pb.hi);
-    __MICA_FFAST_TWO_SUM(sh, sl, s, (e + pa.lo) + pb.lo);
+    vb.u = (vb.u & 0x7FFFFF) | (__yalibc_u32)(fb - fa + 127) << 23;
+    pa = __yalibc_mul_ff(va.f, va.f);
+    pb = __yalibc_mul_ff(vb.f, vb.f);
+    __YALIBC_FTWO_SUM(s, e, pa.hi, pb.hi);
+    __YALIBC_FFAST_TWO_SUM(sh, sl, s, (e + pa.lo) + pb.lo);
     r = sqrtf(sh);
-    p = __mica_mul_ff(r, r);
+    p = __yalibc_mul_ff(r, r);
     res = ((sh - p.hi) - p.lo) + sl;
-    return __mica_scaledf(r, res * 0.5f / r, k, res != 0.0f);
+    return __yalibc_scaledf(r, res * 0.5f / r, k, res != 0.0f);
 }

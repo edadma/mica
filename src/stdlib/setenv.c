@@ -8,8 +8,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern char **__mica_env;
-char **__mica_env_find(const char *name, size_t n);
+extern char **__yalibc_env;
+char **__yalibc_env_find(const char *name, size_t n);
 
 int setenv(const char *envname, const char *envval, int overwrite)
 {
@@ -20,7 +20,7 @@ int setenv(const char *envname, const char *envval, int overwrite)
         errno = EINVAL;
         return -1;
     }
-    e = __mica_env_find(envname, n);
+    e = __yalibc_env_find(envname, n);
     if (e && !overwrite)
         return 0;
     v = strlen(envval);
@@ -31,15 +31,15 @@ int setenv(const char *envname, const char *envval, int overwrite)
     s[n] = '=';
     memcpy(s + n + 1, envval, v + 1);
     if (!e) {
-        if (__mica_env)
-            while (__mica_env[k])
+        if (__yalibc_env)
+            while (__yalibc_env[k])
                 k++;
-        e = realloc(__mica_env, (k + 2) * sizeof(char *));
+        e = realloc(__yalibc_env, (k + 2) * sizeof(char *));
         if (!e) {
             free(s);
             return -1;
         }
-        __mica_env = e;
+        __yalibc_env = e;
         e += k;
         e[1] = NULL;
     } else

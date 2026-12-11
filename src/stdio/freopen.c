@@ -14,7 +14,7 @@ FILE *freopen(const char *path, const char *mode, FILE *f)
         errno = EINVAL;
         return NULL;
     }
-    if (f->flags & (__MICA_R | __MICA_W))
+    if (f->flags & (__YALIBC_R | __YALIBC_W))
         fclose(f);
     g = fopen(path, mode);
     if (!g)

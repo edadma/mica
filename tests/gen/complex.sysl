@@ -10,7 +10,7 @@
 // float's) of the result's modulus, and an ulp of the modulus where it is smaller (the bound normwise,
 // cancellation making a tiny part's own relative error unbounded). A result too great for the type is
 // its infinity and must be met exactly. The `.out` is the count of vectors and of those outside the
-// bound, nothing of mica's own run. Run it from mica's root: `sysl run tests/gen/complex.sysl`
+// bound, nothing of yalibc's own run. Run it from yalibc's root: `sysl run tests/gen/complex.sysl`
 // (`tests/README.md`).
 import sysl.buf.{Buf, buf}
 import sysl.fs.write_text

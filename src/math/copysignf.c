@@ -4,7 +4,7 @@
 
 float copysignf(float x, float y)
 {
-    union __mica_fbits v, s;
+    union __yalibc_fbits v, s;
 
     v.f = x;
     s.f = y;

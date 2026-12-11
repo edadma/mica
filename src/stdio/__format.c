@@ -1,24 +1,24 @@
 /* __format: the formatting core of the printf family (C99 §7.19.6.1, docs/libc.md § printf subset),
-   and compiled again with __MICA_WIDE_BUILD defined, __mica_wformat, the wprintf family's (§7.24.2.1),
+   and compiled again with __YALIBC_WIDE_BUILD defined, __yalibc_wformat, the wprintf family's (§7.24.2.1),
    which reads a wide format and writes wide characters (docs/libc.md § Porting).
    Conversions d i u x X o c s p %, the flags - 0 + space #, a field width (or *, where a negative one
    is the - flag), a precision (or *, where a negative one is none) for s and the integer conversions,
    and the length modifiers h and hh, and l, ll and j for every integer conversion but p. The floating
-   conversions a A e E f F g G, with no length modifier, l or L, are __mica_format_float's, reached
-   through __mica_float_hook when the program links it (docs/libc.md § Floating conversions). A
+   conversions a A e E f F g G, with no length modifier, l or L, are __yalibc_format_float's, reached
+   through __yalibc_float_hook when the program links it (docs/libc.md § Floating conversions). A
    conversion outside the set, an l, ll or j before p, ll, j or L before c or s among them, is written
-   as it stands. %lc and %ls are __mica_format_wide's, reached through __mica_wide_hook when the program
-   links it (docs/libc.md § Formatted output), as are every c and s of __mica_wformat. */
+   as it stands. %lc and %ls are __yalibc_format_wide's, reached through __yalibc_wide_hook when the program
+   links it (docs/libc.md § Formatted output), as are every c and s of __yalibc_wformat. */
 #include <stdarg.h>
 #include <limits.h>
 #include "__stdio.h"
 
 /* The flags, each the bit of its place in flag_chars. */
-#define LEFT __MICA_LEFT
-#define ZERO __MICA_ZERO
-#define PLUS __MICA_PLUS
-#define SPACE __MICA_SPACE
-#define ALT __MICA_ALT
+#define LEFT __YALIBC_LEFT
+#define ZERO __YALIBC_ZERO
+#define PLUS __YALIBC_PLUS
+#define SPACE __YALIBC_SPACE
+#define ALT __YALIBC_ALT
 
 static const char flag_chars[] = "-0+ #";
 
@@ -27,12 +27,12 @@ static const char flag_chars[] = "-0+ #";
    argument, written as bytes; in a wide format the writer itself, for no modifier, h, hh or l, told
    to write wide characters and whether the argument is narrow (no l). The formatter is told whether
    its argument is a long double, L. */
-#ifdef __MICA_WIDE_BUILD
-#define WRITER __mica_format_wide
+#ifdef __YALIBC_WIDE_BUILD
+#define WRITER __yalibc_format_wide
 #define WRITES(l) ((l) < 2)
 #define MODE(i, l) ((i) < 8 ? (l) == 3 : 2 | !(l))
 #else
-#define WRITER __mica_wide_hook
+#define WRITER __yalibc_wide_hook
 #define WRITES(l) ((l) == 1)
 #define MODE(i, l) ((l) == 3)
 #endif
@@ -44,14 +44,14 @@ static const unsigned char bases[] = { 10, 10, 8, 16, 16, 10, 16 };
 /* The sink and the arguments of the __format call in progress. Held here rather than passed to every
    helper, which keeps the code small; nothing __format calls formats again, so one call at a time is
    all there is. */
-static __MICA_SINK *sink;
+static __YALIBC_SINK *sink;
 static va_list args;
 
-#ifdef __MICA_WIDE_BUILD
+#ifdef __YALIBC_WIDE_BUILD
 /* c to the sink: put on its stream, or stored while there is room. */
 static void put(wchar_t c)
 {
-    struct __mica_wsink *s = sink;
+    struct __yalibc_wsink *s = sink;
 
     if (s->file) {
         if (fputwc(c, s->file) == WEOF)
@@ -82,7 +82,7 @@ static void put(char c)
 
     if (!s->room && s->file) {
         s->at -= __SINK_BUFFER;
-        __mica_put(s->file, s->at, __SINK_BUFFER);
+        __yalibc_put(s->file, s->at, __SINK_BUFFER);
         s->room = __SINK_BUFFER;
     }
     if (s->room) {
@@ -104,7 +104,7 @@ static void put_n(const char *p, int n, int step)
 #endif
 
 /* The index of c in the string set, or of the set's NUL when c is not in it (a NUL c among them). */
-static int find(const char *set, __MICA_CHAR c)
+static int find(const char *set, __YALIBC_CHAR c)
 {
     int i = 0;
 
@@ -133,7 +133,7 @@ static const char *ptr_arg(void)
 
 /* A width or a precision at *f — a decimal number, or * and the next argument — and *f moved past
    it. */
-static int field(const __MICA_CHAR **f)
+static int field(const __YALIBC_CHAR **f)
 {
     int n = 0;
 
@@ -146,7 +146,7 @@ static int field(const __MICA_CHAR **f)
     return n;
 }
 
-int __MICA_FORMAT(__MICA_SINK *s, const __MICA_CHAR *f, va_list ap)
+int __YALIBC_FORMAT(__YALIBC_SINK *s, const __YALIBC_CHAR *f, va_list ap)
 {
     /* Room for the 22 octal digits of the largest unsigned long long. */
     char digits[22];
@@ -155,7 +155,7 @@ int __MICA_FORMAT(__MICA_SINK *s, const __MICA_CHAR *f, va_list ap)
     sink = s;
     va_copy(args, ap);
     for (; *f; f++) {
-        const __MICA_CHAR *spec = f;
+        const __YALIBC_CHAR *spec = f;
         const char *body = digits;
         const char *prefix = lead;
         int width, prec = -1, len = 1, pre = 0, zeros = 0, pad, i;
@@ -165,8 +165,8 @@ int __MICA_FORMAT(__MICA_SINK *s, const __MICA_CHAR *f, va_list ap)
 #endif
         unsigned long lv;
         unsigned long long v;
-        __mica_conv *hook;
-        __MICA_CHAR c = *f;
+        __yalibc_conv *hook;
+        __YALIBC_CHAR c = *f;
 
         if (c != '%') {
             put(c);
@@ -213,7 +213,7 @@ int __MICA_FORMAT(__MICA_SINK *s, const __MICA_CHAR *f, va_list ap)
            (WRITER). Either answers 0, or INT_MIN for an encoding error, which leaves the count
            negative. */
         i = find("aAeEfFgGcs", c);
-        hook = i < 8 ? (l != 2 && f[-1] != 'h' ? __mica_float_hook : 0) : i < 10 && WRITES(l) ? WRITER : 0;
+        hook = i < 8 ? (l != 2 && f[-1] != 'h' ? __yalibc_float_hook : 0) : i < 10 && WRITES(l) ? WRITER : 0;
         if (hook) {
             s->count |= hook(c, flags, width, prec, &args, MODE(i, l), put_n);
             continue;
@@ -285,7 +285,7 @@ int __MICA_FORMAT(__MICA_SINK *s, const __MICA_CHAR *f, va_list ap)
             if (flags & ALT && base == 8 && !zeros)
                 zeros = 1;
         }
-#ifndef __MICA_WIDE_BUILD
+#ifndef __YALIBC_WIDE_BUILD
         else if (c == 'c')
             digits[0] = (char)arg();
         else if (c == 's') {
@@ -301,7 +301,7 @@ int __MICA_FORMAT(__MICA_SINK *s, const __MICA_CHAR *f, va_list ap)
         else {
             if (!c)
                 f--;
-#ifdef __MICA_WIDE_BUILD
+#ifdef __YALIBC_WIDE_BUILD
             put_n((const char *)spec, (int)(f - spec) + 1, 2);
             continue;
 #else

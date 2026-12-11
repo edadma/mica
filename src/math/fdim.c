@@ -6,14 +6,14 @@
 
 double fdim(double x, double y)
 {
-    union __mica_dbits v;
+    union __yalibc_dbits v;
 
     if (x != x || y != y)
         return x + y;
     if (!(x > y))
         return 0.0;
     v.d = x - y;
-    if (__MICA_DFIELD(v.u) == 0x7FF && x - x == 0 && y - y == 0)
+    if (__YALIBC_DFIELD(v.u) == 0x7FF && x - x == 0 && y - y == 0)
         errno = ERANGE;
     return v.d;
 }

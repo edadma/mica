@@ -4,8 +4,8 @@
 
 int tss_set(tss_t key, void *val)
 {
-    if (key >= __MICA_TSS_KEYS || !(__mica_tss.used >> key & 1))
+    if (key >= __YALIBC_TSS_KEYS || !(__yalibc_tss.used >> key & 1))
         return thrd_error;
-    __mica_tss.values[key] = val;
+    __yalibc_tss.values[key] = val;
     return thrd_success;
 }

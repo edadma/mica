@@ -3,7 +3,7 @@
    last call stopped and round again, that an exclusive create (O_CREAT | O_EXCL) makes, so it is never
    a file that was already there; the stream is then fopen's. Answers the stream, or a null pointer
    with errno set: EEXIST when every name is taken, the stub's error for any other refusal, or fopen's.
-   The first call hands fclose and exit the removal through __mica_close_hook, so a program that makes
+   The first call hands fclose and exit the removal through __yalibc_close_hook, so a program that makes
    no temporary file links none of this. */
 #include <errno.h>
 #include "__port.h"
@@ -18,7 +18,7 @@ static void removed(FILE *f)
 {
     char s[L_tmpnam];
 
-    _unlink(__mica_tmpname(s, num[f - __mica_files]));
+    _unlink(__yalibc_tmpname(s, num[f - __yalibc_files]));
 }
 
 FILE *tmpfile(void)
@@ -30,7 +30,7 @@ FILE *tmpfile(void)
     for (i = 0; i < TMP_MAX; i++) {
         if (next == TMP_MAX)
             next = 0;
-        fd = _open(__mica_tmpname(s, next), O_WRONLY | O_CREAT | O_EXCL, 0x180);
+        fd = _open(__yalibc_tmpname(s, next), O_WRONLY | O_CREAT | O_EXCL, 0x180);
         if (fd >= 0) {
             _close(fd);
             f = fopen(s, "wb+");
@@ -38,9 +38,9 @@ FILE *tmpfile(void)
                 _unlink(s);
                 return NULL;
             }
-            num[f - __mica_files] = next++;
-            f->flags |= __MICA_TMP;
-            __mica_close_hook = removed;
+            num[f - __yalibc_files] = next++;
+            f->flags |= __YALIBC_TMP;
+            __yalibc_close_hook = removed;
             errno = e;
             return f;
         }

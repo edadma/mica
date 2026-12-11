@@ -10,11 +10,11 @@
 
 off_t lseek(int fd, off_t offset, int whence)
 {
-    if (fd != (__MICA_SYS_INT)fd) {
+    if (fd != (__YALIBC_SYS_INT)fd) {
         errno = EBADF;
         return -1;
     }
-    if (whence != (__MICA_SYS_INT)whence) {
+    if (whence != (__YALIBC_SYS_INT)whence) {
         errno = EINVAL;
         return -1;
     }

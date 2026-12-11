@@ -1,4 +1,4 @@
-// A program (or a port) defining its own __mica_fstat, the file status hook (README.md § Porting),
+// A program (or a port) defining its own __yalibc_fstat, the file status hook (README.md § Porting),
 // keeps it: fstat calls it once with the fd and the caller's buffer, whatever the fd, and answers 0
 // with what it wrote and errno as it was, or -1 with errno its error number; stat and lstat open the
 // file, call it with the fd they opened, and close it (the next open answers 3), and a file they
@@ -13,7 +13,7 @@
 #include "stat_prelude.h"
 static int called, says, got_fd;
 static struct stat *got_buf;
-int __mica_fstat(int fd, struct stat *st) {
+int __yalibc_fstat(int fd, struct stat *st) {
     called++; got_fd = fd; got_buf = st;
     if (says) return says;
     memset(st, 0, sizeof *st);

@@ -8,7 +8,7 @@
 
 void *tdelete(const void *restrict key, posix_tnode **restrict rootp, int (*compar)(const void *, const void *))
 {
-    struct __mica_tnode **p = (struct __mica_tnode **)rootp, **s, *parent = NULL, *n, *m;
+    struct __yalibc_tnode **p = (struct __yalibc_tnode **)rootp, **s, *parent = NULL, *n, *m;
     int c;
 
     if (!p)

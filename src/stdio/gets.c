@@ -8,8 +8,8 @@ char *gets(char *s)
     char *p = s;
 
     for (;;) {
-        if (!__mica_get(stdin, p, 1)) {
-            if (p == s || stdin->flags & __MICA_ERR)
+        if (!__yalibc_get(stdin, p, 1)) {
+            if (p == s || stdin->flags & __YALIBC_ERR)
                 return NULL;
             break;
         }

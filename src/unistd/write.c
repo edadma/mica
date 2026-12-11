@@ -9,11 +9,11 @@
 
 ssize_t write(int fd, const void *buf, size_t n)
 {
-    if (fd != (__MICA_SYS_INT)fd) {
+    if (fd != (__YALIBC_SYS_INT)fd) {
         errno = EBADF;
         return -1;
     }
-    if (n > (__MICA_SYS_UINT)-1 >> 1)
-        n = (__MICA_SYS_UINT)-1 >> 1;
+    if (n > (__YALIBC_SYS_UINT)-1 >> 1)
+        n = (__YALIBC_SYS_UINT)-1 >> 1;
     return _write(fd, buf, n);
 }

@@ -1,6 +1,6 @@
-# mica
+# yalibc
 
-**mica** is a small C library, a C99 core with C17's headers — `string.h`, `ctype.h`, `stdlib.h` (with C11's `aligned_alloc`, `quick_exit` and `at_quick_exit`), `inttypes.h`, `stdio.h` (streams,
+**yalibc** is a small C library, a C99 core with C17's headers — `string.h`, `ctype.h`, `stdlib.h` (with C11's `aligned_alloc`, `quick_exit` and `at_quick_exit`), `inttypes.h`, `stdio.h` (streams,
 files, temporary files and the `printf` and `scanf` families with exact floating conversions), `math.h` (the exact functions and
 the transcendental ones, each within 1 ulp, the float forms in float arithmetic of their own), `setjmp.h`, `assert.h`, `signal.h`, `locale.h` (the "C" locale), `time.h` (UTC, with a 64-bit `time_t`), `wchar.h` (its wide input and output and the wprintf and wscanf families among it) and `wctype.h` (UTF-8 multibyte characters of the Basic Multilingual Plane, ASCII classified), C11's `uchar.h` (UTF-16 and UTF-32 over the same UTF-8) and the freestanding headers, C11's `stdalign.h` and `stdnoreturn.h` among them, C11's `threads.h` (one thread: a second cannot be started, and the mutexes, condition variables, `call_once` and thread-specific storage serve the one there is),
 with POSIX.1-2024's functions that need no system — `strings.h`, `endian.h`, `arpa/inet.h` with the
@@ -24,17 +24,17 @@ in the Bitty8 repository.
 | `include/sys/`, `include/netinet/`, `include/arpa/` | POSIX's `sys/socket.h`, `netinet/in.h` and `arpa/inet.h`, the parts that need no system, and `sys/stat.h`, a file's status |
 | `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s), `src/threads/` | each header's functions, one to a file, with the internals only that header uses |
 | `src/complex/` | `complex.h`'s functions, each × `f` and `l`, for a compiler with complex types (§ complex.h): not built where the compiler defines `__STDC_NO_COMPLEX__`, as Bitty8's b8cc does |
-| `src/internal/` | what several headers share: `__fp.h`, `__stdio.h`, `__mica_pack.c`, `__mica_unpack.c`, `__mica_fpwork.c` |
+| `src/internal/` | what several headers share: `__fp.h`, `__stdio.h`, `__yalibc_pack.c`, `__yalibc_unpack.c`, `__yalibc_fpwork.c` |
 | `arch/bitty8/` | the Bitty8 port: `include/` (`errno.h`, `fcntl.h`, `setjmp.h`, `sys/b8stubs.h`), `src/__port.h`, `src/*.s` and `src/int32/`, and `tests/`, the port's own tests |
-| `tests/` | mica's own suite: `tests/<area>/<name>.c` and the exact output it must print, with the helpers' headers at the top, and `tests/gen/`, the sysl oracles that compute the expectations of the sweeps and vectors (`tests/README.md`) |
-| `tests/host/` | the host runner, `run.sysl`: the areas holding a `host-links` file, compiled with the host's clang against mica's headers and members and run natively (`tests/README.md` § The host runner) |
+| `tests/` | yalibc's own suite: `tests/<area>/<name>.c` and the exact output it must print, with the helpers' headers at the top, and `tests/gen/`, the sysl oracles that compute the expectations of the sweeps and vectors (`tests/README.md`) |
+| `tests/host/` | the host runner, `run.sysl`: the areas holding a `host-links` file, compiled with the host's clang against yalibc's headers and members and run natively (`tests/README.md` § The host runner) |
 | `tests/complex/` | `complex.h` on the host: every special value of Annex G.6 for `cexp`, `clog`, `csqrt`, what `cpow` = `cexp(y clog x)` implies, `cproj`, `carg`, `cabs` and `conj`, each with its conjugate and × `f`/`l`, the branch cuts with both signed zeros, and the header (`I`, `CMPLX` in static initializers); `cx_acc_*`, the oracle's, hold each function × `f` to D11's bound over ordinary values, the axes, moduli near 1, huge and tiny moduli, `cexp` near overflow and `cpow` to |y log x| of 2^12 |
 | `tests/mathhost/` | the float members on an LP64 host, each result's bits line for line what Bitty8 prints |
 
 The core is plain C99, its headers C17: what C11 added (`_Noreturn` on the functions that do not
 return, `static_assert`, `max_align_t`, `float.h`'s new macros, `aligned_alloc` and the quick exit) is
 declared only to a program read as C11 or later (`__STDC_VERSION__ >= 201112L`), and `gets`, which C11
-removed, only to one read as C99. Every internal name of it begins `__mica_` (`__MICA_` for a macro); a port's
+removed, only to one read as C99. Every internal name of it begins `__yalibc_` (`__YALIBC_` for a macro); a port's
 own names keep its target's prefix. It assumes an 8-bit `char`, two's complement, a 64-bit `long
 long`, IEEE binary64 `double` and binary32 `float` with their bytes least significant first, and works
 with `int` 16 or 32 bits and plain `char` either way.
@@ -47,11 +47,11 @@ with `int` 16 or 32 bits and plain `char` either way.
 `__builtin_complex`: neither part changed, so an infinite, NaN or −0 imaginary part stays as given,
 and each initializes an object of static storage duration), and `creal`, `cimag`, `conj`, `cproj`,
 `carg`, `cabs`, `cexp`, `clog`, `csqrt` and `cpow`, each with its `f` and `l` forms (`long double` is
-binary64, so each `l` function is its `double` one). They are computed from mica's own `math.h`:
+binary64, so each `l` function is its `double` one). They are computed from yalibc's own `math.h`:
 `cabs` is `hypot`, `carg` is `atan2`, and the rest use `exp`, `log`, `log1p`, `sqrt`, `hypot`,
 `atan2`, `cos` and `sin`, and `cpow` the pair kernels beneath them (`src/math/__math.h`). Every special value of Annex G.6 is given exactly, both signed zeros taken
 apart on the branch cuts (the negative real axis for `clog`, `csqrt` and `cpow`: an imaginary part +0
-gives the upper side, −0 the lower). Where G leaves a sign open mica chooses:
+gives the upper side, −0 the lower). Where G leaves a sign open yalibc chooses:
 
 - `cexp(−∞ ± i∞)` is +0 ± i0 and `cexp(−∞ + iNaN)` is +0 + i0;
 - `csqrt(−∞ + iNaN)` is NaN + i∞;
@@ -59,7 +59,7 @@ gives the upper side, −0 the lower). Where G leaves a sign open mica chooses:
   imply: 0^0 is NaN + i0 (`cexp(0 · (−∞ + i0))`), x^0 is 1 ± i0 for a finite nonzero x. A real y
   (imaginary part ±0) multiplies each part of `clog x` alone, so no 0 · ∞ arises there; it equals
   the formula wherever the formula's product meets none. For a finite nonzero x and a finite y the
-  formula is carried as pairs (`__mica_cpow_k.c`), so where a part of x^y is exactly 0 — (−4)^0.5's
+  formula is carried as pairs (`__yalibc_cpow_k.c`), so where a part of x^y is exactly 0 — (−4)^0.5's
   real part — it is 0: +0 for the cosine's part and Im(y log x)'s sign for the sine's, so
   conj x still gives conj(x^y).
 
@@ -67,7 +67,7 @@ Accuracy is D11's: `cabs` and `carg` within 1 ulp (they are `hypot` and `atan2`)
 `clog`, `csqrt` and `cpow` within 4 ulps per part where the part is at least 2^-26 (2^-12 for
 `float`) of the result's modulus, and within 4 ulps of the modulus where it is smaller —
 cancellation makes such a part's own relative error unbounded. `cpow` holds it while |y log x| is
-below 2^12: log x and y log x are carried as pairs to some 2^-66 (`__mica_log_dd`'s), an error that
+below 2^12: log x and y log x are carried as pairs to some 2^-66 (`__yalibc_log_dd`'s), an error that
 |y log x| multiplies, so past that the bound grows with it — the result itself being that
 sensitive to x's and y's last bits. `cpowf` is `cpow`'s pair computation rounded to `float`. The
 oracle `tests/gen/complex.sysl` checks every function against a 320-bit reference
@@ -83,19 +83,19 @@ members are in Bitty8's sysroot or `libc.b8a`. Its tests run on the host (`tests
 A port supplies, as newlib's syscall layer does:
 
 1. **`__port.h`**, the one header of the port's the core includes: the system stubs' declarations and
-   `_open`'s `O_` flags, `__MICA_CONFIG_STREAM_BUFFER` and `__MICA_CONFIG_SINK_BUFFER`, the bytes
-   of the streams' buffers and of printf's sink, and `__MICA_CYCLES_PER_SECOND`, what `_clock` counts
+   `_open`'s `O_` flags, `__YALIBC_CONFIG_STREAM_BUFFER` and `__YALIBC_CONFIG_SINK_BUFFER`, the bytes
+   of the streams' buffers and of printf's sink, and `__YALIBC_CYCLES_PER_SECOND`, what `_clock` counts
    in a second.
 2. **The system stubs** `_read`, `_write`, `_open`, `_close`, `_lseek`, `_isatty`, `_unlink`, `_rename`,
    `_time`, `_clock`, `_exit`, `_abort` and `_sbrk`: a failing one answers −1 with `errno` set
    (`_isatty` answers 0; `_time` and `_clock`, which answer 64-bit values, all ones). The stream
    core calls `_write`, `_read`, `_lseek` and `_close` through pointers set to them statically, which
-   the memory streams replace; `__port.h`'s `__MICA_SYS_INT` and `__MICA_SYS_UINT` name the stubs'
+   the memory streams replace; `__port.h`'s `__YALIBC_SYS_INT` and `__YALIBC_SYS_UINT` name the stubs'
    word types for those pointers. `_exit` takes an `int`, as POSIX's `unistd.h` declares it: it is
    that function itself, and `unistd.h`'s `read`, `write`, `close`, `lseek`, `isatty` and `unlink`
    and `fcntl.h`'s `open` and `creat` are the core's C over the others, as `time.h`'s clocks are over
    `_time` (`CLOCK_REALTIME`, whole seconds) and `_clock` (`CLOCK_MONOTONIC` and
-   `CLOCK_PROCESS_CPUTIME_ID`, the cycles over `__MICA_CYCLES_PER_SECOND`, which is from 2 to
+   `CLOCK_PROCESS_CPUTIME_ID`, the cycles over `__YALIBC_CYCLES_PER_SECOND`, which is from 2 to
    18,446,744,073 so that the nanoseconds are exact).
 3. **`errno.h`**: `errno`, which the stubs store into, and the `E` numbers, `EBADF`, `EDOM`, `EINVAL`,
    `EMFILE`, `ENOMEM`, `ERANGE` and `ESPIPE` among them: every name POSIX.1-2024's `<errno.h>` defines,
@@ -110,23 +110,23 @@ A port supplies, as newlib's syscall layer does:
 A port **may** supply its own member of the same name as one of these, which then takes the core's
 place:
 
-- **`__mica_float_hook`**: the core's refers to the floating formatter, so any program using printf
-  links it; with weak imports, and a compiler that imports `__mica_format_float` into a unit that may
+- **`__yalibc_float_hook`**: the core's refers to the floating formatter, so any program using printf
+  links it; with weak imports, and a compiler that imports `__yalibc_format_float` into a unit that may
   print a floating value, a program printing only integers links none of it.
-- **`__mica_scan_hook`**: the same for the scanf family's floating conversions, `__mica_scan_float`,
-  which a compiler imports into a unit that may read a floating value; **`__mica_wscan_hook`** for the
-  wscanf family's, `__mica_wscan_float`.
-- **`__mica_wide_hook`** and **`__mica_scan_wide_hook`**: the same for the printf family's `%lc` and
-  `%ls` (`__mica_format_wide`) and the scanf family's `%lc`, `%ls` and `%l[` (`__mica_scan_wide`).
-- **`__mica_wait_until`**, the wait `clock_nanosleep`, `nanosleep` and `sleep` make:
-  `int __mica_wait_until(clockid_t clock_id, const struct timespec *until)` returns once `clock_id`,
+- **`__yalibc_scan_hook`**: the same for the scanf family's floating conversions, `__yalibc_scan_float`,
+  which a compiler imports into a unit that may read a floating value; **`__yalibc_wscan_hook`** for the
+  wscanf family's, `__yalibc_wscan_float`.
+- **`__yalibc_wide_hook`** and **`__yalibc_scan_wide_hook`**: the same for the printf family's `%lc` and
+  `%ls` (`__yalibc_format_wide`) and the scanf family's `%lc`, `%ls` and `%l[` (`__yalibc_scan_wide`).
+- **`__yalibc_wait_until`**, the wait `clock_nanosleep`, `nanosleep` and `sleep` make:
+  `int __yalibc_wait_until(clockid_t clock_id, const struct timespec *until)` returns once `clock_id`,
   `CLOCK_REALTIME` or `CLOCK_MONOTONIC`, reads `*until` or later (an absolute time, `tv_sec` 0 or
   more, `tv_nsec` within [0, 1e9); a relative request arrives as the clock's reading plus the
   interval), answering 0, or an error number, which `clock_nanosleep` answers (EINVAL where the clock
   cannot be read). The core's reads `_time` or `_clock` until then, costing the processor the whole
   wait; a port's may be a sleep of its system's or a low-power wait. A program may define its own
   too.
-- **`__mica_fstat`**, the status `fstat`, `stat` and `lstat` give: `int __mica_fstat(int fd, struct
+- **`__yalibc_fstat`**, the status `fstat`, `stat` and `lstat` give: `int __yalibc_fstat(int fd, struct
   stat *st)` writes `*st` with the status of the file open at `fd` and answers 0, or answers an error
   number (EBADF for an fd that is not open) with `*st` untouched; it may change `errno`, which `fstat`
   restores on success and sets to the error number on failure. The core's learns what `_isatty` and
@@ -134,15 +134,15 @@ place:
   regular file whose size is the offset of its end, the offset set back where it was — and gives
   fixed values for what they cannot (times 0, `st_nlink` 1, ids 0, mode 0644 for a file); a port
   whose system keeps its files' status supplies its own. A program may define its own too.
-- **The inner loops** `__mica_halve12`, `__mica_quadruple` (printf's) and `__mica_big_mul10`,
-  `__mica_big_mul125`, `__mica_big_sub`, `__mica_big_half` (strtod's), over the structs of
+- **The inner loops** `__yalibc_halve12`, `__yalibc_quadruple` (printf's) and `__yalibc_big_mul10`,
+  `__yalibc_big_mul125`, `__yalibc_big_sub`, `__yalibc_big_half` (strtod's), over the structs of
   `src/internal/__fp.h`.
 
 Bitty8's port supplies all of these, the hooks through weak imports and the loops in assembly.
 
-`src/stdio/__format.c`, `__mica_scan.c` and `__mica_scan_float.c` and `src/time/strftime.c` are each
-**built twice**: as they stand, the narrow functions, and with `__MICA_WIDE_BUILD` defined, the wide
-ones (`__mica_wformat`, `__mica_wscan`, `__mica_wscan_float`, `wcsftime`), each a member of its own
+`src/stdio/__format.c`, `__yalibc_scan.c` and `__yalibc_scan_float.c` and `src/time/strftime.c` are each
+**built twice**: as they stand, the narrow functions, and with `__YALIBC_WIDE_BUILD` defined, the wide
+ones (`__yalibc_wformat`, `__yalibc_wscan`, `__yalibc_wscan_float`, `wcsftime`), each a member of its own
 (`docs/libc.md` § Porting). The
 `portable` build is the library with none of the optional ones — the core's own C in their place — and
 printf's and strtod's hardest programs, and the port's inner loops, name it in a `.build` file and are
@@ -150,7 +150,7 @@ held to the same output over it (`tests/README.md`).
 
 **A port runs `tests/` and its own `arch/<port>/tests/`** with a runner of its own (`tests/README.md`
 gives the format): it compiles each program under its own name with `tests/` on the include path,
-links it against mica, runs it at each configuration its toolchain builds — in a root directory of
+links it against yalibc, runs it at each configuration its toolchain builds — in a root directory of
 its own where the test gives files — and compares what it writes on stdout and stderr, the status it
 exits with and the files it leaves against the files beside it. The expectations of the sweeps and
 vectors are computed by the oracles in `tests/gen/` and committed, so a port needs no sysl to run
@@ -167,16 +167,16 @@ added here is named there in the same change (`docs/libc.md` § Porting).
 
 ## Provenance
 
-mica is original work but for the files below, which are adapted from
+yalibc is original work but for the files below, which are adapted from
 [PDCLib](https://github.com/DevSolar/pdclib), the Public Domain C Library by Martin Baute and
 contributors, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (its
 `COPYING.CC0`), at commit `38b588d2f97ca5346ebebfd01f05f318ef116692` (PDCLib has no tags). CC0 asks
 for no credit; each file gives it anyway, naming the upstream file and the commit. Nothing was taken
 from PDCLib's third-party parts (dlmalloc, the IANA tzcode). Each adapted function was checked against
-C99 and fitted to mica's conventions; where the upstream code was wrong for C99 or a poor fit for an
-8-bit target, mica's is its own (`docs/libc.md` § Signals says where `abort` departs from PDCLib's).
+C99 and fitted to yalibc's conventions; where the upstream code was wrong for C99 or a poor fit for an
+8-bit target, yalibc's is its own (`docs/libc.md` § Signals says where `abort` departs from PDCLib's).
 
-| mica file | from PDCLib |
+| yalibc file | from PDCLib |
 | --- | --- |
 | `src/string/memchr.c` | `functions/string/memchr.c` |
 | `src/string/strncat.c` | `functions/string/strncat.c` |
@@ -194,13 +194,13 @@ C99 and fitted to mica's conventions; where the upstream code was wrong for C99 
 | `tests/c99small/` | the TEST sections of the files above |
 
 `strtok`, `isblank`, `iscntrl`, `isgraph`, `isprint`, `_Exit`, `getenv`, `system`, `abort`,
-`setlocale` and `localeconv` are mica's own: PDCLib's `strtok` goes through its bounds-checked
+`setlocale` and `localeconv` are yalibc's own: PDCLib's `strtok` goes through its bounds-checked
 `strtok_s` core, its `ctype.h` through a locale table, its `_Exit` flushes, its `getenv` and `system`
 reach a POSIX host, its `abort` calls `exit`, and its `setlocale` loads locale files.
 
 The rest of `stdio.h` — the scanf family's core, its scan list's membership test (which was adapted
 from PDCLib's `IN_SCANSET` until the core was written over both character widths), its floating
-conversions, its six entry points, `gets`, `freopen`, `tmpnam` and `tmpfile` — is mica's own.
+conversions, its six entry points, `gets`, `freopen`, `tmpnam` and `tmpfile` — is yalibc's own.
 PDCLib's `_PDCLIB_scan`
 has no floating conversions, and against C99 its `%%` skips no white space, a `%c` that meets the end
 before its width is counted as assigned, `%n` stores an `int` whatever its length modifier, a sign or
@@ -208,16 +208,16 @@ before its width is counted as assigned, `%n` stores an `int` whatever its lengt
 runs past the format. Its `tmpnam` makes and removes a file to find a name, using `tmpfile`'s answer
 unchecked, a null pointer when no file can be made; the example `tmpfile` loops for ever when an open
 fails for any reason but an existing file; `gets` it does not have (C11 removed it); and its `freopen`
-works through a `FILE` structure mica's is not.
+works through a `FILE` structure yalibc's is not.
 
-`time.h` is mica's own, every file of it, written from C99 alone: nothing is taken from PDCLib,
+`time.h` is yalibc's own, every file of it, written from C99 alone: nothing is taken from PDCLib,
 whose time functions are largely the IANA tzcode, nor from anywhere else. So are the multibyte and
 wide characters — `stdlib.h`'s multibyte functions, `wchar.h` and `wctype.h` — every file of them
-written from C99 alone, the numeric conversions through mica's own `strtol` and `strtod` cores, the
-wprintf and wscanf families through mica's own printf and scanf cores compiled a second time over
+written from C99 alone, the numeric conversions through yalibc's own `strtol` and `strtod` cores, the
+wprintf and wscanf families through yalibc's own printf and scanf cores compiled a second time over
 `wchar_t`, and `wcsftime` its own `strftime` compiled so.
 
-POSIX.1-2024's functions are mica's own, every file of them, written from POSIX.1-2024, RFC 4291 and
+POSIX.1-2024's functions are yalibc's own, every file of them, written from POSIX.1-2024, RFC 4291 and
 RFC 5952 alone: the string functions and `strings.h`, the environment, `rand_r` and the `drand48`
 family, `posix_memalign`, `reallocarray`, `qsort_r`, `getline` and `getdelim`, `asprintf` and
 `vasprintf`, the memory streams, `endian.h`, `arpa/inet.h` with `netinet/in.h` and
@@ -225,17 +225,17 @@ family, `posix_memalign`, `reallocarray`, `qsort_r`, `getline` and `getdelim`, `
 the comparison of matches they share), `unistd.h`'s `getopt`, `read`, `write`, `close`, `lseek`,
 `isatty`, `unlink` and `sleep`, `fcntl.h` with `open` and `creat`, `stdio.h`'s `fileno` and
 `fdopen`, and `time.h`'s `gmtime_r`, `localtime_r`, `strptime`, C23's `timegm`, the clocks and
-sleeps with their wait, `__mica_wait_until`, C17's `timespec_get`, and `sys/stat.h` with `fstat`,
-`stat`, `lstat` and the status they share, `__mica_fstat`. Nothing is taken from PDCLib or
+sleeps with their wait, `__yalibc_wait_until`, C17's `timespec_get`, and `sys/stat.h` with `fstat`,
+`stat`, `lstat` and the status they share, `__yalibc_fstat`. Nothing is taken from PDCLib or
 any other library.
 
-C11's additions are mica's own, written from C11 (N1570) and C17's defect resolutions alone:
+C11's additions are yalibc's own, written from C11 (N1570) and C17's defect resolutions alone:
 `stdalign.h`, `stdnoreturn.h`, `assert.h`'s `static_assert`, `stddef.h`'s `max_align_t`, `float.h`'s
 nine new macros, `fopen`'s and `freopen`'s exclusive `x` modes, `aligned_alloc`, `at_quick_exit` and
 `quick_exit`, the `_Noreturn` on the functions that do not return, `uchar.h` — `mbrtoc16`,
 `c16rtomb`, `mbrtoc32` and `c32rtomb` over `wchar.h`'s `mbrtowc` and `wcrtomb`, `c16rtomb` holding a
 high surrogate as DR 488 reads §7.28.1.2 — and `threads.h`, its 25 functions over the one thread a
-program has and the table of thread-specific storage they share, `__mica_tss`.
+program has and the table of thread-specific storage they share, `__yalibc_tss`.
 
 ## License
 

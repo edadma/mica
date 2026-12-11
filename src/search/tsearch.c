@@ -7,7 +7,7 @@
 
 posix_tnode *tsearch(const void *key, posix_tnode **rootp, int (*compar)(const void *, const void *))
 {
-    struct __mica_tnode **p = (struct __mica_tnode **)rootp, *n;
+    struct __yalibc_tnode **p = (struct __yalibc_tnode **)rootp, *n;
     int c;
 
     if (!p)

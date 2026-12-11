@@ -4,5 +4,5 @@
 
 long lrand48(void)
 {
-    return nrand48(__mica_rand48_x);
+    return nrand48(__yalibc_rand48_x);
 }

@@ -6,28 +6,28 @@
 #include "__port.h"
 #include "__heap.h"
 
-size_t *__mica_heap_end;
+size_t *__yalibc_heap_end;
 
 /* The first block's header. */
 static size_t *heap_start;
 
-void __mica_absorb(size_t *h)
+void __yalibc_absorb(size_t *h)
 {
     size_t *n;
 
-    while ((n = __MICA_NEXT(h)) != __mica_heap_end && !(*n & __MICA_USED))
+    while ((n = __YALIBC_NEXT(h)) != __yalibc_heap_end && !(*n & __YALIBC_USED))
         *h += *n;
 }
 
-void __mica_take(size_t *h, size_t need)
+void __yalibc_take(size_t *h, size_t need)
 {
-    size_t rest = (*h & ~__MICA_USED) - need;
+    size_t rest = (*h & ~__YALIBC_USED) - need;
 
     if (rest) {
         *(size_t *)((char *)h + need) = rest;
         *h = need;
     }
-    *h |= __MICA_USED;
+    *h |= __YALIBC_USED;
 }
 
 /* The break moved up by incr bytes, all of it or none. _sbrk takes an int, so a move past 0x7FFF
@@ -51,13 +51,13 @@ void *malloc(size_t n)
 {
     size_t need, *h, *top = NULL;
 
-    if (n > __MICA_MOST) {
+    if (n > __YALIBC_MOST) {
         errno = ENOMEM;
         return NULL;
     }
     need = (n + 3) & ~1u;
 
-    if (!__mica_heap_end) {
+    if (!__yalibc_heap_end) {
         char *b = _sbrk(0);
 
         if ((size_t)b & 1) {
@@ -65,17 +65,17 @@ void *malloc(size_t n)
                 return NULL;
             b++;
         }
-        heap_start = __mica_heap_end = (size_t *)b;
+        heap_start = __yalibc_heap_end = (size_t *)b;
     }
 
     /* After the walk, top is the last block when it is free: it has absorbed every free block
        after it, so it ends at the break. */
-    for (h = heap_start; h != __mica_heap_end; h = __MICA_NEXT(h)) {
+    for (h = heap_start; h != __yalibc_heap_end; h = __YALIBC_NEXT(h)) {
         top = NULL;
-        if (!(*h & __MICA_USED)) {
-            __mica_absorb(h);
+        if (!(*h & __YALIBC_USED)) {
+            __yalibc_absorb(h);
             if (*h >= need) {
-                __mica_take(h, need);
+                __yalibc_take(h, need);
                 return h + 1;
             }
             top = h;
@@ -83,10 +83,10 @@ void *malloc(size_t n)
     }
 
     if (!top)
-        top = __mica_heap_end;
-    if (!grow(need - (top == __mica_heap_end ? 0 : *top)))
+        top = __yalibc_heap_end;
+    if (!grow(need - (top == __yalibc_heap_end ? 0 : *top)))
         return NULL;
-    *top = need | __MICA_USED;
-    __mica_heap_end = (size_t *)((char *)top + need);
+    *top = need | __YALIBC_USED;
+    __yalibc_heap_end = (size_t *)((char *)top + need);
     return top + 1;
 }

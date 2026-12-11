@@ -10,13 +10,13 @@ wchar_t *fgetws(wchar_t *restrict s, int n, FILE *restrict f)
     wchar_t *p = s;
     wint_t c;
 
-    if (n <= 0 || __mica_wide(f))
+    if (n <= 0 || __yalibc_wide(f))
         return NULL;
-    __MICA_WIDE_END(f);
+    __YALIBC_WIDE_END(f);
     while (--n) {
         c = fgetwc(f);
         if (c == WEOF) {
-            if (p == s || f->flags & __MICA_ERR)
+            if (p == s || f->flags & __YALIBC_ERR)
                 return NULL;
             break;
         }

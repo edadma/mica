@@ -8,7 +8,7 @@
 
 double atanh(double x)
 {
-    union __mica_dbits v;
+    union __yalibc_dbits v;
     double a, r;
 
     if (x != x)
@@ -16,7 +16,7 @@ double atanh(double x)
     a = x < 0 ? -x : x;
     if (a > 1) {
         errno = EDOM;
-        v.u = __MICA_DNAN;
+        v.u = __YALIBC_DNAN;
         return v.d;
     }
     if (a == 1) {
@@ -24,7 +24,7 @@ double atanh(double x)
         return x < 0 ? -HUGE_VAL : HUGE_VAL;
     }
     if (a < 0x1p-28)
-        return __mica_tiny(x);
+        return __yalibc_tiny(x);
     if (a < 0.5)
         r = 0.5 * log1p(2 * a + 2 * a * a / (1 - a));
     else

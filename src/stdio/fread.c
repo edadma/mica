@@ -7,5 +7,5 @@ size_t fread(void *ptr, size_t size, size_t nmemb, FILE *f)
 {
     if (!size || !nmemb)
         return 0;
-    return __mica_get(f, ptr, size * nmemb) / size;
+    return __yalibc_get(f, ptr, size * nmemb) / size;
 }

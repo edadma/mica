@@ -6,7 +6,7 @@
    itself, cexp((y + i0) · clog x), which it is to equal wherever the product meets no 0 · ∞; where it
    does (0^2, 0^-1, ∞^2, (∞ + i)^0.5) the formula's 0 · ∞ is a NaN the shortcut never makes. With a
    complex y the function is that formula. For a finite nonzero x and a finite y cpow carries the
-   formula as pairs (__mica_cpow_k), so it agrees with the formula in double where a part of that is
+   formula as pairs (__yalibc_cpow_k), so it agrees with the formula in double where a part of that is
    a zero, a NaN or an infinity exactly, and elsewhere within 2^-40 of its modulus — the formula's own
    error — which makes (-4)^0.5's real part a zero where the formula's is 1.2e-16, and a part that
    is a multiple of π/2 from the axis exactly 0, +0 for the cosine's and the sign of Im(y log x) for

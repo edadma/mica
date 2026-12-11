@@ -60,35 +60,35 @@ struct ipv6_mreq {
 extern const struct in6_addr in6addr_any;
 extern const struct in6_addr in6addr_loopback;
 
-/* Whether the AF_INET6 address at a is of the kind `what` names, one of the __MICA_IN6_ numbers;
+/* Whether the AF_INET6 address at a is of the kind `what` names, one of the __YALIBC_IN6_ numbers;
    answers 1 or 0. The IN6_IS_ADDR_ tests are calls of it, each reading its argument once. */
-int __mica_in6_is(const struct in6_addr *a, int what);
+int __yalibc_in6_is(const struct in6_addr *a, int what);
 
-#define __MICA_IN6_UNSPECIFIED 0
-#define __MICA_IN6_LOOPBACK 1
-#define __MICA_IN6_MULTICAST 2
-#define __MICA_IN6_LINKLOCAL 3
-#define __MICA_IN6_SITELOCAL 4
-#define __MICA_IN6_V4MAPPED 5
-#define __MICA_IN6_V4COMPAT 6
-#define __MICA_IN6_MC_NODELOCAL 7
-#define __MICA_IN6_MC_LINKLOCAL 8
-#define __MICA_IN6_MC_SITELOCAL 9
-#define __MICA_IN6_MC_ORGLOCAL 10
-#define __MICA_IN6_MC_GLOBAL 11
+#define __YALIBC_IN6_UNSPECIFIED 0
+#define __YALIBC_IN6_LOOPBACK 1
+#define __YALIBC_IN6_MULTICAST 2
+#define __YALIBC_IN6_LINKLOCAL 3
+#define __YALIBC_IN6_SITELOCAL 4
+#define __YALIBC_IN6_V4MAPPED 5
+#define __YALIBC_IN6_V4COMPAT 6
+#define __YALIBC_IN6_MC_NODELOCAL 7
+#define __YALIBC_IN6_MC_LINKLOCAL 8
+#define __YALIBC_IN6_MC_SITELOCAL 9
+#define __YALIBC_IN6_MC_ORGLOCAL 10
+#define __YALIBC_IN6_MC_GLOBAL 11
 
-#define IN6_IS_ADDR_UNSPECIFIED(a) __mica_in6_is(a, __MICA_IN6_UNSPECIFIED)
-#define IN6_IS_ADDR_LOOPBACK(a) __mica_in6_is(a, __MICA_IN6_LOOPBACK)
-#define IN6_IS_ADDR_MULTICAST(a) __mica_in6_is(a, __MICA_IN6_MULTICAST)
-#define IN6_IS_ADDR_LINKLOCAL(a) __mica_in6_is(a, __MICA_IN6_LINKLOCAL)
-#define IN6_IS_ADDR_SITELOCAL(a) __mica_in6_is(a, __MICA_IN6_SITELOCAL)
-#define IN6_IS_ADDR_V4MAPPED(a) __mica_in6_is(a, __MICA_IN6_V4MAPPED)
-#define IN6_IS_ADDR_V4COMPAT(a) __mica_in6_is(a, __MICA_IN6_V4COMPAT)
-#define IN6_IS_ADDR_MC_NODELOCAL(a) __mica_in6_is(a, __MICA_IN6_MC_NODELOCAL)
-#define IN6_IS_ADDR_MC_LINKLOCAL(a) __mica_in6_is(a, __MICA_IN6_MC_LINKLOCAL)
-#define IN6_IS_ADDR_MC_SITELOCAL(a) __mica_in6_is(a, __MICA_IN6_MC_SITELOCAL)
-#define IN6_IS_ADDR_MC_ORGLOCAL(a) __mica_in6_is(a, __MICA_IN6_MC_ORGLOCAL)
-#define IN6_IS_ADDR_MC_GLOBAL(a) __mica_in6_is(a, __MICA_IN6_MC_GLOBAL)
+#define IN6_IS_ADDR_UNSPECIFIED(a) __yalibc_in6_is(a, __YALIBC_IN6_UNSPECIFIED)
+#define IN6_IS_ADDR_LOOPBACK(a) __yalibc_in6_is(a, __YALIBC_IN6_LOOPBACK)
+#define IN6_IS_ADDR_MULTICAST(a) __yalibc_in6_is(a, __YALIBC_IN6_MULTICAST)
+#define IN6_IS_ADDR_LINKLOCAL(a) __yalibc_in6_is(a, __YALIBC_IN6_LINKLOCAL)
+#define IN6_IS_ADDR_SITELOCAL(a) __yalibc_in6_is(a, __YALIBC_IN6_SITELOCAL)
+#define IN6_IS_ADDR_V4MAPPED(a) __yalibc_in6_is(a, __YALIBC_IN6_V4MAPPED)
+#define IN6_IS_ADDR_V4COMPAT(a) __yalibc_in6_is(a, __YALIBC_IN6_V4COMPAT)
+#define IN6_IS_ADDR_MC_NODELOCAL(a) __yalibc_in6_is(a, __YALIBC_IN6_MC_NODELOCAL)
+#define IN6_IS_ADDR_MC_LINKLOCAL(a) __yalibc_in6_is(a, __YALIBC_IN6_MC_LINKLOCAL)
+#define IN6_IS_ADDR_MC_SITELOCAL(a) __yalibc_in6_is(a, __YALIBC_IN6_MC_SITELOCAL)
+#define IN6_IS_ADDR_MC_ORGLOCAL(a) __yalibc_in6_is(a, __YALIBC_IN6_MC_ORGLOCAL)
+#define IN6_IS_ADDR_MC_GLOBAL(a) __yalibc_in6_is(a, __YALIBC_IN6_MC_GLOBAL)
 
 /* Host to network byte order and back: the network's is most significant first, Bitty8's least. */
 uint32_t htonl(uint32_t hostlong);

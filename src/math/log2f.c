@@ -1,4 +1,4 @@
-/* log2f: the base-2 logarithm (C99 §7.12.6.10, F.9.3.10): the pair of __mica_logf_k times 1/log 2 as a
+/* log2f: the base-2 logarithm (C99 §7.12.6.10, F.9.3.10): the pair of __yalibc_logf_k times 1/log 2 as a
    pair, the leading product exact, so log2 of a power of two is exact. Special values as logf's
    (docs/libc.md § The float forms). */
 #include <math.h>
@@ -10,7 +10,7 @@
 
 float log2f(float x)
 {
-    struct __mica_ff r, p;
+    struct __yalibc_ff r, p;
 
     if (x != x || x == HUGE_VALF)
         return x + x;
@@ -22,7 +22,7 @@ float log2f(float x)
         errno = EDOM;
         return NAN;
     }
-    r = __mica_logf_k(x, 0.0f);
-    p = __mica_mul_ff(r.hi, K1);
+    r = __yalibc_logf_k(x, 0.0f);
+    p = __yalibc_mul_ff(r.hi, K1);
     return p.hi + (p.lo + (r.hi * K2 + r.lo * K1));
 }

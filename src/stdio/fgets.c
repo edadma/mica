@@ -10,8 +10,8 @@ char *fgets(char *s, int n, FILE *f)
     if (n <= 0)
         return NULL;
     while (--n) {
-        if (!__mica_get(f, p, 1)) {
-            if (p == s || f->flags & __MICA_ERR)
+        if (!__yalibc_get(f, p, 1)) {
+            if (p == s || f->flags & __YALIBC_ERR)
                 return NULL;
             break;
         }

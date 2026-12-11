@@ -8,14 +8,14 @@
 
 int ilogbf(float x)
 {
-    union __mica_fbits v;
+    union __yalibc_fbits v;
     int e;
 
     v.f = x;
-    if (!(v.u << 1) || __MICA_FFIELD(v) == 255) {
+    if (!(v.u << 1) || __YALIBC_FFIELD(v) == 255) {
         errno = EDOM;
         return !(v.u << 1) ? FP_ILOGB0 : x != x ? FP_ILOGBNAN : INT_MAX;
     }
-    __mica_unpackf(x, &e);
+    __yalibc_unpackf(x, &e);
     return e + 23;
 }

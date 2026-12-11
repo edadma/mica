@@ -12,11 +12,11 @@ void (*signal(int sig, void (*func)(int)))(int)
 {
     void (*old)(int);
 
-    if (!__MICA_IS_SIGNAL(sig) || func == SIG_ERR) {
+    if (!__YALIBC_IS_SIGNAL(sig) || func == SIG_ERR) {
         errno = EINVAL;
         return SIG_ERR;
     }
-    old = __mica_signal_handlers[sig];
-    __mica_signal_handlers[sig] = func;
+    old = __yalibc_signal_handlers[sig];
+    __yalibc_signal_handlers[sig] = func;
     return old;
 }

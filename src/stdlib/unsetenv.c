@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-char **__mica_env_find(const char *name, size_t n);
+char **__yalibc_env_find(const char *name, size_t n);
 
 int unsetenv(const char *name)
 {
@@ -16,7 +16,7 @@ int unsetenv(const char *name)
         errno = EINVAL;
         return -1;
     }
-    while ((e = __mica_env_find(name, n))) {
+    while ((e = __yalibc_env_find(name, n))) {
         free(*e);
         do
             e[0] = e[1];

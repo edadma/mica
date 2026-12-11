@@ -44,7 +44,7 @@ LONG(LONG_MIN); LONG(LONG_MAX); ULONG(ULONG_MAX);
 SAME(INT32_MIN, -2147483647L - 1); SAME(INT32_MAX, 2147483647L); SAME(UINT32_MAX, 4294967295ul);
 LONG(INT32_MIN); LONG(INT32_MAX); ULONG(UINT32_MAX);
 void types(void) {
-    TYPE(va_list, __mica_va_list) TYPE(int8_t, signed char) TYPE(uint8_t, unsigned char) TYPE(int16_t, int)
+    TYPE(va_list, __yalibc_va_list) TYPE(int8_t, signed char) TYPE(uint8_t, unsigned char) TYPE(int16_t, int)
     TYPE(uint16_t, unsigned int) TYPE(intptr_t, int) TYPE(uintptr_t, unsigned int) TYPE(size_t, unsigned int)
     TYPE(ptrdiff_t, int) TYPE(bool, _Bool) TYPE(int32_t, long) TYPE(uint32_t, unsigned long)
 }

@@ -6,5 +6,5 @@ static struct tm tm;
 
 struct tm *gmtime(const time_t *timer)
 {
-    return __mica_tm(*timer, &tm) ? NULL : &tm;
+    return __yalibc_tm(*timer, &tm) ? NULL : &tm;
 }

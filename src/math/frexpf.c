@@ -5,16 +5,16 @@
 
 float frexpf(float x, int *e)
 {
-    union __mica_fbits v;
-    __mica_u32 m;
+    union __yalibc_fbits v;
+    __yalibc_u32 m;
     int k;
 
     v.f = x;
     *e = 0;
-    if (!(v.u << 1) || __MICA_FFIELD(v) == 255)
+    if (!(v.u << 1) || __YALIBC_FFIELD(v) == 255)
         return x;
-    m = __mica_unpackf(x, &k);
+    m = __yalibc_unpackf(x, &k);
     *e = k + 24;
-    v.u = (v.u & __MICA_FSIGN) | 0x3F000000 | (m & 0x7FFFFF);
+    v.u = (v.u & __YALIBC_FSIGN) | 0x3F000000 | (m & 0x7FFFFF);
     return v.f;
 }

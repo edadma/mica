@@ -7,7 +7,7 @@
 
 double nextafter(double x, double y)
 {
-    union __mica_dbits v;
+    union __yalibc_dbits v;
 
     if (x != x || y != y)
         return x + y;
@@ -22,7 +22,7 @@ double nextafter(double x, double y)
         v.u--;
     if (x == 0)
         v.d = y > 0 ? v.d : -v.d;
-    if (__MICA_DFIELD(v.u) == 0x7FF || !__MICA_DFIELD(v.u))
+    if (__YALIBC_DFIELD(v.u) == 0x7FF || !__YALIBC_DFIELD(v.u))
         errno = ERANGE;
     return v.d;
 }

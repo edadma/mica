@@ -4,7 +4,7 @@
 // host clang's C library printed for the same program, captured once into the tables below: its
 // functions here are exact or correctly rounded, so there is one right answer. errno, which the host's
 // library never sets (its math_errhandling is MATH_ERREXCEPT), and the answers C99 leaves to the
-// implementation are held to the text written here (`mth_only`). Run it from mica's root:
+// implementation are held to the text written here (`mth_only`). Run it from yalibc's root:
 // `sysl run tests/gen/math.sysl` (`tests/README.md`).
 import sysl.buf.{Buf, buf}
 import sysl.fs.write_text

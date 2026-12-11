@@ -3,5 +3,5 @@
 
 int ferror(FILE *f)
 {
-    return f->flags & __MICA_ERR;
+    return f->flags & __YALIBC_ERR;
 }

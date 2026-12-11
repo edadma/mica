@@ -2,7 +2,7 @@
 // PTRDIFF_MAX bytes is matched to its last byte, and one a byte longer, whose end no regoff_t can
 // hold, is REG_ESPACE (12). The two longest strings are tried with a 16-bit int alone: with a 32-bit
 // one the library's code leaves the heap too small to hold them on every build. So is "(a){110}" on the
-// state machine alone: its ranks of 110 iterations' histories (src/regex/__mica_re_vm.c) would pass a
+// state machine alone: its ranks of 110 iterations' histories (src/regex/__yalibc_re_vm.c) would pass a
 // 16-bit regoff_t, and it answers REG_ESPACE, which sends regexec's own choice to the backtracker.
 #include "test.h"
 #include "regex_prelude.h"

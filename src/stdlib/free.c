@@ -6,5 +6,5 @@
 void free(void *p)
 {
     if (p)
-        ((size_t *)p)[-1] &= ~__MICA_USED;
+        ((size_t *)p)[-1] &= ~__YALIBC_USED;
 }

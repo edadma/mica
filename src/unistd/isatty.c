@@ -7,7 +7,7 @@
 
 int isatty(int fd)
 {
-    if (fd != (__MICA_SYS_INT)fd) {
+    if (fd != (__YALIBC_SYS_INT)fd) {
         errno = EBADF;
         return 0;
     }

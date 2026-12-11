@@ -1,5 +1,5 @@
 /* log10: the base-10 logarithm (C99 §7.12.6.8, F.9.3.8): m · log10 2 + log z / log 10 for x = z · 2^m,
-   log z by __mica_logk and both products carried as pairs. The special values and errors are log's
+   log z by __yalibc_logk and both products carried as pairs. The special values and errors are log's
    (docs/libc.md § Transcendental functions). */
 #include <math.h>
 #include <errno.h>
@@ -12,8 +12,8 @@
 
 double log10(double x)
 {
-    union __mica_dbits v;
-    struct __mica_dd z, p, q;
+    union __yalibc_dbits v;
+    struct __yalibc_dd z, p, q;
     double s, e;
     int m;
 
@@ -25,12 +25,12 @@ double log10(double x)
     }
     if (x < 0) {
         errno = EDOM;
-        v.u = __MICA_DNAN;
+        v.u = __YALIBC_DNAN;
         return v.d;
     }
-    z = __mica_logk(x, 0, &m);
-    p = __mica_mul_dd(z.hi, INVLN10_HI);
-    q = __mica_mul_dd((double)m, LOG10_2_HI);
-    __MICA_TWO_SUM(s, e, q.hi, p.hi);
+    z = __yalibc_logk(x, 0, &m);
+    p = __yalibc_mul_dd(z.hi, INVLN10_HI);
+    q = __yalibc_mul_dd((double)m, LOG10_2_HI);
+    __YALIBC_TWO_SUM(s, e, q.hi, p.hi);
     return s + ((e + (p.lo + (z.hi * INVLN10_LO + z.lo * INVLN10_HI))) + (q.lo + m * LOG10_2_LO));
 }
