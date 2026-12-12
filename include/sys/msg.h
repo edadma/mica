@@ -1,4 +1,4 @@
-/* POSIX.1-2024's sys/msg.h (README.md § Memory, IPC and asynchronous I/O): XSI message queues,
+/* POSIX.1-2024's sys/msg.h (README.md § Porting): XSI message queues,
    with all of sys/ipc.h. No queue can be made — msgget answers -1 with errno ENOSYS — so no number
    is a queue's identifier: msgctl, msgsnd and msgrcv answer -1 with EINVAL. */
 #ifndef _SYS_MSG_H

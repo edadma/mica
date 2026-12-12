@@ -1,4 +1,4 @@
-/* POSIX.1-2024's aio.h (README.md § Memory, IPC and asynchronous I/O): asynchronous input and
+/* POSIX.1-2024's aio.h (README.md § Porting): asynchronous input and
    output with one thread and no system to queue a request to. aio_read, aio_write and aio_fsync do
    the operation before they return and keep its result in the control block, which aio_error and
    aio_return read; so no operation is ever in progress: aio_suspend returns at once and aio_cancel
