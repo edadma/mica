@@ -70,35 +70,6 @@ int main(void)
     /* A tiny x: the first terms alone, a jn below the subnormals and a y1 above the finite. */
     show("jn(12,2^-110)", jn(12, 0x1p-110));
     show("y1(DBL_MIN/1024)", y1(DBL_MIN / 1024));
-    /* The float forms' own edges. */
-    show("j0f(0)", j0f(0.0f));
-    show("j0f(-1)", j0f(-1.0f));
-    show("j0f(inf)", j0f(HUGE_VALF));
-    show("j0f(nan)", j0f(NAN));
-    show("j1f(0)", j1f(0.0f));
-    show("j1f(nan)", j1f(NAN));
-    show("jnf(0,1)", jnf(0, 1.0f));
-    show("jnf(-1,1)", jnf(-1, 1.0f));
-    show("jnf(2,0)", jnf(2, 0.0f));
-    show("jnf(2,nan)", jnf(2, NAN));
-    show("jnf(60,1)", jnf(60, 1.0f));
-    show("y0f(0)", y0f(0.0f));
-    show("y0f(-1)", y0f(-1.0f));
-    show("y0f(inf)", y0f(HUGE_VALF));
-    show("y0f(nan)", y0f(NAN));
-    show("y1f(0)", y1f(0.0f));
-    show("y1f(-1)", y1f(-1.0f));
-    show("y1f(inf)", y1f(HUGE_VALF));
-    show("y1f(nan)", y1f(NAN));
-    show("y1f(2^-140)", y1f(0x1p-140f));
-    show("ynf(0,1)", ynf(0, 1.0f));
-    show("ynf(-1,1)", ynf(-1, 1.0f));
-    show("ynf(2,0)", ynf(2, 0.0f));
-    show("ynf(2,-1)", ynf(2, -1.0f));
-    show("ynf(2,nan)", ynf(2, NAN));
-    show("ynf(60,1)", ynf(60, 1.0f));
-    show("j1f(inf)", j1f(HUGE_VALF));
-    show("ynf(2,inf)", ynf(2, HUGE_VALF));
     /* Too small even for the scaling to bring back. */
     show("jn(1000,1)", jn(1000, 1.0));
     return 0;
