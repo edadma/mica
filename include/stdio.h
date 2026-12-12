@@ -97,6 +97,7 @@ typedef char *__yalibc_va_list;
 
 int remove(const char *filename);
 int rename(const char *old, const char *new);
+int renameat(int oldfd, const char *old, int newfd, const char *new);
 FILE *tmpfile(void);
 char *tmpnam(char *s);
 FILE *fopen(const char *filename, const char *mode);
@@ -148,6 +149,10 @@ int vsscanf(const char *s, const char *format, __yalibc_va_list arg);
 
 /* POSIX.1-2024's functions of stdio.h that need no system (docs/libc.md § Memory streams, § POSIX
    input and output). */
+int dprintf(int fildes, const char *restrict format, ...);
+int vdprintf(int fildes, const char *restrict format, __yalibc_va_list arg);
+int fseeko(FILE *stream, off_t offset, int whence);
+off_t ftello(FILE *stream);
 ssize_t getdelim(char **restrict lineptr, size_t *restrict n, int delimiter, FILE *restrict stream);
 ssize_t getline(char **restrict lineptr, size_t *restrict n, FILE *restrict stream);
 int asprintf(char **restrict ptr, const char *restrict format, ...);
@@ -158,5 +163,16 @@ FILE *open_memstream(char **bufp, size_t *sizep);
 /* POSIX.1-2024's functions of stdio.h over descriptors (docs/libc.md § Descriptors). */
 int fileno(FILE *stream);
 FILE *fdopen(int fildes, const char *mode);
+
+/* POSIX.1-2024's stream locks and the functions that skip them (docs/libc.md § Stream locks). There
+   is one thread, which always holds every lock: locking does nothing, ftrylockfile answers 0, and
+   each _unlocked function is the function it is named after. */
+void flockfile(FILE *file);
+int ftrylockfile(FILE *file);
+void funlockfile(FILE *file);
+int getc_unlocked(FILE *stream);
+int getchar_unlocked(void);
+int putc_unlocked(int c, FILE *stream);
+int putchar_unlocked(int c);
 
 #endif

@@ -89,7 +89,7 @@ the default (`strtod.sysl` and `printf_float.sysl` mark their hardest programs t
 | `gen/transcend.sysl` | `transcend/` |
 | `gen/small.sysl` | `small/`, each program with a `.build` naming `math-small` |
 | `gen/complex.sysl` | `complex/`'s `cx_acc_` programs: each vector's exact result (binary floating point of 320 bits over `BigInt`), rounded to the type with what is left over, so each program measures its error and holds it to D11's bound (README.md § complex.h) |
-| `gen/rand.sysl` | the `.out` of `stdlib/`'s `rand` and `srand` programs and `posix_stdlib/`'s `rand_r` and 48-bit generator programs |
+| `gen/rand.sysl` | the `.out` of `stdlib/`'s `rand` and `srand` programs and `posix_stdlib/`'s `rand_r`, 48-bit generator and `random` programs (`random`'s sequence is not POSIX's to fix: it is computed there a second way, from the generator's description) |
 
 To regenerate, run the oracle from yalibc's root, `sysl run tests/gen/<oracle>.sysl`, and commit what
 changed: a change to an oracle's tables or code is a change to what the tests expect, and `git diff`

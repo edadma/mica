@@ -367,4 +367,49 @@ long pathconf(const char *path, int name);
 long fpathconf(int fildes, int name);
 size_t confstr(int name, char *buf, size_t len);
 
+/* The environment (docs/libc.md § The environment): an array of "name=value" strings ended by a null
+   pointer, which getenv searches and setenv, unsetenv and putenv change. A program may read it and
+   may point it at an array of its own. */
+extern char **environ;
+
+/* Paths (docs/libc.md § Paths). access, readlink, unlinkat and their *at forms answer over the port's
+   stubs; the working directory, links, directories and ownership have no stub, and each of those
+   answers -1 (getcwd a null pointer) with errno ENOSYS until a port supplies its own. */
+int access(const char *path, int amode);
+int faccessat(int fd, const char *path, int amode, int flag);
+int chdir(const char *path);
+int fchdir(int fildes);
+char *getcwd(char *buf, size_t size);
+int link(const char *path1, const char *path2);
+int linkat(int fd1, const char *path1, int fd2, const char *path2, int flag);
+int symlink(const char *path1, const char *path2);
+int symlinkat(const char *path1, int fd, const char *path2);
+ssize_t readlink(const char *restrict path, char *restrict buf, size_t bufsize);
+ssize_t readlinkat(int fd, const char *restrict path, char *restrict buf, size_t bufsize);
+int rmdir(const char *path);
+int unlinkat(int fd, const char *path, int flag);
+int chown(const char *path, uid_t owner, gid_t group);
+int fchown(int fildes, uid_t owner, gid_t group);
+int lchown(const char *path, uid_t owner, gid_t group);
+int fchownat(int fd, const char *path, uid_t owner, gid_t group, int flag);
+
+/* The rest of the descriptor functions (docs/libc.md § Descriptors): those the stubs serve — pread,
+   pwrite, posix_close — those with nothing to do where one process has every file to itself — fsync,
+   fdatasync, sync, lockf — and those the system cannot serve, which fail: dup, dup2 (but for a
+   descriptor onto itself), dup3, pipe, pipe2, ftruncate, truncate. */
+int dup(int fildes);
+int dup2(int fildes, int fildes2);
+int dup3(int fildes, int fildes2, int flag);
+int pipe(int fildes[2]);
+int pipe2(int fildes[2], int flag);
+ssize_t pread(int fildes, void *buf, size_t nbyte, off_t offset);
+ssize_t pwrite(int fildes, const void *buf, size_t nbyte, off_t offset);
+int ftruncate(int fildes, off_t length);
+int truncate(const char *path, off_t length);
+int fsync(int fildes);
+int fdatasync(int fildes);
+void sync(void);
+int posix_close(int fildes, int flag);
+int lockf(int fildes, int function, off_t size);
+
 #endif

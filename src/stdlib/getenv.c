@@ -1,16 +1,17 @@
 /* getenv: the value of the environment's variable name, or NULL (C99 §7.20.4.5, POSIX.1-2024 getenv,
-   docs/libc.md § The environment). A Bitty8 program starts with no environment; it holds what setenv
-   puts in it: __yalibc_env, null until the first setenv, is an array from malloc of "name=value"
-   strings, each from malloc, ended by a null pointer. A name holding '=' names nothing. */
+   docs/libc.md § The environment). The environment is the array environ points at, "name=value"
+   strings ended by a null pointer: empty when a program starts, then what setenv and putenv put in
+   it or what the program points environ at; a null environ is an empty one. A name holding '='
+   names nothing. */
 #include <stdlib.h>
 #include <string.h>
 
-char **__yalibc_env;
+extern char **environ;
 
 /* The entry of the environment whose name is the n bytes at name, or NULL. */
 char **__yalibc_env_find(const char *name, size_t n)
 {
-    char **e = __yalibc_env;
+    char **e = environ;
 
     if (e)
         for (; *e; e++)

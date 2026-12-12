@@ -1,0 +1,11 @@
+1
+terminal listen -1 ENOTSOCK
+terminal shutdown -1 ENOTSOCK
+terminal sockatmark -1 ENOTTY
+1
+file listen -1 ENOTSOCK
+file shutdown -1 ENOTSOCK
+file sockatmark -1 ENOTTY
+closed listen -1 EBADF
+closed shutdown -1 EBADF
+closed sockatmark -1 EBADF

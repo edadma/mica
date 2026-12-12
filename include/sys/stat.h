@@ -2,8 +2,8 @@
    file's status, struct stat, as fstat, stat and lstat give it, the file types of a mode with Linux's
    values and their tests, and the permission bits, spelled as fcntl.h spells them so the two headers
    can be included together. time.h comes with it, for struct timespec and time_t, as POSIX allows.
-   chmod, fchmod, mkdir, mkfifo, mknod, umask, futimens, utimensat and the *at forms are not declared:
-   no stub serves them. */
+   chmod, fchmod, mkdir, mkfifo, mknod, futimens, utimensat and their *at forms are declared and fail
+   with ENOSYS, no stub serving them; fstatat is stat or lstat by a directory descriptor. */
 #ifndef _SYS_STAT_H
 #define _SYS_STAT_H
 
@@ -131,5 +131,25 @@ struct stat {
 int fstat(int fildes, struct stat *buf);
 int stat(const char *restrict path, struct stat *restrict buf);
 int lstat(const char *restrict path, struct stat *restrict buf);
+
+/* fstatat is stat or lstat by a directory descriptor. The rest change a mode, make a directory, a FIFO
+   or a special file, or set a file's times: no stub does, and each answers -1 with errno ENOSYS until
+   a port supplies its own (docs/libc.md § Paths). */
+int fstatat(int fd, const char *restrict path, struct stat *restrict buf, int flag);
+int chmod(const char *path, mode_t mode);
+int fchmod(int fildes, mode_t mode);
+int fchmodat(int fd, const char *path, mode_t mode, int flag);
+int mkdir(const char *path, mode_t mode);
+int mkdirat(int fd, const char *path, mode_t mode);
+int mkfifo(const char *path, mode_t mode);
+int mkfifoat(int fd, const char *path, mode_t mode);
+int mknod(const char *path, mode_t mode, dev_t dev);
+int mknodat(int fd, const char *path, mode_t mode, dev_t dev);
+int utimensat(int fd, const char *path, const struct timespec times[2], int flag);
+int futimens(int fildes, const struct timespec times[2]);
+
+/* The file mode creation mask, which the library keeps itself: open and creat take its bits off the
+   mode of a file they create (docs/libc.md § Descriptors). */
+mode_t umask(mode_t cmask);
 
 #endif

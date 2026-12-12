@@ -1,7 +1,7 @@
-/* POSIX.1-2024's fcntl.h on the host: open and creat over the _open stub, every constant and type the
-   page names, and the permission bits of a file's mode. The O_ flags the _open stub honours
-   (O_RDONLY to O_EXCL) have the bits sys/host_sys.h gives them; the rest take bits above them, each
-   its own. */
+/* POSIX.1-2024's fcntl.h on the host: open, creat and openat over the _open stub, fcntl,
+   posix_fadvise and posix_fallocate, every constant and type the page names, and the permission bits
+   of a file's mode. The O_ flags the _open stub honours (O_RDONLY to O_EXCL) have the bits
+   sys/host_sys.h gives them; the rest take bits above them, each its own. */
 #ifndef _FCNTL_H
 #define _FCNTL_H
 
@@ -114,8 +114,8 @@ struct f_owner_ex {
 #define SEEK_CUR 1
 #define SEEK_END 2
 
-/* The permission bits of a mode, as sys/stat.h has them. A file open creates has mode & 0777,
-   narrowed by the host's umask. */
+/* The permission bits of a mode, as sys/stat.h has them. A file open creates has mode & 0777, less
+   the bits of the library's umask, narrowed by the host's umask. */
 #define S_IRWXU 0700
 #define S_IRUSR 0400
 #define S_IWUSR 0200
@@ -134,5 +134,9 @@ struct f_owner_ex {
 
 int open(const char *path, int oflag, ...);
 int creat(const char *path, mode_t mode);
+int fcntl(int fildes, int cmd, ...);
+int openat(int fd, const char *path, int oflag, ...);
+int posix_fadvise(int fd, off_t offset, off_t len, int advice);
+int posix_fallocate(int fd, off_t offset, off_t len);
 
 #endif

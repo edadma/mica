@@ -3,18 +3,27 @@
 **yalibc** is a small C library, a C99 core with C17's headers — `string.h`, `ctype.h`, `stdlib.h` (with C11's `aligned_alloc`, `quick_exit` and `at_quick_exit`), `inttypes.h`, `stdio.h` (streams,
 files, temporary files and the `printf` and `scanf` families with exact floating conversions), `math.h` (the exact functions and
 the transcendental ones, each within 1 ulp, the float forms in float arithmetic of their own), `setjmp.h`, `assert.h`, `signal.h`, `locale.h` (the "C" locale), `time.h` (UTC, with a 64-bit `time_t`), `wchar.h` (its wide input and output and the wprintf and wscanf families among it) and `wctype.h` (UTF-8 multibyte characters of the Basic Multilingual Plane, ASCII classified), C11's `uchar.h` (UTF-16 and UTF-32 over the same UTF-8) and the freestanding headers, C11's `stdalign.h` and `stdnoreturn.h` among them, C11's `threads.h` (one thread: a second cannot be started, and the mutexes, condition variables, `call_once` and thread-specific storage serve the one there is), C17's `fenv.h` (one rounding direction and no exception flag, § fenv.h), `tgmath.h` (generic selections alone, § tgmath.h),
-with POSIX.1-2024's functions that need no system — `strings.h`, `endian.h`, `arpa/inet.h` with the
-OS-free parts of `netinet/in.h` and `sys/socket.h`, `libgen.h`, `search.h`, `fnmatch.h`, `regex.h`
+with POSIX.1-2024's functions that need no system — `strings.h`, `endian.h`, `arpa/inet.h` with
+`netinet/in.h`, `sys/socket.h`, `netdb.h` and `net/if.h` (every interface, answering as a system
+with no network does: no socket can be made, `getaddrinfo` and `getnameinfo` translate numeric
+addresses and ports, the databases are empty and there is no interface), `libgen.h`, `search.h`, `fnmatch.h`, `regex.h`
 (basic and extended regular expressions), `unistd.h`'s `getopt` and its configuration (`sysconf`,
 `pathconf`, `fpathconf`, `confstr`; § Configuration), the types and constants of `sys/types.h`,
-`sys/un.h`, `netinet/tcp.h`, `cpio.h` and `tar.h`, and the additions to `string.h`, `stdlib.h` (the environment, `drand48`, `posix_memalign`),
-`stdio.h` (`getline`, `asprintf`, memory streams) and `time.h` (`gmtime_r`, `strptime`, `timegm`),
+`sys/un.h`, `netinet/tcp.h`, `cpio.h` and `tar.h`, the text and message headers `iconv.h`, `libintl.h`,
+`nl_types.h`, `monetary.h`, `fmtmsg.h` and `syslog.h` (no catalogs and no logger: § Porting), and the additions to `wchar.h` (`wcsdup`, `wcslcpy`, `wcwidth`, `mbsnrtowcs` and the rest), to `string.h`, `stdlib.h` (the environment with `putenv` and `unistd.h`'s `environ`, `drand48`, `random`, `posix_memalign`, `getsubopt`, `a64l`),
+`stdio.h` (`getline`, `asprintf`, memory streams, the stream locks and the `_unlocked` functions) and `time.h` (`gmtime_r`, `strptime`, `timegm`),
 `dlfcn.h`, `ndbm.h`, `utmpx.h`, `pwd.h` and `grp.h` (no object to load and empty databases, § Databases and loading),
 and its locale objects (`locale_t`, `newlocale` and the functions ending `_l`, `langinfo.h`; § Locale objects) —
 and the POSIX functions over a port's system stubs: `unistd.h`'s `read`, `write`, `close`, `lseek`,
 `isatty`, `unlink`, `_exit` and `sleep`, `fcntl.h`'s `open` and `creat`, `stdio.h`'s `fileno` and
 `fdopen`, `time.h`'s clocks and sleeps (`clock_gettime`, `clock_getres`, `clock_nanosleep`,
-`nanosleep`, C17's `timespec_get`), and `sys/stat.h`'s `fstat`, `stat` and `lstat` — written as a portable core and a port for each target. It is the C library of the
+`nanosleep`, C17's `timespec_get`), `sys/stat.h`'s `fstat`, `stat` and `lstat`, the paths and
+file status of `unistd.h`, `sys/stat.h`, `sys/statvfs.h`, `sys/time.h`, `stdio.h` and `stdlib.h`
+(`access`, `readlink`, `realpath`, `mkstemp`, the `*at` forms; the working directory, links,
+ownership, modes, directories and file times, which fail with ENOSYS until a port serves them;
+§ Porting), and the rest of the
+descriptor functions (`dup`, `pipe`, `fcntl`, `openat`, `pread`, `readv` of `sys/uio.h`, `fsync`,
+`lockf`, `umask`, `dprintf` and the others; § Porting) — written as a portable core and a port for each target. It is the C library of the
 [Bitty8](https://github.com/sysl-lang/bitty8) toolchain, which carries it as a submodule at `libc/`
 and builds it as `libc.b8a`; Bitty8's `docs/libc.md` describes it as Bitty8 builds it, and its
 § Porting is the full account of what follows. Below, `docs/…`, `cc/…` and `libccheck/…` are paths
@@ -25,9 +34,9 @@ in the Bitty8 repository.
 | Directory | What is in it |
 | --- | --- |
 | `include/` | the public headers, portable templates: a `@NAME@` is written in by the port's sysroot builder — `int`'s width, the types of `size_t`, `intptr_t`, `int16_t` and `int32_t`, the limits, constants and printf and scanf length modifiers that go with them, `BUFSIZ`, `FOPEN_MAX`, `FILENAME_MAX`, and `@CONFIG_HEADER@`, the port's configuration header |
-| `include/sys/`, `include/netinet/`, `include/arpa/` | POSIX's `sys/socket.h`, `netinet/in.h` and `arpa/inet.h`, the parts that need no system, `sys/stat.h`, a file's status, and the types and constants of `sys/types.h`, `sys/un.h` and `netinet/tcp.h`; `cpio.h` and `tar.h` are in `include/` |
 | `src/dlfcn/`, `src/ndbm/`, `src/utmpx/`, `src/pwd/`, `src/grp/` | `dlfcn.h`'s, `ndbm.h`'s, `utmpx.h`'s, `pwd.h`'s and `grp.h`'s functions, one to a file (§ Databases and loading) |
-| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/langinfo/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s), `src/threads/`, `src/fenv/` | each header's functions, one to a file, with the internals only that header uses |
+| `include/sys/`, `include/netinet/`, `include/arpa/`, `include/net/` | POSIX's `sys/socket.h`, `netinet/in.h`, `arpa/inet.h` and `net/if.h` (`netdb.h` is in `include/`), `sys/stat.h`, a file's status, and the types and constants of `sys/types.h`, `sys/un.h` and `netinet/tcp.h`; `cpio.h` and `tar.h` are in `include/` |
+| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/langinfo/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s and `sys/socket.h`'s), `src/net/` (`net/if.h`'s), `src/netdb/`, `src/threads/`, `src/fenv/`, `src/iconv/`, `src/libintl/`, `src/nl_types/`, `src/monetary/`, `src/fmtmsg/`, `src/syslog/` | each header's functions, one to a file, with the internals only that header uses |
 | `src/complex/` | `complex.h`'s functions, each × `f` and `l`, for a compiler with complex types (§ complex.h): not built where the compiler defines `__STDC_NO_COMPLEX__`, as Bitty8's b8cc does |
 | `src/stdatomic/` | `stdatomic.h`'s functions — the two fences and the four `atomic_flag` operations — for a compiler with atomic types (§ stdatomic.h): not built where the compiler defines `__STDC_NO_ATOMICS__`, as Bitty8's b8cc does |
 | `src/internal/` | what several headers share: `__fp.h`, `__stdio.h`, `__yalibc_pack.c`, `__yalibc_unpack.c`, `__yalibc_fpwork.c` |
@@ -339,6 +348,32 @@ place:
   regular file whose size is the offset of its end, the offset set back where it was — and gives
   fixed values for what they cannot (times 0, `st_nlink` 1, ids 0, mode 0644 for a file); a port
   whose system keeps its files' status supplies its own. A program may define its own too.
+- **The rest of the descriptor functions** (POSIX.1-2024). The core's are C over the stubs above and need no more of a port: `pread`,
+  `pwrite`, `readv`, `writev` (`sys/uio.h`), `posix_close`, `posix_fallocate`, `openat`, `dprintf`,
+  `vdprintf`, `fseeko`, `ftello`; `umask`, whose mask the library keeps (`__yalibc_umask`) and `open`,
+  `openat` and `creat` take off a new file's mode; and `open`'s flags past the stub's, which it
+  serves itself (`O_DIRECTORY` failing with ENOTDIR). Those with nothing to do where one process
+  has every file to itself answer 0: `fsync`, `fdatasync`, `sync`, `lockf`, `posix_fadvise`, and
+  `fcntl`'s lock and owner commands. Those the stubs cannot serve fail with ENOSYS after their own
+  checks: `dup`, `dup2` (but for a descriptor onto itself), `dup3`, `pipe`, `pipe2`, `ftruncate`,
+  `truncate`, and `fcntl`'s `F_DUPFD`, `F_GETFD`, `F_SETFD`, `F_GETFL` and `F_SETFL` commands. A port
+  whose system has descriptor flags, duplication, pipes or truncation replaces these by name, and
+  replaces together what shares state: {`dup`, `dup2`, `dup3`, `fcntl`, `pipe`, `pipe2`, and `open`
+  with `openat` where `O_CLOEXEC` and `O_NONBLOCK` are to mean something}; {`ftruncate`, `truncate`};
+  {`fsync`, `fdatasync`, `sync`}; {`lockf` with `fcntl`'s lock commands}. `__yalibc_fd_open(fd)`, 0
+  or -1 with EBADF, is how the core's ask whether a descriptor is open (of `_isatty`).
+- **The sockets**, a family a port replaces together, by name: `sys/socket.h`'s `socket`,
+  `socketpair`, `accept`, `accept4`, `bind`, `connect`, `getpeername`, `getsockname`, `getsockopt`,
+  `setsockopt`, `listen`, `recv`, `recvfrom`, `recvmsg`, `send`, `sendmsg`, `sendto`, `shutdown` and
+  `sockatmark` (with `read`, `write` and `close`, which must serve a socket's descriptor too). The
+  core has no network: `socket` and `socketpair` answer EAFNOSUPPORT and the rest find no socket
+  (EBADF or ENOTSOCK through `__yalibc_notsock`; `sockatmark` ENOTTY). A port with a name service or
+  with interfaces replaces `getaddrinfo` and `getnameinfo` (the core's translate numeric hosts and
+  ports alone, and `freeaddrinfo` frees what the core's `getaddrinfo` allocates, so the two go
+  together), the four databases of `netdb.h` (each empty in the core: `get…ent`, `get…by…`,
+  `set…ent`, `end…ent` of hosts, networks, protocols and services, a database's functions together)
+  and `net/if.h`'s `if_nameindex`, `if_freenameindex`, `if_nametoindex` and `if_indextoname`
+  (together; the core has no interface).
 - **The inner loops** `__yalibc_halve12`, `__yalibc_quadruple` (printf's) and `__yalibc_big_mul10`,
   `__yalibc_big_mul125`, `__yalibc_big_sub`, `__yalibc_big_half` (strtod's), over the structs of
   `src/internal/__fp.h`.
@@ -355,6 +390,29 @@ A port whose system loads objects or keeps the databases supplies the functions 
 | `getutxent`, `getutxid`, `getutxline`, `pututxline`, `setutxent`, `endutxent` | the database's position and the entry answered |
 | `getpwnam`, `getpwuid`, `getpwnam_r`, `getpwuid_r`, `getpwent`, `setpwent`, `endpwent` | the user database's position and the entry answered |
 | `getgrnam`, `getgrgid`, `getgrnam_r`, `getgrgid_r`, `getgrent`, `setgrent`, `endgrent` | the group database's position and the entry answered |
+
+**Paths and file status** have no hook: each function is its own member, and a port whose system
+serves one supplies a member of the same name. Over the stubs the core's `access` and `faccessat`
+open and close the file (no file is executable: X_OK of one is EACCES; a directory, which `_open`
+answers EISDIR for, is there and can be read and searched); `readlink` and `readlinkat` fail with
+EINVAL for a file that is there, none being a symbolic link; `mkstemp` and `mkostemp` open
+`O_CREAT | O_EXCL` under a count written over the template's `XXXXXX`; `realpath` makes the path
+plain from the name alone and asks `stat` whether it is there; and `faccessat`, `fstatat`,
+`readlinkat`, `renameat` and `unlinkat` are the function without a descriptor for `AT_FDCWD` or an
+absolute path, and EBADF or ENOTDIR for a relative path at any other descriptor, none being a
+directory (`__yalibc_atpath`, the rule they share). The rest fail with ENOSYS (`getcwd` and `mkdtemp`
+with a null pointer). The families a port replaces together, for the state or the system they share:
+
+| family | the core's answer |
+|---|---|
+| `chdir`, `fchdir`, `getcwd`, with `realpath` of a relative name through `getcwd` | ENOSYS |
+| `link`, `linkat`, `symlink`, `symlinkat`, with `readlink`, `readlinkat` | ENOSYS; `readlink` EINVAL or `lstat`'s error |
+| `mkdir`, `mkdirat`, `rmdir` (which `unlinkat` with `AT_REMOVEDIR` calls), `mkdtemp` | ENOSYS |
+| `mkfifo`, `mkfifoat`, `mknod`, `mknodat` | ENOSYS |
+| `chmod`, `fchmod`, `fchmodat`, `chown`, `fchown`, `lchown`, `fchownat` | ENOSYS |
+| `utimensat`, `futimens`, `utimes` | ENOSYS |
+| `statvfs`, `fstatvfs` | ENOSYS |
+| `__yalibc_atpath`, where a descriptor can be a directory | EBADF, ENOTDIR |
 
 `src/stdio/__format.c`, `__yalibc_scan.c` and `__yalibc_scan_float.c` and `src/time/strftime.c` are each
 **built twice**: as they stand, the narrow functions, and with `__YALIBC_WIDE_BUILD` defined, the wide
@@ -380,6 +438,14 @@ The Bitty8 compiler carries every file of `include/`, `src/`, `arch/bitty8/inclu
 names each one it builds from by its path here, in member order (`cc/sh/sysl/bitty8/cc/libc_sources.sysl`).
 Its suite holds every file under them to being read by some configuration of the library, so a file
 added here is named there in the same change (`docs/libc.md` § Porting).
+
+The text and message headers ask nothing new of a port. `iconv.h`, `libintl.h`, `nl_types.h` and
+`monetary.h` are portable C over the heap alone: `iconv` converts between UTF-8, ASCII, ISO-8859-1
+and UTF-16 and UTF-32 of either byte order; the gettext functions answer the message they were
+given and the `cat` functions fail (ENOSYS, EBADF), there being no catalogs; `strfmon` formats for
+the "C" locale. `fmtmsg` and `syslog` reach the port through `write` on descriptor 2 only — `fmtmsg`
+for `MM_PRINT`, `syslog` where `openlog` gave `LOG_CONS` — and a port with a console or a logger of
+its own supplies its own member in place of the core's, as for any other.
 
 ## Provenance
 
@@ -442,7 +508,16 @@ the comparison of matches they share), `unistd.h`'s `getopt`, `read`, `write`, `
 `isatty`, `unlink` and `sleep`, `fcntl.h` with `open` and `creat`, `stdio.h`'s `fileno` and
 `fdopen`, and `time.h`'s `gmtime_r`, `localtime_r`, `strptime`, C23's `timegm`, the clocks and
 sleeps with their wait, `__yalibc_wait_until`, C17's `timespec_get`, and `sys/stat.h` with `fstat`,
-`stat`, `lstat` and the status they share, `__yalibc_fstat`. Nothing is taken from PDCLib or
+`stat`, `lstat` and the status they share, `__yalibc_fstat`, and the paths and file status
+(`sys/statvfs.h`, `sys/time.h`, `access` to `unlinkat`, `sys/stat.h`'s `chmod` to `futimens`,
+`renameat`, `realpath`, `mkstemp`, `mkostemp`, `mkdtemp`), and the rest of the descriptor
+functions (`dup` … `lockf`, `fcntl`, `openat`, `posix_fadvise`, `posix_fallocate`, `umask`, `readv`,
+`writev`, `dprintf`, `vdprintf`, `fseeko`, `ftello`); and `putenv`, `environ` and
+`secure_getenv`, `a64l` and `l64a`, `getsubopt`, the stream locks and the `_unlocked` functions,
+`inet_addr` and `inet_ntoa`, and `random`, `srandom`, `initstate` and `setstate`, whose generator —
+an additive feedback one over the primitive trinomials of degrees 7, 15, 31 and 63, seeded by the
+minimal standard generator — is the arrangement published for BSD's `random`, written here from
+that description alone, so from seed 1 it starts 1804289383, 846930886, as other systems' do. Nothing is taken from PDCLib or
 any other library.
 
 C11's additions are yalibc's own, written from C11 (N1570) and C17's defect resolutions alone:
@@ -453,7 +528,9 @@ nine new macros, `fopen`'s and `freopen`'s exclusive `x` modes, `aligned_alloc`,
 high surrogate as DR 488 reads §7.28.1.2 — and `threads.h`, its 25 functions over the one thread a
 program has and the table of thread-specific storage they share, `__yalibc_tss`. `fenv.h`, its 11
 functions and `__yalibc_fe_dfl_env`, is written from C17 §7.6 alone, and `tgmath.h`, its 60 macros,
-from §7.25 and §6.5.1.1 alone.
+from §7.25 and §6.5.1.1 alone. POSIX.1-2024's text and message
+headers — `iconv.h`, `libintl.h`, `nl_types.h`, `monetary.h`, `fmtmsg.h`, `syslog.h` — and `wchar.h`'s
+twelve POSIX functions are written from their pages of POSIX.1-2024 alone.
 
 ## License
 
