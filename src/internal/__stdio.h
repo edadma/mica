@@ -203,9 +203,13 @@ with bit 1 clear c is a byte, gathered with those before it into a multibyte cha
    (mbrtowc) that is stored as a wide character at the element (wchar_t *)p + *k — %lc, %ls and %l[
    of the scanf family; with bit 1 set c is a wide character, stored as itself there with bit 0 (the
    l modifier) and else as its multibyte character at the bytes p + *k (wcrtomb) — the wscanf
-   family's. *k moves past what was stored; nothing is stored where p is null. c of EOF ends the
-   conversion. Answers 0, or -1 with errno EILSEQ for an encoding error, a multibyte character left
-   incomplete at the end among them. */
+   family's, and with bit 0 the scanf family's %l[ too, which gathers a character whole to match it
+   against its list before storing it. *k moves past what was stored; nothing is stored where p is
+   null. c of EOF ends the conversion. Answers 0, or -1 with errno EILSEQ for an encoding error, a
+   multibyte character left incomplete at the end among them. With bit 2 set it stores nothing: the
+   reading stream (FILE *)p goes back c bytes from the position its read-ahead stands for, the
+   read-ahead dropped — how %l[ leaves a character it stops at to be read again when the buffer no
+   longer holds its bytes; answers 0, or -1 where the stream cannot move, errno as it was. */
 typedef int __yalibc_scan_conv(int c, char *p, size_t *k, int mode);
 __yalibc_scan_conv __yalibc_scan_wide;
 

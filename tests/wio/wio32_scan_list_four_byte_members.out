@@ -1,0 +1,13 @@
+one member: 0 -1 7 7 7 7
+not its neighbour: 0 -1 7
+a range: 0 -1 7 7 7
+three bytes to four: 0 -1 7 7 7
+after ^: 0 -1 7 7 7 7 7
+a width: 0 -1 7 7
+cut by the end: -1 -1
+EILSEQ: 1
+input of four bytes: -1 -1 7
+EILSEQ: 1
+a stream: -1 -1 61 7
+then: -1 -1 7
+and then: 152

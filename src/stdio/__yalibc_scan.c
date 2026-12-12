@@ -128,6 +128,90 @@ static int in_set(const __YALIBC_CHAR *s, const __YALIBC_CHAR *end, __YALIBC_UCH
     return 0;
 }
 
+#ifndef __YALIBC_WIDE_BUILD
+/* The scan list of a narrow format's %l[ holds multibyte characters (§7.19.6.2p12), each decoded as
+   mbrtowc reads it, through __yalibc_scan_wide_hook, between two characters of the input, while the
+   hook holds no partial one. */
+
+/* The wide character of the list's character at *s, *s moving past it; -1 when its bytes are not one
+   whole character. */
+static long list_char(const char **s, const char *end)
+{
+    wchar_t wc;
+    size_t j = 0;
+
+    while (*s != end) {
+        if (__yalibc_scan_wide_hook((unsigned char)*(*s)++, (char *)&wc, &j, 1))
+            return -1;
+        if (j)
+            return (long)wc;
+    }
+    __yalibc_scan_wide_hook(EOF, 0, &j, 1);
+    return -1;
+}
+
+/* Whether the wide character c is in the multibyte scan list [s, end), read as in_set reads a list of
+   bytes; -1 when the list is not whole multibyte characters, which a c of -1, in no list, finds out. A
+   range compares code points, the values of the wide characters, so that one whose ends are of
+   different lengths, z-é or €-U+1F600, holds what lies between them. */
+static int in_list(const char *s, const char *end, long c)
+{
+    long lo, hi;
+
+    while (s != end) {
+        if ((lo = list_char(&s, end)) < 0)
+            return -1;
+        if (c == lo)
+            return 1;
+        if (end - s > 1 && *s == '-') {
+            s++;
+            if ((hi = list_char(&s, end)) < 0)
+                return -1;
+            if (c > lo && c <= hi)
+                return 1;
+        }
+    }
+    return 0;
+}
+
+/* The wide character whose multibyte character begins with the byte c, the rest read from in; EOF
+   when the input ends inside it, the hook keeping its bytes so that the conversion's end reports it;
+   -2 for an encoding error. *len counts its bytes. The width counts characters, so each byte that does
+   not end one is given back to `left`. */
+static long whole(struct __yalibc_scan *in, int c, int *len)
+{
+    wchar_t wc;
+    size_t j = 0;
+
+    for (*len = 1;; ++*len) {
+        if (__yalibc_scan_wide_hook(c, (char *)&wc, &j, 1))
+            return -2;
+        if (j)
+            return (long)wc;
+        in->left++;
+        if ((c = __yalibc_scan_get(in)) == EOF)
+            return EOF;
+    }
+}
+
+/* Moves in back over the n bytes it read last but one, so that a character of n + 1 bytes is read
+   again once its first byte is pushed back; answers whether it could. A string always can; a stream
+   can within its buffer while the buffer still holds those bytes, and else where its file can move
+   back — a file or a memory stream, though not a pipe or a terminal. */
+static int back_over(struct __yalibc_scan *in, int n)
+{
+    if (in->file) {
+        if (in->file->pos >= (size_t)n)
+            in->file->pos -= (size_t)n;
+        else if (__yalibc_scan_wide_hook(n, (char *)in->file, 0, 4))
+            return 0;
+    } else
+        in->s -= n;
+    in->count -= n;
+    return 1;
+}
+#endif
+
 /* The length modifiers, hh written H and ll q, and the bytes of the type each names; past them, int's. */
 static const char mods[] = "HhlqjztL";
 static const unsigned char sizes[] = { 1, sizeof(short), sizeof(long), sizeof(long long), sizeof(long long), sizeof(size_t),
@@ -220,6 +304,9 @@ int __YALIBC_SCAN_CORE(__YALIBC_SCAN *in, const __YALIBC_CHAR *f, __yalibc_va_li
 #else
             if (mode && !__yalibc_scan_wide_hook)
                 goto matching;
+            /* A list of %l[ that is not whole multibyte characters is a matching failure. */
+            if (mode && conv == '[' && in_list(set, end, -1) < 0)
+                goto matching;
 #endif
             /* %c takes every character, %s up to white space, %[ those its list holds or, after ^, not;
                k counts what is stored, bytes or wide characters. The width counts characters: a byte
@@ -228,6 +315,34 @@ int __YALIBC_SCAN_CORE(__YALIBC_SCAN *in, const __YALIBC_CHAR *f, __yalibc_va_li
             for (n = 0; (c = __YALIBC_SCAN_GET(in)) != EOF; n++) {
                 size_t was = k;
 
+#ifndef __YALIBC_WIDE_BUILD
+                /* %l[ of a narrow format matches whole characters against its list: a character it
+                   stops at is read again by what follows, its first byte pushed back and the rest
+                   gone back over; where a stream cannot go back over them it is read and dropped. */
+                if (mode && conv == '[') {
+                    int len, lead = c;
+                    long wc = whole(in, c, &len);
+
+                    if (wc == -2)
+                        goto input;
+                    if (wc == EOF) {
+                        c = EOF;
+                        break;
+                    }
+                    if (in_list(set, end, wc) == (set[-1] == '^')) {
+                        if (back_over(in, len - 1)) {
+                            c = lead;
+                            break;
+                        }
+                        c = EOF;
+                        if (!n)
+                            goto matching;
+                        break;
+                    }
+                    __yalibc_scan_wide_hook((int)wc, p, &k, 3);
+                    continue;
+                }
+#endif
                 if (conv == 's' ? space(c) : conv == '[' && in_set(set, end, (__YALIBC_UCHAR)c) == (set[-1] == '^'))
                     break;
                 if (keep(c, p, &k, mode))

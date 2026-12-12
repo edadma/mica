@@ -4,7 +4,9 @@
    a scanf family conversion are gathered a multibyte character at a time, as mbrtowc reads them, each
    stored as its wide character; a wide character of a wscanf family conversion is stored as itself
    with l and else as the bytes of its multibyte character, as wcrtomb makes them. A surrogate, an
-   ill-formed sequence and a character the conversion's end cuts are encoding errors. */
+   ill-formed sequence and a character the conversion's end cuts are encoding errors. It also moves a
+   stream back over the bytes of a character %l[ stops at once the stream's buffer no longer holds
+   them. */
 #include <errno.h>
 #include <limits.h>
 #include "__stdio.h"
@@ -17,6 +19,17 @@ int __yalibc_scan_wide(int c, char *p, size_t *k, int mode)
     wchar_t wc = (wchar_t)c;
     size_t n;
 
+    if (mode & 4) {
+        FILE *f = (FILE *)p;
+        int e = errno;
+
+        if (__yalibc_lseek(f->fd, -(long)c - (long)(f->len - f->pos), SEEK_CUR) < 0) {
+            errno = e;
+            return -1;
+        }
+        f->pos = f->len = 0;
+        return 0;
+    }
     if (c == EOF) {
         if (!st.__need)
             return 0;
