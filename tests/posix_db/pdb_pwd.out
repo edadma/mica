@@ -1,0 +1,10 @@
+nam 1 1 1 7
+uid 1 1 1 7
+nam_r 0 1 7 nobody 65534 #
+nam_r-empty 0 1 7 nobody 65534 #
+nam_r-nobuf 0 1 7 nobody 65534 #
+uid_r 0 1 7 nobody 65534 #
+uid_r-max 0 1 7 nobody 65534 #
+uid_r-nobuf 0 1 7 nobody 65534 #
+ent 1 1 1 1 7
+given nobody 65534 65533 / /bin/sh

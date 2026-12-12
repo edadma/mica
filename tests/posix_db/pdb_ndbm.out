@@ -1,0 +1,15 @@
+open 1 1
+open 1 1
+open 1 1
+open 1 1
+error 0 7
+clearerr 0 7
+insert -1 7
+replace -1 7
+delete -1 7
+fetch 1 0 7
+firstkey 1 0 7
+nextkey 1 0 7
+close 7
+given key 3 content 7
+modes 1

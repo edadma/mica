@@ -1,0 +1,22 @@
+first -
+open-null 1 7 -
+open-null-again 1 7 -
+open-null-mode0 1 7 -
+open-file 1 7 object not found
+open-empty 1 7 object not found
+sym 1 7 symbol not found
+sym-empty 1 7 symbol not found
+sym-other 1 7 invalid handle
+sym-nullhandle 1 7 invalid handle
+close 0 7 -
+close-again 0 7 -
+sym-after-close 1 7 symbol not found
+close-other -1 7 invalid handle
+close-null -1 7 invalid handle
+later symbol not found
+once -
+kept invalid handle
+addr 0 7 -
+info 1 1 1 1
+addr-keeps 0 symbol not found
+modes 1 1 1

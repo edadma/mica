@@ -8,7 +8,8 @@ OS-free parts of `netinet/in.h` and `sys/socket.h`, `libgen.h`, `search.h`, `fnm
 (basic and extended regular expressions), `unistd.h`'s `getopt` and its configuration (`sysconf`,
 `pathconf`, `fpathconf`, `confstr`; § Configuration), the types and constants of `sys/types.h`,
 `sys/un.h`, `netinet/tcp.h`, `cpio.h` and `tar.h`, and the additions to `string.h`, `stdlib.h` (the environment, `drand48`, `posix_memalign`),
-`stdio.h` (`getline`, `asprintf`, memory streams) and `time.h` (`gmtime_r`, `strptime`, `timegm`) —
+`stdio.h` (`getline`, `asprintf`, memory streams) and `time.h` (`gmtime_r`, `strptime`, `timegm`),
+`dlfcn.h`, `ndbm.h`, `utmpx.h`, `pwd.h` and `grp.h` (no object to load and empty databases, § Databases and loading) —
 and the POSIX functions over a port's system stubs: `unistd.h`'s `read`, `write`, `close`, `lseek`,
 `isatty`, `unlink`, `_exit` and `sleep`, `fcntl.h`'s `open` and `creat`, `stdio.h`'s `fileno` and
 `fdopen`, `time.h`'s clocks and sleeps (`clock_gettime`, `clock_getres`, `clock_nanosleep`,
@@ -25,6 +26,7 @@ in the Bitty8 repository.
 | `include/` | the public headers, portable templates: a `@NAME@` is written in by the port's sysroot builder — `int`'s width, the types of `size_t`, `intptr_t`, `int16_t` and `int32_t`, the limits, constants and printf and scanf length modifiers that go with them, `BUFSIZ`, `FOPEN_MAX`, `FILENAME_MAX`, and `@CONFIG_HEADER@`, the port's configuration header |
 | `include/sys/`, `include/netinet/`, `include/arpa/` | POSIX's `sys/socket.h`, `netinet/in.h` and `arpa/inet.h`, the parts that need no system, `sys/stat.h`, a file's status, and the types and constants of `sys/types.h`, `sys/un.h` and `netinet/tcp.h`; `cpio.h` and `tar.h` are in `include/` |
 | `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s), `src/threads/`, `src/fenv/` | each header's functions, one to a file, with the internals only that header uses |
+| `src/dlfcn/`, `src/ndbm/`, `src/utmpx/`, `src/pwd/`, `src/grp/` | `dlfcn.h`'s, `ndbm.h`'s, `utmpx.h`'s, `pwd.h`'s and `grp.h`'s functions, one to a file (§ Databases and loading) |
 | `src/complex/` | `complex.h`'s functions, each × `f` and `l`, for a compiler with complex types (§ complex.h): not built where the compiler defines `__STDC_NO_COMPLEX__`, as Bitty8's b8cc does |
 | `src/stdatomic/` | `stdatomic.h`'s functions — the two fences and the four `atomic_flag` operations — for a compiler with atomic types (§ stdatomic.h): not built where the compiler defines `__STDC_NO_ATOMICS__`, as Bitty8's b8cc does |
 | `src/internal/` | what several headers share: `__fp.h`, `__stdio.h`, `__yalibc_pack.c`, `__yalibc_unpack.c`, `__yalibc_fpwork.c` |
@@ -118,6 +120,21 @@ table), after `stat` or `fstat` finds it; `confstr`'s `_CS_PATH` is `/bin:/usr/b
 environment and the width-restricted environments are empty strings, and a programming environment's
 flags have no value (none is supported, `int` being narrower than ILP32's): 0, `errno` unchanged. The types of `sys/types.h` are re-homed under `__YALIBC_<TYPE>` guards in every header that
 must declare one too (`intptr_t` among them, in `stdint.h` and `unistd.h`).
+
+## Databases and loading
+
+POSIX.1-2024's `dlfcn.h`, `ndbm.h`, `utmpx.h`, `pwd.h` and `grp.h` are declared whole and every
+function links, each its own member; the core's answer is what a system of one program image, one
+user and no database files gives.
+
+| header | the core's functions |
+| --- | --- |
+| `dlfcn.h` | `dlopen` of a null file answers the running image's handle, the one there is, at any mode; of any file a null pointer (not found). `dlsym` answers a null pointer — the image keeps no symbol table — and `dlclose` 0 for the image's handle, which stays good, and -1 for any other. Each failure leaves `dlerror` a message (`object not found`, `symbol not found`, `invalid handle`), which it gives once and then a null pointer. `dladdr` answers 0 and leaves its `Dl_info_t` alone. `RTLD_LAZY` 1, `RTLD_NOW` 2, `RTLD_GLOBAL` 0x100, `RTLD_LOCAL` 0 |
+| `ndbm.h` | `dbm_open` answers a null pointer with `ENOSYS`, so no `DBM` exists; `dbm_error` and `dbm_clearerr` answer 0, `dbm_store` and `dbm_delete` -1, `dbm_fetch`, `dbm_firstkey` and `dbm_nextkey` a `datum` of a null `dptr` and a `dsize` of 0, and `dbm_close` does nothing, `errno` left alone. `DBM` is an incomplete structure, a port's to define |
+| `utmpx.h` | the database has no entry: `getutxent`, `getutxid` and `getutxline` answer a null pointer with `errno` as it was, `setutxent` and `endutxent` do nothing, `pututxline` answers a null pointer with `ENOSYS`. `struct utmpx` has `ut_user[32]`, `ut_id[4]`, `ut_line[32]`, `ut_pid`, `ut_type` and `ut_tv`, a `struct timeval` (defined here under the guard `__YALIBC_TIMEVAL`); the types of entry have Linux's values |
+| `pwd.h`, `grp.h` | the user and group databases are empty: `getpwnam`, `getpwuid`, `getgrnam`, `getgrgid`, `getpwent` and `getgrent` answer a null pointer with `errno` as it was; the four `_r` forms answer 0 with `*result` null, whatever the buffer's size; `setpwent`, `endpwent`, `setgrent` and `endgrent` do nothing |
+
+A port replaces a header's functions together (§ Porting).
 
 ## fenv.h
 
@@ -232,6 +249,17 @@ place:
   `src/internal/__fp.h`.
 
 Bitty8's port supplies all of these, the hooks through weak imports and the loops in assembly.
+
+A port whose system loads objects or keeps the databases supplies the functions themselves, a
+**family** together, since each family shares its state (§ Databases and loading):
+
+| family | what its members share |
+| --- | --- |
+| `dlopen`, `dlsym`, `dlclose`, `dlerror`, `dladdr`, `__yalibc_dlerr` | the handles, and the message `dlerror` gives (`const char *__yalibc_dlerr`, whose address is the core's one handle) |
+| `dbm_open`, `dbm_close`, `dbm_error`, `dbm_clearerr`, `dbm_delete`, `dbm_store`, `dbm_fetch`, `dbm_firstkey`, `dbm_nextkey` | `DBM`, which the port defines (`struct __yalibc_dbm`) |
+| `getutxent`, `getutxid`, `getutxline`, `pututxline`, `setutxent`, `endutxent` | the database's position and the entry answered |
+| `getpwnam`, `getpwuid`, `getpwnam_r`, `getpwuid_r`, `getpwent`, `setpwent`, `endpwent` | the user database's position and the entry answered |
+| `getgrnam`, `getgrgid`, `getgrnam_r`, `getgrgid_r`, `getgrent`, `setgrent`, `endgrent` | the group database's position and the entry answered |
 
 `src/stdio/__format.c`, `__yalibc_scan.c` and `__yalibc_scan_float.c` and `src/time/strftime.c` are each
 **built twice**: as they stand, the narrow functions, and with `__YALIBC_WIDE_BUILD` defined, the wide

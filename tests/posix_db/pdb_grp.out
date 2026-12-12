@@ -1,0 +1,10 @@
+nam 1 1 1 7
+gid 1 1 1 7
+nam_r 0 1 7 wheel 65533 #
+nam_r-empty 0 1 7 wheel 65533 #
+nam_r-nobuf 0 1 7 wheel 65533 #
+gid_r 0 1 7 wheel 65533 #
+gid_r-max 0 1 7 wheel 65533 #
+gid_r-nobuf 0 1 7 wheel 65533 #
+ent 1 1 1 1 7
+given wheel 65533 root 1

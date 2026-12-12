@@ -1,0 +1,9 @@
+start 1 1 1 7
+set 1 1 1 7
+end 1 1 1 7
+put 1 1
+put-again 1 1
+after-put 1 1 1 7
+entry root c1 console 1 1 5 999999
+arrays 1 1 1
+types 0 0
