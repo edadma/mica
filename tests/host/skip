@@ -29,8 +29,6 @@ scanf/scn_a_pointer_reads_back prints %p into 8 bytes, room for a 16-bit pointer
 setjmp/jmp_a_jmp_buf_is_three_words_and_setjmp_a_function prints sizeof(jmp_buf), a port's own
 setjmp/jmp_longjmp_from_deep_recursion_restores_the_stack compares the addresses of locals across calls, which one compiler's frames fix
 stdio/stdio_p_is_four_hex_digits expects %p to print a 16-bit pointer
-stdlib/lib_strtol_out_of_range prints LONG_MAX and LONG_MIN for a 32-bit long
-stdlib/lib_strtoul_negation_and_out_of_range prints ULONG_MAX for a 32-bit long
 time/time_clock_divides_the_cycles_1 prints sizeof(clock_t) and clock's wrap for a 32-bit long
 time/time_clock_divides_the_cycles_2 expects a clock tick to pass in 1000 turns of a loop, a clock that counts instructions
 time/time_time_reads_the_fixed_clock expects a second to pass in 40000 turns of a loop, a clock that counts instructions
@@ -42,4 +40,3 @@ uchar/uchar_partial_characters_and_the_functions_own_states expects a surrogate 
 wchar/wide_btowc_wctob_and_the_limits prints sizeof(wchar_t) as 2
 wchar/wide_mbrtowc_reads_each_length_and_refuses_the_ill_formed expects four-byte characters to be refused, a 16-bit wchar_t's three-byte encoding; wide32_four_byte_characters_convert holds the wider one
 wchar/wide_the_single_character_conversions prints MB_CUR_MAX and MB_LEN_MAX as 3 and expects a four-byte character to be refused, a 16-bit wchar_t's
-wchar/wide_wcstol_and_its_fellows prints wcstol's range for a 32-bit long

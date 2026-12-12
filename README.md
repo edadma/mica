@@ -455,7 +455,8 @@ and `src/manifest` (§ The manifest) over it. A port supplies, as newlib's sysca
    and `fcntl.h`'s `open` and `creat` are the core's C over the others, as `time.h`'s clocks are over
    `_time` (`CLOCK_REALTIME`, whole seconds) and `_clock` (`CLOCK_MONOTONIC` and
    `CLOCK_PROCESS_CPUTIME_ID`, the cycles over `__YALIBC_CYCLES_PER_SECOND`, which is from 2 to
-   18,446,744,073 so that the nanoseconds are exact).
+   18,446,744,073 so that the nanoseconds are exact, as `clock`'s ticks then are at any such rate, one
+   under `CLOCKS_PER_SEC` or no multiple of it among them).
 3. **`errno.h`**: `errno`, which the stubs store into, and the `E` numbers, `EBADF`, `EDOM`, `EINVAL`,
    `EMFILE`, `ENOMEM`, `ERANGE` and `ESPIPE` among them: every name POSIX.1-2024's `<errno.h>` defines,
    with Linux's numbers (EWOULDBLOCK is EAGAIN's, ENOTSUP EOPNOTSUPP's), and `strerror` has a message

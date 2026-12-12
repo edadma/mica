@@ -7,6 +7,7 @@
    not null, gets the address past the subject sequence, or s when there are no digits, as for a base
    outside 2 to 36. */
 #include <stdlib.h>
+#include <limits.h>
 #include <ctype.h>
 
 /* The character i places past p: a char, or with wide a wchar_t. */
@@ -36,8 +37,8 @@ unsigned long __yalibc_strto(const char *s, char **end, int base, int *state, in
         base = at(p, 0, wide) == '0' ? 8 : 10;
     if (base >= 2 && base <= 36) {
         /* n * base + d passes ULONG_MAX exactly when n > most, or n == most and d > top. */
-        most = 0xFFFFFFFFul / (unsigned)base;
-        top = 0xFFFFFFFFul % (unsigned)base;
+        most = ULONG_MAX / (unsigned)base;
+        top = ULONG_MAX % (unsigned)base;
         for (;; p += step) {
             c = at(p, 0, wide);
             d = isdigit(c) ? c - '0' : isalpha(c) ? tolower(c) - 'a' + 10 : 99;

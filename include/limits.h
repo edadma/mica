@@ -131,9 +131,10 @@
 #define TTY_NAME_MAX 9
 #define TZNAME_MAX 6
 
-/* The pathname variables, the same for every file (pathconf answers them too): a file is at most 2^31
-   bytes, as off_t (long) counts, and a path name is 256 bytes with its null, a file name 255. */
-#define FILESIZEBITS 32
+/* The pathname variables, the same for every file (pathconf answers them too): a file's size is
+   counted in off_t, a long, so its bits are long's, and a path name is 256 bytes with its null, a file
+   name 255. */
+#define FILESIZEBITS LONG_BIT
 #define LINK_MAX 8
 #define MAX_CANON 255
 #define MAX_INPUT 255
