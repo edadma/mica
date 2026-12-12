@@ -3,13 +3,14 @@
    which reads a wide format and writes wide characters (README.md § Porting).
    Conversions d i u x X o c s p %, the flags - 0 + space #, a field width (or *, where a negative one
    is the - flag), a precision (or *, where a negative one is none) for s and the integer conversions,
-   and the length modifiers h and hh, and l, ll and j for every integer conversion but p. The floating
+   and the length modifiers h and hh, and l, ll, j, z and t for every integer conversion but p. The floating
    conversions a A e E f F g G, with no length modifier, l or L, are __yalibc_format_float's, reached
    through __yalibc_float_hook when the program links it. A
    conversion outside the set, an l, ll or j before p, ll, j or L before c or s among them, is written
    as it stands. %lc and %ls are __yalibc_format_wide's, reached through __yalibc_wide_hook when the program
    links it, as are every c and s of __yalibc_wformat. */
 #include <stdarg.h>
+#include <stddef.h>
 #include <limits.h>
 #include "__stdio.h"
 
@@ -36,6 +37,11 @@ static const char flag_chars[] = "-0+ #";
 #define WRITES(l) ((l) == 1)
 #define MODE(i, l) ((l) == 3)
 #endif
+
+/* The length an integer argument of type T is read at, as l counts it: 0 where T is as wide as an int,
+   1 as a long, 2 as a long long. z and t read their arguments so, signed or unsigned as the conversion
+   says. */
+#define LENGTH_OF(T) (sizeof(T) > sizeof(long) ? 2u : sizeof(T) > sizeof(int) ? 1u : 0u)
 
 /* The integer conversions, the signed ones first and %p last, and the base of each. */
 static const char int_chars[] = "dioxXup";
@@ -113,23 +119,19 @@ static int find(const char *set, __YALIBC_CHAR c)
     return i;
 }
 
-/* The next argument, as the word every argument the set converts without l is:
-   an int, an unsigned int or a pointer. One call in place of a va_arg at each use keeps the code
-   small. With a 32-bit int (-mint32) an int is two words and a pointer one, so a pointer is read by
-   ptr_arg. */
+/* The next argument, as every integer argument the set converts without a length modifier is: an int
+   or an unsigned int. One call in place of a va_arg at each use keeps the code small. */
 static unsigned arg(void)
 {
     return va_arg(args, unsigned);
 }
 
-#if __SIZEOF_INT__ != __SIZEOF_POINTER__
+/* The next argument, a pointer. It is read as a pointer whatever its size: an ABI may pass a pointer
+   another way than an integer of the same width. */
 static const char *ptr_arg(void)
 {
     return va_arg(args, const char *);
 }
-#else
-#define ptr_arg() ((const char *)arg())
-#endif
 
 /* A width or a precision at *f — a decimal number, or * and the next argument — and *f moved past
    it. */
@@ -183,8 +185,8 @@ int __YALIBC_FORMAT(__YALIBC_SINK *s, const __YALIBC_CHAR *f, va_list ap)
             f++;
             prec = field(&f);
         }
-        /* l is 1, ll and j (intmax_t is long long) 2, L 3; h changes nothing where int is as wide as
-           short. */
+        /* l is 1, ll and j (intmax_t is long long) 2, L 3, z and t whichever of none, l and ll is as
+           wide as size_t and ptrdiff_t; h changes nothing where int is as wide as short. */
         if (*f == 'l') {
             l = 1;
             if (*++f == 'l') {
@@ -196,6 +198,12 @@ int __YALIBC_FORMAT(__YALIBC_SINK *s, const __YALIBC_CHAR *f, va_list ap)
             f++;
         } else if (*f == 'L') {
             l = 3;
+            f++;
+        } else if (*f == 'z') {
+            l = LENGTH_OF(size_t);
+            f++;
+        } else if (*f == 't') {
+            l = LENGTH_OF(ptrdiff_t);
             f++;
         } else if (*f == 'h' && *++f == 'h') {
             hh = 1;
@@ -234,11 +242,9 @@ int __YALIBC_FORMAT(__YALIBC_SINK *s, const __YALIBC_CHAR *f, va_list ap)
             else {
                 if (l)
                     lv = va_arg(args, unsigned long);
-#if __SIZEOF_INT__ != __SIZEOF_POINTER__
-                /* A pointer wider than an int is printed whole: unsigned long holds it. */
+                /* A pointer is read as one and printed whole: unsigned long holds it. */
                 else if (i == 6)
                     lv = (unsigned long)ptr_arg();
-#endif
                 else {
                     w = arg();
 #if __SIZEOF_INT__ != __SIZEOF_SHORT__

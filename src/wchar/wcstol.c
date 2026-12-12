@@ -12,7 +12,8 @@ long wcstol(const wchar_t *restrict s, wchar_t **restrict end, int base)
     int state;
     unsigned long n = __yalibc_strto((const char *)s, (char **)end, base, &state, 1);
 
-    if (state & 2 || n > (state ? 0x80000000ul : 0x7FFFFFFFul)) {
+    /* The greatest magnitude is LONG_MAX, and one more under a minus sign: LONG_MIN's. */
+    if (state & 2 || n > (unsigned long)LONG_MAX + (unsigned)state) {
         errno = ERANGE;
         return state & 1 ? LONG_MIN : LONG_MAX;
     }
