@@ -9,24 +9,38 @@
 // `tests/host/port/` (the system stubs over the host's services, the header templates' values, `setjmp`,
 // the second names), as any consumer's build takes a port directory of its own.
 //
-// Three environment variables: `YALIBC_TEST_ONLY`, words of which a program's `<area>/<name>` must
-// contain one to be run (the rest are not counted); `YALIBC_TEST_CFLAGS`, words added to every
-// compilation and link (`--coverage`, say); and `YALIBC_TEST_KEEP`, which keeps the build directory and
-// prints its path.
+// The port and the compiler are inputs, three environment variables that belong together, each a path
+// from yalibc's root or an absolute one. A consumer holding its own port to the suite names all three:
+//
+//     YALIBC_TEST_PORT        the port directory, of the layout `tests/host/port/README.md` gives:
+//                             `include/`, `src/`, `values`, `sys/host_sys.c`, and `tests/` where it
+//                             has programs of its own. Default `tests/host/port`.
+//     YALIBC_TEST_TOOLCHAIN   the file of the compiler's, archiver's and linker's words. Default
+//                             `tests/host/toolchain`.
+//     YALIBC_TEST_SKIP        the file of the programs that port and toolchain cannot be held to, one
+//                             a line with the reason. Default `tests/host/skip`.
+//
+//     env YALIBC_TEST_PORT=/path/to/port YALIBC_TEST_TOOLCHAIN=/path/to/toolchain \
+//         YALIBC_TEST_SKIP=/path/to/skip sysl run tests/run.sysl
+//
+// Three more: `YALIBC_TEST_ONLY`, words of which a program's `<area>/<name>` must contain one to be
+// run (the rest are not counted); `YALIBC_TEST_CFLAGS`, words added to every compilation and link
+// (`--coverage`, say); and `YALIBC_TEST_KEEP`, which keeps the build directory and prints its path.
 import sysl.buf.{Buf, buf}
 import sysl.env.{get as env_get, get_or as env_get_or}
 import sysl.fs.{copy_dir_all, current_dir, entries, exists, is_dir, make_dir_all, make_temp_dir, read_bytes, read_text, remove_dir_all, write_text}
 import sysl.process.{Status, Stdio, Var, capture}
 import sysl.text.{from_utf8_lossy}
 
-// The port directory the library is built over, and the skip list.
-val PORT = "tests/host/port"
-val SKIP_LIST = "tests/host/skip"
+// The port directory the library is built over, and the skip list: `YALIBC_TEST_PORT` and
+// `YALIBC_TEST_SKIP` name others.
+val PORT = env_get_or("YALIBC_TEST_PORT", "tests/host/port")
+val SKIP_LIST = env_get_or("YALIBC_TEST_SKIP", "tests/host/skip")
 
 // The toolchain's settings: every word that belongs to the compiler, the archiver and the linker — the
 // commands, their flags, how an include directory and a macro are spelled, how an object, an archive
 // and an executable are made. `YALIBC_TEST_TOOLCHAIN` names another file of the same kind.
-val TOOLCHAIN = "tests/host/toolchain"
+val TOOLCHAIN = env_get_or("YALIBC_TEST_TOOLCHAIN", "tests/host/toolchain")
 
 // The milliseconds a program may run.
 val TIME_LIMIT = 30000
@@ -383,7 +397,7 @@ run_over(b: Built, dir: string, name: string, lib: string, serial: usize) -> Opt
     var subs: Buf[(string, Buf[string])] = buf()
     var helpers: Buf[string] = buf()
 
-    for d in [s"${b.root}/tests", s"${b.root}/${PORT}/tests"]
+    for d in [s"${b.root}/tests", if PORT.starts_with("/") then s"${PORT}/tests" else s"${b.root}/${PORT}/tests"]
         var h: Buf[(string, Buf[string])] = buf()
 
         h.push(("dir", one(d)))
@@ -489,10 +503,59 @@ run_program(b: Built, dir: string, name: string, serial: usize) -> Outcome
     Outcome.Passed
 end run_program
 
+// What is wrong with the files beside the program `base`, its path without the `.c`, or nothing: the
+// refusals `tests/README.md` lists that concern one program's own files.
+program_refusal(base: string) -> Option[string]
+    val plain = exists(s"${base}.out")
+    val merged = exists(s"${base}.merged.out")
+    val out16 = exists(s"${base}.int16.out")
+    val out32 = exists(s"${base}.int32.out")
+    val no16 = exists(s"${base}.int16.nocompile")
+    val no32 = exists(s"${base}.int32.nocompile")
+    val never = exists(s"${base}.nocompile")
+    val double32 = exists(s"${base}.double32.out")
+    val signed = exists(s"${base}.signed-char.out")
+    val host = exists(s"${base}.host.out")
+    val has16 = out16 || no16
+    val has32 = out32 || no32
+    val printed = plain || merged || out16 || out32 || host
+
+    if (plain || merged) && (has16 || has32) then return Some(s"${base}: a plain .out or .merged.out beside a width's own .out or .nocompile")
+    if has16 && !has32 then return Some(s"${base}: an .int16 file and no .int32 one")
+    if has32 && !has16 then return Some(s"${base}: an .int32 file and no .int16 one")
+    if out16 && no16 then return Some(s"${base}: .int16.out beside .int16.nocompile")
+    if out32 && no32 then return Some(s"${base}: .int32.out beside .int32.nocompile")
+    if never && (printed || double32 || signed) then return Some(s"${base}: an expected output beside .nocompile")
+    if merged && plain then return Some(s"${base}: .merged.out beside .out")
+    if merged && exists(s"${base}.err") then return Some(s"${base}: .merged.out beside .err")
+    if !printed && !no16 && !no32 && !never && !double32 then return Some(s"${base}.c: no expected output beside it")
+    if signed && double32 && !printed then return Some(s"${base}: .signed-char.out beside a .double32.out alone")
+
+    if exists(s"${base}.ttys") then
+        for t in data_lines(s"${base}.ttys")
+            if t != "stdin" && t != "stdout" && t != "stderr" then return Some(s"${base}.ttys: names '${t}', no standard stream")
+
+    if exists(s"${base}.build") then
+        var named: Buf[string] = buf()
+
+        for b in data_lines(s"${base}.build")
+            if b != "default" && b != "portable" && b != "math-small" then return Some(s"${base}.build: names '${b}', no build")
+            if holds(named, b) then return Some(s"${base}.build: names '${b}' twice")
+            named.push(b)
+        if named.is_empty() then return Some(s"${base}.build: names no build")
+        if double32 && holds(named, "math-small") then return Some(s"${base}: math-small beside a .double32.out")
+    None
+end program_refusal
+
 // What is wrong with the files of the directory `dir` of programs, or nothing.
 refusal(dir: string) -> Option[string]
     for f in sorted_entries(dir)
-        if f == "host-links" || f.ends_with(".c") then continue
+        if f == "host-links" then continue
+        if f.ends_with(".c") then
+            program_refusal(s"${dir}/${f[0..<f.len - 2]}") match
+                Some(e) -> return Some(e)
+                None -> ()
+            continue
 
         var known = false
 
@@ -526,7 +589,10 @@ tally(reasons: Buf[string]) -> string
 // macros the compiler predefines. `portable` is `default` where the port supplies no member in the
 // core's place.
 build(tmp: string, root: string) -> Result[Built, string]
-    val tools = settings(env_get_or("YALIBC_TEST_TOOLCHAIN", TOOLCHAIN))?
+    if !is_dir(PORT) then return Err(s"${PORT}: no port directory")
+    if !exists(TOOLCHAIN) then return Err(s"${TOOLCHAIN}: no file of the toolchain's settings")
+
+    val tools = settings(TOOLCHAIN)?
     val asked = command(tools, "macros", buf())
 
     if asked.is_empty() then return Err("the toolchain's settings have no 'macros'")

@@ -15,7 +15,8 @@ long __yalibc_host_sys_lseek(int fd, long offset, int whence);
 int __yalibc_host_sys_isatty(int fd);
 int __yalibc_host_sys_unlink(const char *path);
 int __yalibc_host_sys_rename(const char *from, const char *to);
-/* Seconds since the Epoch, and nanoseconds since the program started. */
+/* The calendar time at the program's start, seconds since the Epoch, which stays as it is; and the
+   count of the readings the program has taken of its clock, this one among them. */
 long long __yalibc_host_sys_time(void);
 unsigned long long __yalibc_host_sys_clock(void);
 void __yalibc_host_sys_exit(int status);

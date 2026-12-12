@@ -7,7 +7,7 @@
 
      YALIBC_TEST_ROOT   the directory file paths are served beneath; unset, every path is EACCES
      YALIBC_TEST_TIME   the calendar time at the program's start, seconds since the Epoch; unset,
-                        the host's clock
+                        the host's at that moment
      YALIBC_TEST_TTYS   the standard streams that are terminals, of "stdin", "stdout" and "stderr"
                         separated by commas; unset, none
      YALIBC_TEST_HEAP   the bytes of the heap _sbrk hands out; unset, 1048576
@@ -223,35 +223,28 @@ int __yalibc_host_sys_rename(const char *from, const char *to)
     return rename(a, b) < 0 ? -number(errno) : 0;
 }
 
-/* Nanoseconds on the host's monotonic clock. */
-static unsigned long long monotonic(void)
-{
-    struct timespec t;
-
-    clock_gettime(CLOCK_MONOTONIC, &t);
-    return (unsigned long long)t.tv_sec * 1000000000ULL + (unsigned long long)t.tv_nsec;
-}
-
-/* The monotonic clock's reading when the program first asked for a time. */
-static unsigned long long started;
-
+/* The program's clock is a count of its own readings and not the host's time, so that a program
+   prints the same on every run and a wait of seconds takes none: every reading is later than the
+   last, two back to back are one cycle apart, and a wait ends at the reading that reaches it. */
 unsigned long long __yalibc_host_sys_clock(void)
 {
-    unsigned long long now = monotonic();
+    static unsigned long long readings;
 
-    if (!started)
-        started = now;
-    return now - started;
+    return ++readings;
 }
 
 long long __yalibc_host_sys_time(void)
 {
-    const char *t = getenv("YALIBC_TEST_TIME");
+    static long long start;
+    static int known;
 
-    if (!t)
-        return (long long)time(NULL);
-    /* The time the test names, moving on as the program runs. */
-    return strtoll(t, NULL, 10) + (long long)(__yalibc_host_sys_clock() / 1000000000ULL);
+    if (!known) {
+        const char *t = getenv("YALIBC_TEST_TIME");
+
+        start = t ? strtoll(t, NULL, 10) : (long long)time(NULL);
+        known = 1;
+    }
+    return start;
 }
 
 void __yalibc_host_sys_exit(int status)
