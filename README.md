@@ -62,7 +62,12 @@ whole library with the host's C compiler and runs its suite (`tests/README.md` �
 The core is plain C99, its headers C17: what C11 added (`_Noreturn` on the functions that do not
 return, `static_assert`, `max_align_t`, `float.h`'s new macros, `aligned_alloc` and the quick exit) is
 declared only to a program read as C11 or later (`__STDC_VERSION__ >= 201112L`), and `gets`, which C11
-removed, only to one read as C99. Every internal name of it begins `__yalibc_` (`__YALIBC_` for a macro); a port's
+removed, only to one read as C99. `max_align_t` is a union of `long long`, `long double`, an object
+pointer and a function pointer, as aligned as the most aligned of them, and the heap's unit is the
+larger of that alignment and `sizeof(size_t)`, both taken from the compiler: every block is a header
+of one unit — a `size_t`, padded where the alignment is greater — and a payload at a multiple of the
+unit, so `malloc`'s result is aligned for any object type on every target and costs a target whose
+alignments are all 1 or 2 nothing more than its `size_t` header. Every internal name of it begins `__yalibc_` (`__YALIBC_` for a macro); a port's
 own names keep its target's prefix. It assumes an 8-bit `char`, two's complement, a 64-bit `long
 long`, IEEE binary64 `double` and binary32 `float` with their bytes least significant first, and works
 with `int` 16 or 32 bits and plain `char` either way.

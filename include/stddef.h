@@ -23,11 +23,22 @@ typedef @WCHAR_TYPE@ wchar_t;
 
 #define offsetof(type, member) __builtin_offsetof(type, member)
 
-/* C11's type of the greatest fundamental alignment (§7.19p2), for a program read as C11 or later:
-   where every alignment the target has is 1 any object type would do, and the widest
-   is taken. */
+/* A type as aligned as the most aligned scalar type: the widest integer, the widest floating type, an
+   object pointer and a function pointer, whichever of them the target aligns most. A union, so it is
+   as large as the largest of the four and no larger. */
+#ifndef __YALIBC_MAX_ALIGN_T
+#define __YALIBC_MAX_ALIGN_T
+typedef union {
+    long long __ll;
+    long double __ld;
+    void *__p;
+    void (*__f)(void);
+} __yalibc_max_align_t;
+#endif
+
+/* C11's type of the greatest fundamental alignment (§7.19p2), for a program read as C11 or later. */
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-typedef long double max_align_t;
+typedef __yalibc_max_align_t max_align_t;
 #endif
 
 #endif
