@@ -1,8 +1,7 @@
-/* POSIX.1-2024's unistd.h (docs/libc.md § Descriptors, § Command options, § Clocks and sleeping,
-   § Configuration): its constants, getopt and its four variables, the descriptor functions read,
+/* POSIX.1-2024's unistd.h (README.md § Configuration, § Porting): its constants, getopt and its four variables, the descriptor functions read,
    write, close, lseek, isatty, unlink and _exit, over the port's system stubs, sleep, over time.h's
    clock_nanosleep, and sysconf, pathconf, fpathconf and confstr. Each function and variable is its own member of the library, so a program
-   defining any of them keeps its own; _exit is the port's stub itself (sys/b8stubs.h on Bitty8). */
+   defining any of them keeps its own; _exit is the port's stub itself. */
 #ifndef _UNISTD_H
 #define _UNISTD_H
 
@@ -57,7 +56,7 @@ typedef @INTPTR_TYPE@ intptr_t;
 /* The options. Each one POSIX.1-2024 makes mandatory is 202405L, or greater than zero where the page
    asks only that; an optional one is 202405L where its functions work here; one whose functions can
    only fail here is 0, "supported for compilation", and sysconf answers -1 for it, "not at run
-   time" (docs/libc.md § Configuration). An option for utilities or for programming environments
+   time" (README.md § Configuration). An option for utilities or for programming environments
    (int is narrower than ILP32's) is -1. */
 #define _POSIX_ADVISORY_INFO 202405L
 #define _POSIX_ASYNCHRONOUS_IO 202405L
@@ -360,19 +359,19 @@ void _exit(int status);
 
 unsigned sleep(unsigned seconds);
 
-/* The configuration (docs/libc.md § Configuration): a limit or option by name, for the system, for a
+/* The configuration (README.md § Configuration): a limit or option by name, for the system, for a
    file named or open, and a string by name. */
 long sysconf(int name);
 long pathconf(const char *path, int name);
 long fpathconf(int fildes, int name);
 size_t confstr(int name, char *buf, size_t len);
 
-/* The environment (docs/libc.md § The environment): an array of "name=value" strings ended by a null
+/* The environment: an array of "name=value" strings ended by a null
    pointer, which getenv searches and setenv, unsetenv and putenv change. A program may read it and
    may point it at an array of its own. */
 extern char **environ;
 
-/* Paths (docs/libc.md § Paths). access, readlink, unlinkat and their *at forms answer over the port's
+/* Paths (README.md § Porting). access, readlink, unlinkat and their *at forms answer over the port's
    stubs; the working directory, links, directories and ownership have no stub, and each of those
    answers -1 (getcwd a null pointer) with errno ENOSYS until a port supplies its own. */
 int access(const char *path, int amode);
@@ -393,7 +392,7 @@ int fchown(int fildes, uid_t owner, gid_t group);
 int lchown(const char *path, uid_t owner, gid_t group);
 int fchownat(int fd, const char *path, uid_t owner, gid_t group, int flag);
 
-/* The rest of the descriptor functions (docs/libc.md § Descriptors): those the stubs serve — pread,
+/* The rest of the descriptor functions (README.md § Porting): those the stubs serve — pread,
    pwrite, posix_close — those with nothing to do where one process has every file to itself — fsync,
    fdatasync, sync, lockf — and those the system cannot serve, which fail: dup, dup2 (but for a
    descriptor onto itself), dup3, pipe, pipe2, ftruncate, truncate. */

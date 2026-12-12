@@ -1,4 +1,4 @@
-/* What the descriptor functions share (docs/libc.md § Descriptors). */
+/* What the descriptor functions share. */
 #ifndef __YALIBC_FD_H
 #define __YALIBC_FD_H
 

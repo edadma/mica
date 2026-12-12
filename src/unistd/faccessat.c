@@ -1,4 +1,4 @@
-/* faccessat: access by a directory descriptor (POSIX.1-2024 access, docs/libc.md § Paths). AT_EACCESS
+/* faccessat: access by a directory descriptor (POSIX.1-2024 access). AT_EACCESS
    asks for the effective IDs, which are the real ones here, so it changes nothing. Answers access's
    answer for AT_FDCWD or an absolute path; -1 with errno EINVAL for a flag with other bits, EBADF or
    ENOTDIR for a relative path at any other fd (__yalibc_atpath). */

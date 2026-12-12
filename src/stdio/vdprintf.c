@@ -1,4 +1,4 @@
-/* vdprintf: vfprintf to the file open at fd (POSIX.1-2024 vdprintf, docs/libc.md § Formatted output).
+/* vdprintf: vfprintf to the file open at fd (POSIX.1-2024 vdprintf).
    The bytes are formed on a stream of this call's own, which no other function sees, and written to
    fd in pieces of its 32-byte buffer; answers their number, or a negative value with errno set when a
    write fails — EBADF for an fd that is not open for writing, a negative one among them. */

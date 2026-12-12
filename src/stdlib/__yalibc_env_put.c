@@ -1,4 +1,4 @@
-/* __yalibc_env_put: setenv's and putenv's way into the environment (docs/libc.md § The environment).
+/* __yalibc_env_put: setenv's and putenv's way into the environment.
    A variable already there has its entry pointed at the new string and its old one dropped (unless it
    is the same string, put again). A new one
    goes at the end of the array, which is grown with realloc when it is the array this function made

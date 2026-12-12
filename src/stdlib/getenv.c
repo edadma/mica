@@ -1,5 +1,5 @@
-/* getenv: the value of the environment's variable name, or NULL (C99 §7.20.4.5, POSIX.1-2024 getenv,
-   docs/libc.md § The environment). The environment is the array environ points at, "name=value"
+/* getenv: the value of the environment's variable name, or NULL (C99 §7.20.4.5, POSIX.1-2024 getenv).
+The environment is the array environ points at, "name=value"
    strings ended by a null pointer: empty when a program starts, then what setenv and putenv put in
    it or what the program points environ at; a null environ is an empty one. A name holding '='
    names nothing. */

@@ -1,4 +1,4 @@
-/* fcntl: a command on the file open at fd (POSIX.1-2024 fcntl, docs/libc.md § Descriptors). Answers
+/* fcntl: a command on the file open at fd (POSIX.1-2024 fcntl). Answers
    -1 with errno EBADF for an fd that is not open, and then by command:
 
    F_GETLK, F_OFD_GETLK      0, the lock's l_type made F_UNLCK: a lock excludes other processes only,

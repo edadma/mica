@@ -1,4 +1,4 @@
-/* Streams, formatted output and input, temporary files (C99 §7.19, docs/libc.md § Streams), and
+/* Streams, formatted output and input, temporary files (C99 §7.19), and
    POSIX.1-2024's memory streams, getline, asprintf, fileno and fdopen. */
 #ifndef _STDIO_H
 #define _STDIO_H
@@ -26,21 +26,21 @@ typedef long off_t;
 
 #define EOF (-1)
 
-/* BUFSIZ, FOPEN_MAX and FILENAME_MAX are the sysroot's, written in by b8cc --make-sysroot (docs/libc.md
-   § Configuration). */
+/* BUFSIZ, FOPEN_MAX and FILENAME_MAX are the port's, written into this template
+   (README.md § Porting). */
 
 /* The size of the buffer setbuf is handed; by default C99's least (§7.19.2). The library's own
-   buffers are its stream_buffer (docs/libc.md § Buffering). */
+   buffers are its stream_buffer. */
 #define BUFSIZ @BUFSIZ@
 
 /* Streams open at once, the three standard ones among them: by default the emulator's limit on
    descriptors. */
 #define FOPEN_MAX @FOPEN_MAX@
 
-/* The longest path; by default the emulator's, 127 bytes, and its NUL (docs/abi.md § The sandbox). */
+/* The longest path and its NUL, the port's value. */
 #define FILENAME_MAX @FILENAME_MAX@
 
-/* tmpnam's names, tmp000 to tmp999, and its NUL (docs/libc.md § Temporary files). */
+/* tmpnam's names, tmp000 to tmp999, and its NUL. */
 #define L_tmpnam 7
 #define TMP_MAX 1000
 
@@ -147,8 +147,7 @@ int vfscanf(FILE *stream, const char *format, __yalibc_va_list arg);
 int vscanf(const char *format, __yalibc_va_list arg);
 int vsscanf(const char *s, const char *format, __yalibc_va_list arg);
 
-/* POSIX.1-2024's functions of stdio.h that need no system (docs/libc.md § Memory streams, § POSIX
-   input and output). */
+/* POSIX.1-2024's functions of stdio.h that need no system. */
 int dprintf(int fildes, const char *restrict format, ...);
 int vdprintf(int fildes, const char *restrict format, __yalibc_va_list arg);
 int fseeko(FILE *stream, off_t offset, int whence);
@@ -160,11 +159,11 @@ int vasprintf(char **restrict ptr, const char *restrict format, __yalibc_va_list
 FILE *fmemopen(void *restrict buf, size_t max_size, const char *restrict mode);
 FILE *open_memstream(char **bufp, size_t *sizep);
 
-/* POSIX.1-2024's functions of stdio.h over descriptors (docs/libc.md § Descriptors). */
+/* POSIX.1-2024's functions of stdio.h over descriptors. */
 int fileno(FILE *stream);
 FILE *fdopen(int fildes, const char *mode);
 
-/* POSIX.1-2024's stream locks and the functions that skip them (docs/libc.md § Stream locks). There
+/* POSIX.1-2024's stream locks and the functions that skip them. There
    is one thread, which always holds every lock: locking does nothing, ftrylockfile answers 0, and
    each _unlocked function is the function it is named after. */
 void flockfile(FILE *file);

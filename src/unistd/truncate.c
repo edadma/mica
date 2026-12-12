@@ -1,5 +1,5 @@
-/* truncate: the file at path made length bytes long (POSIX.1-2024 truncate, docs/libc.md
-   § Descriptors). The system cannot set a file's length, so it fails: -1 with errno EINVAL for a
+/* truncate: the file at path made length bytes long (POSIX.1-2024 truncate).
+The system cannot set a file's length, so it fails: -1 with errno EINVAL for a
    negative length, else ENOSYS. */
 #include <errno.h>
 #include <unistd.h>

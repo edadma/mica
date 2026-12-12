@@ -1,4 +1,4 @@
-/* getsockname: the address a socket is bound to (POSIX.1-2024 getsockname, docs/libc.md § Sockets).
+/* getsockname: the address a socket is bound to (POSIX.1-2024 getsockname).
    No descriptor is a socket here: -1 with errno EBADF or ENOTSOCK, address and address_len untouched. */
 #include <sys/socket.h>
 

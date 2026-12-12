@@ -1,4 +1,4 @@
-/* POSIX.1-2024's sys/uio.h (docs/libc.md § Descriptors): struct iovec, and readv and writev, which
+/* POSIX.1-2024's sys/uio.h: struct iovec, and readv and writev, which
    read into and write from a list of buffers. */
 #ifndef _SYS_UIO_H
 #define _SYS_UIO_H

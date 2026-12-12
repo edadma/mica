@@ -1,4 +1,4 @@
-/* __yalibc_cmsg_nxthdr: CMSG_NXTHDR (POSIX.1-2024 sys/socket.h, docs/libc.md § Sockets). The
+/* __yalibc_cmsg_nxthdr: CMSG_NXTHDR (POSIX.1-2024 sys/socket.h). The
    ancillary data object after cmsg in mhdr's control buffer, each starting at a multiple of size_t's
    size from the buffer's start; a null pointer where fewer bytes than a header are left after cmsg,
    or where cmsg's own length is less than a header's (it would lead nowhere); the first object, as

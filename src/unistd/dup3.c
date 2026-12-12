@@ -1,5 +1,5 @@
-/* dup3: dup2 with the new descriptor's flags, O_CLOEXEC and O_CLOFORK (POSIX.1-2024 dup3,
-   docs/libc.md § Descriptors). The system cannot duplicate a descriptor, so it fails: -1 with errno
+/* dup3: dup2 with the new descriptor's flags, O_CLOEXEC and O_CLOFORK (POSIX.1-2024 dup3).
+The system cannot duplicate a descriptor, so it fails: -1 with errno
    EINVAL where the two descriptors are equal or flag holds another bit, EBADF for an fd that is not
    open or a negative fd2, else ENOSYS. */
 #include <errno.h>

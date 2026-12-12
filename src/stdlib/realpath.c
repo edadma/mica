@@ -1,5 +1,5 @@
 /* realpath: the absolute path of the file file_name names, with no ".", ".." or repeated slash in it
-   (POSIX.1-2024 realpath, docs/libc.md § Paths). No file here is a symbolic link, so the path is made
+   (POSIX.1-2024 realpath). No file here is a symbolic link, so the path is made
    from the name alone: a relative name starts from getcwd's answer (which fails with ENOSYS until a
    port supplies it), each "." and empty component is dropped, each ".." takes the component before it
    (the root's parent being the root), which must be a directory — one stat answers EISDIR for, the

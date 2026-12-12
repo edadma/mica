@@ -1,4 +1,4 @@
-/* chdir: would make path the working directory (POSIX.1-2024 chdir, docs/libc.md § Paths). No stub
+/* chdir: would make path the working directory (POSIX.1-2024 chdir). No stub
    keeps a working directory: answers -1 with errno ENOSYS. A port that has one supplies chdir, fchdir
    and getcwd together. */
 #include <unistd.h>

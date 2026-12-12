@@ -1,5 +1,5 @@
-/* gai_strerror: the message of a getaddrinfo or getnameinfo error (POSIX.1-2024 gai_strerror,
-   docs/libc.md § Sockets). Each EAI_ value has its own; any other number, 0 among them, "Unknown
+/* gai_strerror: the message of a getaddrinfo or getnameinfo error (POSIX.1-2024 gai_strerror).
+Each EAI_ value has its own; any other number, 0 among them, "Unknown
    error". The strings are constant and never change. */
 #include <netdb.h>
 

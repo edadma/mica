@@ -1,5 +1,5 @@
 /* The additive feedback generator behind random, srandom, initstate and setstate (POSIX.1-2024
-   random, docs/libc.md § Pseudo-random numbers). A table of d 32-bit words, d the degree, is stepped
+   random). A table of d 32-bit words, d the degree, is stepped
    as x[n] = x[n - d] + x[n - s] modulo 2^32, s being 3 for the degrees 7 and 31 and 1 for 15 and 63
    — the recurrences of x^7 + x^3 + 1, x^15 + x + 1, x^31 + x^3 + 1 and x^63 + x + 1 read backwards,
    each a primitive trinomial — and each number is the new word without its lowest bit. The table is

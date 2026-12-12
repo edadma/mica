@@ -1,5 +1,5 @@
-/* getaddrinfo: the addresses of a host name and service (POSIX.1-2024 getaddrinfo, docs/libc.md
-   § Sockets). The core has no name service and no hosts or services database, so it translates the
+/* getaddrinfo: the addresses of a host name and service (POSIX.1-2024 getaddrinfo).
+The core has no name service and no hosts or services database, so it translates the
    numeric forms alone:
 
    - nodename: an AF_INET address in inet_addr's dot notation (the page: "address strings using

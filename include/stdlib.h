@@ -1,10 +1,10 @@
-/* The general utilities (C99 §7.20, C17 §7.22, docs/libc.md). Each function is its own member of
-   libc.b8a; exit, _Exit and quick_exit end the program through the _exit stub and abort through
+/* The general utilities (C99 §7.20, C17 §7.22). Each function is its own member of
+   the library; exit, _Exit and quick_exit end the program through the _exit stub and abort through
    _abort, none of them returning, and malloc grows
-   the heap through _sbrk (sys/b8stubs.h). There is no command processor, and the environment is what
+   the heap through _sbrk (README.md § Porting). There is no command processor, and the environment is what
    setenv puts in it. A
    multibyte character is the "C" locale's UTF-8 of at most MB_CUR_MAX bytes, a wide character one
-   wchar_t of the Basic Multilingual Plane (docs/libc.md § Multibyte and wide characters). */
+   wchar_t of the Basic Multilingual Plane. */
 #ifndef _STDLIB_H
 #define _STDLIB_H
 
@@ -112,7 +112,7 @@ int at_quick_exit(void (*func)(void));
 _Noreturn void quick_exit(int status);
 #endif
 
-/* POSIX.1-2024's functions of stdlib.h that need no system (docs/libc.md § POSIX utilities): the
+/* POSIX.1-2024's functions of stdlib.h that need no system: the
    environment setenv builds, which getenv reads, rand_r and the 48-bit generator, and the allocator's
    and qsort's POSIX forms. */
 int setenv(const char *envname, const char *envval, int overwrite);
@@ -131,7 +131,7 @@ int posix_memalign(void **memptr, size_t alignment, size_t size);
 void *reallocarray(void *ptr, size_t nelem, size_t elsize);
 void qsort_r(void *base, size_t nel, size_t width, int (*compar)(const void *, const void *, void *), void *arg);
 
-/* More of them (docs/libc.md § The environment, § Pseudo-random numbers, § POSIX utilities): putenv,
+/* More of them: putenv,
    whose string itself joins the environment, secure_getenv, the radix-64 conversions, the additive
    feedback generator and the suboption parser. */
 int putenv(char *string);
@@ -144,7 +144,7 @@ char *initstate(unsigned seed, char *state, size_t size);
 char *setstate(char *state);
 int getsubopt(char **optionp, char *const *keylistp, char **valuep);
 
-/* Paths and temporary files (docs/libc.md § Paths): a path made absolute and plain; a file made and
+/* Paths and temporary files (README.md § Porting): a path made absolute and plain; a file made and
    opened under a name written over a template's XXXXXX; mkdtemp, no stub making a directory, answers
    a null pointer with errno ENOSYS. */
 char *realpath(const char *restrict file_name, char *restrict resolved_name);

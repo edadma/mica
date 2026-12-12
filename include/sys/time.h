@@ -1,4 +1,4 @@
-/* POSIX.1-2024's sys/time.h (docs/libc.md § Paths): a time in seconds and microseconds, struct
+/* POSIX.1-2024's sys/time.h: a time in seconds and microseconds, struct
    timeval, and utimes, which would set a file's times with it. No stub sets a time, so utimes answers
    -1 with errno ENOSYS until a port supplies its own. */
 #ifndef _SYS_TIME_H

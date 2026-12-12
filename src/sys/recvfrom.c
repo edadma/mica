@@ -1,5 +1,5 @@
-/* recvfrom: receive from a socket, with the sender's address (POSIX.1-2024 recvfrom, docs/libc.md
-   § Sockets). No descriptor is a socket here: -1 with errno EBADF or ENOTSOCK, the buffer, address
+/* recvfrom: receive from a socket, with the sender's address (POSIX.1-2024 recvfrom).
+No descriptor is a socket here: -1 with errno EBADF or ENOTSOCK, the buffer, address
    and address_len untouched. */
 #include <sys/socket.h>
 

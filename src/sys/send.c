@@ -1,4 +1,4 @@
-/* send: send on a connected socket (POSIX.1-2024 send, docs/libc.md § Sockets). No descriptor is a
+/* send: send on a connected socket (POSIX.1-2024 send). No descriptor is a
    socket here: -1 with errno EBADF or ENOTSOCK, and no SIGPIPE. */
 #include <sys/socket.h>
 

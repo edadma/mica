@@ -1,4 +1,4 @@
-/* dprintf: fprintf to the file open at fd (POSIX.1-2024 dprintf, docs/libc.md § Formatted output);
+/* dprintf: fprintf to the file open at fd (POSIX.1-2024 dprintf);
    answers what vdprintf does. */
 #include <stdarg.h>
 #include <stdio.h>

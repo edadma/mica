@@ -1,5 +1,5 @@
-/* writev: write from the iovcnt buffers of iov, in order (POSIX.1-2024 writev, docs/libc.md
-   § Descriptors): one write for each buffer, stopping at the first that comes short. Answers the
+/* writev: write from the iovcnt buffers of iov, in order (POSIX.1-2024 writev):
+one write for each buffer, stopping at the first that comes short. Answers the
    bytes written; or -1 with errno EINVAL where iovcnt is not above zero or is past IOV_MAX or the
    lengths add up past SSIZE_MAX, nothing written; or -1 with write's errno where the first write
    fails. A write that fails after bytes were written ends the call with their count. */

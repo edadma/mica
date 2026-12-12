@@ -1,6 +1,6 @@
 /* inet_ntoa: the AF_INET address in, in network byte order, written as four decimal numbers separated
-   by '.', its bytes from the left, with no leading zeros (POSIX.1-2024 inet_ntoa, docs/libc.md
-   § Internet addresses). The string is in a buffer of the function's own, written again by each
+   by '.', its bytes from the left, with no leading zeros (POSIX.1-2024 inet_ntoa).
+The string is in a buffer of the function's own, written again by each
    call. */
 #include <arpa/inet.h>
 #include <string.h>

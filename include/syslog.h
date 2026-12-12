@@ -1,6 +1,6 @@
-/* POSIX.1-2024's syslog.h (docs/libc.md § Text and messages): the system log. There is no logger, so
+/* POSIX.1-2024's syslog.h: the system log. There is no logger, so
    a message goes to the standard error stream where LOG_CONS asks for the console, and nowhere
-   otherwise. The numbers are Linux's. Each function is its own member of libc.b8a. */
+   otherwise. The numbers are Linux's. Each function is its own member. */
 #ifndef _SYSLOG_H
 #define _SYSLOG_H
 

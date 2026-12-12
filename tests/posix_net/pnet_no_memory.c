@@ -1,4 +1,4 @@
-// getaddrinfo and if_nameindex with no memory (POSIX.1-2024, docs/libc.md § Sockets). The heap is
+// getaddrinfo and if_nameindex with no memory (POSIX.1-2024). The heap is
 // filled with blocks of 64 bytes, then of 16, of a pointer and of 1, so that nothing is left: getaddrinfo
 // answers EAI_MEMORY leaving *res alone, and if_nameindex a null pointer with ENOBUFS. With the second
 // 64-byte block freed there is room for one structure and not for a canonical name of 51 bytes after

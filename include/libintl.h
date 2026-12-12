@@ -1,7 +1,7 @@
-/* POSIX.1-2024's libintl.h (docs/libc.md § Text and messages): message catalogs by text domain.
+/* POSIX.1-2024's libintl.h: message catalogs by text domain.
    yalibc finds no catalog, so each gettext function answers the message it was given — msgid, or
    msgid_plural where n is not 1 — and the domain functions keep and answer the names they are given.
-   Each function is its own member of libc.b8a. */
+   Each function is its own member. */
 #ifndef _LIBINTL_H
 #define _LIBINTL_H
 

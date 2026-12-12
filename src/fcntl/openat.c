@@ -1,5 +1,5 @@
-/* openat: open, with a relative path taken from the directory open at fd (POSIX.1-2024 openat,
-   docs/libc.md § Descriptors). AT_FDCWD or an absolute path is open itself. No descriptor here is a
+/* openat: open, with a relative path taken from the directory open at fd (POSIX.1-2024 openat).
+AT_FDCWD or an absolute path is open itself. No descriptor here is a
    directory's, so any other fd fails: -1 with errno EBADF where it is not open, else ENOTDIR. */
 #include <errno.h>
 #include <fcntl.h>

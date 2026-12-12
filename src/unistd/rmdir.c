@@ -1,4 +1,4 @@
-/* rmdir: would remove the empty directory at path (POSIX.1-2024 rmdir, docs/libc.md § Paths). No
+/* rmdir: would remove the empty directory at path (POSIX.1-2024 rmdir). No
    stub removes a directory: answers -1 with errno ENOSYS. unlinkat with AT_REMOVEDIR answers through
    it. */
 #include <unistd.h>

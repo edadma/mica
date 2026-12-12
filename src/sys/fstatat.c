@@ -1,5 +1,5 @@
 /* fstatat: stat by a directory descriptor, or with AT_SYMLINK_NOFOLLOW lstat by one (POSIX.1-2024
-   fstatat, docs/libc.md § Paths). Answers stat's or lstat's answer for AT_FDCWD or an absolute path;
+   fstatat). Answers stat's or lstat's answer for AT_FDCWD or an absolute path;
    -1 with errno EINVAL for a flag with other bits, EBADF or ENOTDIR for a relative path at any other
    fd (__yalibc_atpath). */
 #include <sys/stat.h>

@@ -1,4 +1,4 @@
-/* dup: a second descriptor for the file open at fd (POSIX.1-2024 dup, docs/libc.md § Descriptors).
+/* dup: a second descriptor for the file open at fd (POSIX.1-2024 dup).
    The system cannot duplicate a descriptor, so it fails: -1 with errno EBADF for an fd that is not
    open, else ENOSYS. */
 #include <errno.h>

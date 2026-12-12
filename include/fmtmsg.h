@@ -1,4 +1,4 @@
-/* POSIX.1-2024's fmtmsg.h (docs/libc.md § Text and messages): fmtmsg, which writes a message in the
+/* POSIX.1-2024's fmtmsg.h: fmtmsg, which writes a message in the
    standard form to the standard error stream. There is no system console, so MM_CONSOLE never
    succeeds. */
 #ifndef _FMTMSG_H

@@ -1,5 +1,5 @@
-/* What random, srandom, initstate and setstate share (docs/libc.md § Pseudo-random numbers,
-   __yalibc_random.c). A state array is read as 32-bit words: word 0 is the header, the generator's
+/* What random, srandom, initstate and setstate share (__yalibc_random.c).
+A state array is read as 32-bit words: word 0 is the header, the generator's
    degree in its low byte — 0, 7, 15, 31 or 63 — and above it the index of the table's next word;
    words 1 to the degree are the table, or word 1 alone the value of the congruential generator of
    degree 0. */

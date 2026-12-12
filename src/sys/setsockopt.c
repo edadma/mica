@@ -1,4 +1,4 @@
-/* setsockopt: set a socket option (POSIX.1-2024 setsockopt, docs/libc.md § Sockets). No descriptor is
+/* setsockopt: set a socket option (POSIX.1-2024 setsockopt). No descriptor is
    a socket here: -1 with errno EBADF or ENOTSOCK. */
 #include <sys/socket.h>
 

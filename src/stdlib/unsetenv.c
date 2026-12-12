@@ -1,6 +1,6 @@
 /* unsetenv: the environment's variable name taken out — every entry of that name — and the entries
-   after it moved up; nothing when it is not there (POSIX.1-2024 unsetenv, docs/libc.md § The
-   environment). A string setenv made is freed; putenv's and the program's own are left alone.
+   after it moved up; nothing when it is not there (POSIX.1-2024 unsetenv).
+A string setenv made is freed; putenv's and the program's own are left alone.
    Answers 0, or -1 with errno EINVAL for a null or empty name or one holding '='. */
 #include <errno.h>
 #include <stdlib.h>

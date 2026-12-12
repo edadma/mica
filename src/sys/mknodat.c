@@ -1,4 +1,4 @@
-/* mknodat: mknod by a directory descriptor (POSIX.1-2024 mknod, docs/libc.md § Paths). No stub makes
+/* mknodat: mknod by a directory descriptor (POSIX.1-2024 mknod). No stub makes
    a special file: answers -1 with errno ENOSYS. */
 #include <sys/stat.h>
 #include <errno.h>

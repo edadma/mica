@@ -1,4 +1,4 @@
-/* POSIX.1-2024's monetary.h (docs/libc.md § Text and messages): strfmon, which formats monetary
+/* POSIX.1-2024's monetary.h: strfmon, which formats monetary
    values as the C locale has them — no currency symbol, no grouping, '.' before the fraction and '-'
    before a negative value. */
 #ifndef _MONETARY_H

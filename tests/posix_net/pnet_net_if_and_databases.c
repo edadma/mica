@@ -1,5 +1,5 @@
-// net/if.h, netdb.h's databases and netinet/in.h's IPV6_ options, with no network (POSIX.1-2024,
-// docs/libc.md § Sockets). No interface: if_nameindex's array is its ending entry alone (index 0, null
+// net/if.h, netdb.h's databases and netinet/in.h's IPV6_ options, with no network (POSIX.1-2024).
+//No interface: if_nameindex's array is its ending entry alone (index 0, null
 // name) and is freed, if_nametoindex answers 0 leaving errno, if_indextoname a null pointer with ENXIO
 // and its buffer untouched. Each database is empty: every get function a null pointer, before and
 // after its set and end functions, errno left as it was (7). Then the macros' values and each

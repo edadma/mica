@@ -1,5 +1,5 @@
-/* getnameinfo: the host name and service of a socket address (POSIX.1-2024 getnameinfo, docs/libc.md
-   § Sockets). The core has no name service and no services database, so it answers the numeric forms
+/* getnameinfo: the host name and service of a socket address (POSIX.1-2024 getnameinfo).
+The core has no name service and no services database, so it answers the numeric forms
    alone, whatever NI_NUMERICHOST, NI_NUMERICSERV, NI_NUMERICSCOPE, NI_NOFQDN and NI_DGRAM say:
 
    - node: the address as inet_ntop writes it; an AF_INET6 address with a scope identifier that is

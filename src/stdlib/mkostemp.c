@@ -1,6 +1,6 @@
 /* mkostemp: a file made and opened for reading and writing under a name no file has — template with
-   its last six characters, which must be XXXXXX, written over (POSIX.1-2024 mkdtemp, docs/libc.md
-   § Paths). The six are a count in decimal, 000000 on, kept across calls; each name is opened through
+   its last six characters, which must be XXXXXX, written over (POSIX.1-2024 mkdtemp).
+The six are a count in decimal, 000000 on, kept across calls; each name is opened through
    the _open stub with O_CREAT and O_EXCL, mode 0600, so a name a file holds is passed over and the
    next tried, TMP_MAX names a call. flags may hold O_APPEND, O_CLOEXEC, O_SYNC, O_DSYNC and O_RSYNC;
    O_APPEND reaches the stub, the rest ask what is already so (no exec, every write the host's).

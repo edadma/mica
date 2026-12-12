@@ -1,4 +1,4 @@
-/* mkfifo: would make a FIFO at path (POSIX.1-2024 mkfifo, docs/libc.md § Paths). No stub makes one:
+/* mkfifo: would make a FIFO at path (POSIX.1-2024 mkfifo). No stub makes one:
    answers -1 with errno ENOSYS. */
 #include <sys/stat.h>
 #include <errno.h>

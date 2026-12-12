@@ -1,4 +1,4 @@
-/* mkfifoat: mkfifo by a directory descriptor (POSIX.1-2024 mkfifo, docs/libc.md § Paths). No stub
+/* mkfifoat: mkfifo by a directory descriptor (POSIX.1-2024 mkfifo). No stub
    makes a FIFO: answers -1 with errno ENOSYS. */
 #include <sys/stat.h>
 #include <errno.h>

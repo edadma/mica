@@ -1,5 +1,5 @@
 /* access: whether the file at path is there (F_OK) and may be read, written or executed (R_OK, W_OK,
-   X_OK, ORed) (POSIX.1-2024 access, docs/libc.md § Paths): the file opened through the _open stub —
+   X_OK, ORed) (POSIX.1-2024 access): the file opened through the _open stub —
    for writing where W_OK is asked, without O_CREAT or O_TRUNC so nothing is made or emptied — and
    closed. Answers 0, or -1 with errno set: EINVAL for an amode with other bits, the open's error
    (ENOENT for a missing file or an empty path, EACCES where the sandbox refuses), EACCES for X_OK of

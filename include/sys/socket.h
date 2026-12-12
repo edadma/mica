@@ -1,4 +1,4 @@
-/* POSIX.1-2024's sys/socket.h (docs/libc.md § Internet addresses, § Sockets): the address families and
+/* POSIX.1-2024's sys/socket.h: the address families and
    the types that carry an address, the socket types, options and message flags, the ancillary-data
    macros, and the socket functions. The core has no network: its socket and socketpair support no
    address family and its other functions find no socket (README § Porting names the family a port

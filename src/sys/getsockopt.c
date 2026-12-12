@@ -1,4 +1,4 @@
-/* getsockopt: read a socket option (POSIX.1-2024 getsockopt, docs/libc.md § Sockets). No descriptor
+/* getsockopt: read a socket option (POSIX.1-2024 getsockopt). No descriptor
    is a socket here: -1 with errno EBADF or ENOTSOCK, option_value and option_len untouched. */
 #include <sys/socket.h>
 

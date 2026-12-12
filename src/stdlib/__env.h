@@ -1,4 +1,4 @@
-/* What the functions of the environment share (docs/libc.md § The environment). */
+/* What the functions of the environment share. */
 #ifndef __YALIBC_ENV_H
 #define __YALIBC_ENV_H
 

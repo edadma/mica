@@ -1,4 +1,4 @@
-/* renameat: rename by directory descriptors (POSIX.1-2024 rename, docs/libc.md § Paths). Answers
+/* renameat: rename by directory descriptors (POSIX.1-2024 rename). Answers
    rename's answer where each path is absolute or its fd AT_FDCWD; -1 with errno EBADF or ENOTDIR for
    a relative path at any other fd (__yalibc_atpath), old's told first. */
 #include <stdio.h>

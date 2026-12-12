@@ -1,4 +1,4 @@
-/* mkdirat: mkdir by a directory descriptor (POSIX.1-2024 mkdir, docs/libc.md § Paths). No stub makes
+/* mkdirat: mkdir by a directory descriptor (POSIX.1-2024 mkdir). No stub makes
    a directory: answers -1 with errno ENOSYS. */
 #include <sys/stat.h>
 #include <errno.h>

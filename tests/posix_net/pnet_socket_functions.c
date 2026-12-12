@@ -1,5 +1,5 @@
-// The socket functions with no network (POSIX.1-2024 sys/socket.h's functions, docs/libc.md
-// § Sockets). Each of the sixteen taking a socket, and sockatmark, on descriptor 0 (open, a file, not
+// The socket functions with no network (POSIX.1-2024 sys/socket.h's functions).
+//Each of the sixteen taking a socket, and sockatmark, on descriptor 0 (open, a file, not
 // a socket), 5 (not open) and -1: its return and errno, which was 0 before — ENOTSOCK for the open
 // one (sockatmark's page says ENOTTY) and EBADF for the others. Then socket and socketpair of every
 // family and of none: -1 EAFNOSUPPORT. Last, what no call may have touched: the address length, the

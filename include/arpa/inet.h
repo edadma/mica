@@ -1,4 +1,4 @@
-/* POSIX.1-2024's arpa/inet.h (docs/libc.md § Internet addresses): the byte-order functions and the
+/* POSIX.1-2024's arpa/inet.h: the byte-order functions and the
    conversions between Internet addresses and text. It includes netinet/in.h, which POSIX allows, for
    in_port_t, in_addr_t, struct in_addr, INET_ADDRSTRLEN, INET6_ADDRSTRLEN, the byte-order functions,
    and through it sys/socket.h's socklen_t and AF_ families. inet_addr and inet_ntoa are the obsolescent

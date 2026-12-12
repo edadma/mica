@@ -1,4 +1,4 @@
-/* connect: connect a socket to an address (POSIX.1-2024 connect, docs/libc.md § Sockets). No
+/* connect: connect a socket to an address (POSIX.1-2024 connect). No
    descriptor is a socket here: -1 with errno EBADF or ENOTSOCK. */
 #include <sys/socket.h>
 

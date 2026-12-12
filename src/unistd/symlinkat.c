@@ -1,4 +1,4 @@
-/* symlinkat: symlink by a directory descriptor (POSIX.1-2024 symlink, docs/libc.md § Paths). No stub
+/* symlinkat: symlink by a directory descriptor (POSIX.1-2024 symlink). No stub
    makes a symbolic link: answers -1 with errno ENOSYS. */
 #include <unistd.h>
 #include <errno.h>

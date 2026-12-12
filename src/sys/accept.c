@@ -1,4 +1,4 @@
-/* accept: take a connection from a listening socket (POSIX.1-2024 accept, docs/libc.md § Sockets). No
+/* accept: take a connection from a listening socket (POSIX.1-2024 accept). No
    descriptor is a socket here: -1 with errno EBADF or ENOTSOCK, address and address_len untouched. */
 #include <sys/socket.h>
 

@@ -1,7 +1,7 @@
-/* POSIX.1-2024's iconv.h (docs/libc.md § Text and messages): conversion between the codesets yalibc
+/* POSIX.1-2024's iconv.h: conversion between the codesets yalibc
    knows — UTF-8, ASCII, ISO-8859-1, UTF-16BE, UTF-16LE, UTF-32BE and UTF-32LE. None has a shift
    state, so a conversion descriptor is the pair of codesets and takes no memory. Each function is its
-   own member of libc.b8a. */
+   own member. */
 #ifndef _ICONV_H
 #define _ICONV_H
 

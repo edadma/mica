@@ -7,8 +7,8 @@
 import sysl.buf.{Buf, buf}
 import sysl.fs.write_text
 
-// rand's generator, next = next * 25173 + 13849 (mod 65536), answering next >> 1 (`docs/libc.md`
-// § Pseudo-random numbers), from `seed`: `n` values and the state after them.
+// rand's generator, next = next * 25173 + 13849 (mod 65536), answering next >> 1,
+// from `seed`: `n` values and the state after them.
 rand_r_sequence(seed: u32, n: int) -> string
     var next = seed & 0xFFFF
     var s = ""

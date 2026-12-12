@@ -1,4 +1,4 @@
-// getaddrinfo's claims (POSIX.1-2024 getaddrinfo, docs/libc.md § Sockets), with no name service: a
+// getaddrinfo's claims (POSIX.1-2024 getaddrinfo), with no name service: a
 // numeric host and port with no hints answers each socket type; a null nodename the loopback
 // addresses of both families and with AI_PASSIVE the wildcard ones; the hints choose family, type
 // and protocol; AI_PASSIVE is ignored with a nodename; AI_CANONNAME gives the nodename back on the

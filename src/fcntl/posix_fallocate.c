@@ -1,5 +1,5 @@
 /* posix_fallocate: room made for the len bytes at offset of the file open at fd (POSIX.1-2024
-   posix_fallocate, docs/libc.md § Descriptors). A file that ends before offset + len is lengthened to
+   posix_fallocate). A file that ends before offset + len is lengthened to
    it with zero bytes, written at its end; one that reaches it is left as it is. The file offset is
    where it was afterwards. Answers 0, or an error number, errno left alone: EINVAL for a negative
    offset or a len not above zero, EFBIG where offset + len is past an off_t, EBADF for an fd that is

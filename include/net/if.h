@@ -1,4 +1,4 @@
-/* POSIX.1-2024's net/if.h (docs/libc.md § Sockets): the network interfaces' names and indexes. The
+/* POSIX.1-2024's net/if.h: the network interfaces' names and indexes. The
    core has no interface: if_nameindex's array holds its ending entry alone, no name has an index and
    no index a name. */
 #ifndef _NET_IF_H

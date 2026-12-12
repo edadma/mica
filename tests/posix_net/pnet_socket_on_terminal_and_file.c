@@ -1,5 +1,5 @@
-// The socket functions on a terminal (stdin here) and on an opened file, neither a socket (docs/libc.md
-// § Sockets): ENOTSOCK, and sockatmark ENOTTY — with errno EBADF before each call, which must not be
+// The socket functions on a terminal (stdin here) and on an opened file, neither a socket:
+//ENOTSOCK, and sockatmark ENOTTY — with errno EBADF before each call, which must not be
 // taken for the descriptor's own answer. After the file is closed its descriptor answers EBADF.
 #include <sys/socket.h>
 #include <errno.h>

@@ -1,5 +1,5 @@
 /* inet_addr: the AF_INET address the whole of cp writes, in network byte order, or (in_addr_t)(-1)
-   when cp is not one (POSIX.1-2024 inet_addr, docs/libc.md § Internet addresses) — which is also
+   when cp is not one (POSIX.1-2024 inet_addr) — which is also
    what 255.255.255.255 answers. cp is one to four numbers separated by '.', each written as C writes
    an integer: hexadecimal after 0x or 0X, octal after any other leading 0, decimal otherwise. Every
    number but the last is one byte, from the left; the last fills the bytes that remain — one of

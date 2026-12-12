@@ -1,4 +1,4 @@
-/* POSIX.1-2024's netdb.h (docs/libc.md § Sockets): the network databases and the translation between
+/* POSIX.1-2024's netdb.h: the network databases and the translation between
    names and addresses. The core has no name service and its host, network, protocol and service
    databases are empty: getaddrinfo and getnameinfo translate the numeric forms alone, and each
    database's functions find no entry. The AI_, NI_ and EAI_ numbers are Linux's (NI_NUMERICSCOPE,

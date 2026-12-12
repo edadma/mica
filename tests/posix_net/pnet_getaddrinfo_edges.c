@@ -1,4 +1,4 @@
-// getaddrinfo's edges (POSIX.1-2024 getaddrinfo, docs/libc.md § Sockets). Ports: 0, 65535 and
+// getaddrinfo's edges (POSIX.1-2024 getaddrinfo). Ports: 0, 65535 and
 // leading zeros are read; 65536, a number past any word, an empty string, a sign, a space and a
 // trailing letter are no port. Scope identifiers: decimal after '%', up to 2147483647; an empty one,
 // a name, one too large, and one on an AF_INET address do not resolve. An empty nodename and one

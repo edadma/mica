@@ -1,4 +1,4 @@
-/* socketpair: make a pair of connected sockets (POSIX.1-2024 socketpair, docs/libc.md § Sockets). The
+/* socketpair: make a pair of connected sockets (POSIX.1-2024 socketpair). The
    core supports no address family: -1 with errno EAFNOSUPPORT, socket_vector left as it was. */
 #include <errno.h>
 #include <sys/socket.h>

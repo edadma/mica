@@ -1,4 +1,4 @@
-/* POSIX.1-2024's sys/stat.h, the part a port's system stubs serve (docs/libc.md § File status): a
+/* POSIX.1-2024's sys/stat.h, the part a port's system stubs serve: a
    file's status, struct stat, as fstat, stat and lstat give it, the file types of a mode with Linux's
    values and their tests, and the permission bits, spelled as fcntl.h spells them so the two headers
    can be included together. time.h comes with it, for struct timespec and time_t, as POSIX allows.
@@ -134,7 +134,7 @@ int lstat(const char *restrict path, struct stat *restrict buf);
 
 /* fstatat is stat or lstat by a directory descriptor. The rest change a mode, make a directory, a FIFO
    or a special file, or set a file's times: no stub does, and each answers -1 with errno ENOSYS until
-   a port supplies its own (docs/libc.md § Paths). */
+   a port supplies its own. */
 int fstatat(int fd, const char *restrict path, struct stat *restrict buf, int flag);
 int chmod(const char *path, mode_t mode);
 int fchmod(int fildes, mode_t mode);
@@ -149,7 +149,7 @@ int utimensat(int fd, const char *path, const struct timespec times[2], int flag
 int futimens(int fildes, const struct timespec times[2]);
 
 /* The file mode creation mask, which the library keeps itself: open and creat take its bits off the
-   mode of a file they create (docs/libc.md § Descriptors). */
+   mode of a file they create. */
 mode_t umask(mode_t cmask);
 
 #endif

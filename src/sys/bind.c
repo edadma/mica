@@ -1,4 +1,4 @@
-/* bind: give a socket its address (POSIX.1-2024 bind, docs/libc.md § Sockets). No descriptor is a
+/* bind: give a socket its address (POSIX.1-2024 bind). No descriptor is a
    socket here: -1 with errno EBADF or ENOTSOCK. */
 #include <sys/socket.h>
 

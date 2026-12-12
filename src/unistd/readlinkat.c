@@ -1,4 +1,4 @@
-/* readlinkat: readlink by a directory descriptor (POSIX.1-2024 readlink, docs/libc.md § Paths).
+/* readlinkat: readlink by a directory descriptor (POSIX.1-2024 readlink).
    Answers readlink's answer for AT_FDCWD or an absolute path; -1 with errno EBADF or ENOTDIR for a
    relative path at any other fd (__yalibc_atpath). */
 #include <unistd.h>

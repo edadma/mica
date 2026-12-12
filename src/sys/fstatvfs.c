@@ -1,5 +1,5 @@
 /* fstatvfs: would write at buf the status of the file system holding the file open at fildes
-   (POSIX.1-2024 fstatvfs, docs/libc.md § Paths). No stub tells anything of a file system: answers -1
+   (POSIX.1-2024 fstatvfs). No stub tells anything of a file system: answers -1
    with errno ENOSYS, *buf untouched. */
 #include <sys/statvfs.h>
 #include <errno.h>

@@ -1,4 +1,4 @@
-// gai_strerror (POSIX.1-2024 gai_strerror, docs/libc.md § Sockets): each EAI_ value's message, and
+// gai_strerror (POSIX.1-2024 gai_strerror): each EAI_ value's message, and
 // "Unknown error" for a number that is none — 0, the numbers between and past the EAI_ values, and
 // positive ones. errno (7) is left as it was, and the same value gives the same string.
 #include <netdb.h>

@@ -1,4 +1,4 @@
-// sys/socket.h's types and macros (POSIX.1-2024 sys/socket.h, docs/libc.md § Sockets): every macro's
+// sys/socket.h's types and macros (POSIX.1-2024 sys/socket.h): every macro's
 // value; msghdr's, cmsghdr's, linger's and iovec's members by name and type; then the ancillary-data
 // macros, each line 1 where it holds — CMSG_DATA just past the header, CMSG_LEN and CMSG_SPACE
 // (constant expressions: one sizes an array) growing with the data and CMSG_SPACE a multiple of

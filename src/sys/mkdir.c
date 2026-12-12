@@ -1,4 +1,4 @@
-/* mkdir: would make a directory at path (POSIX.1-2024 mkdir, docs/libc.md § Paths). No stub makes
+/* mkdir: would make a directory at path (POSIX.1-2024 mkdir). No stub makes
    one: answers -1 with errno ENOSYS. */
 #include <sys/stat.h>
 #include <errno.h>

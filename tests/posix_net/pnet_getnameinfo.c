@@ -1,4 +1,4 @@
-// getnameinfo (POSIX.1-2024 getnameinfo, docs/libc.md § Sockets), with no name service: each line is
+// getnameinfo (POSIX.1-2024 getnameinfo), with no name service: each line is
 // the call's label, its answer and the node and service buffers ("#" where untouched). The numeric
 // forms of an AF_INET and an AF_INET6 address and port, whatever the NI_ flags but NI_NAMEREQD, which
 // is EAI_NONAME where a node is asked for; a scope identifier after '%'; node alone, service alone (a

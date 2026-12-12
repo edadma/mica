@@ -1,5 +1,5 @@
-/* pread: read, from offset and without moving the file offset (POSIX.1-2024 pread, docs/libc.md
-   § Descriptors): the offset is noted, moved, and put back after the read. Answers what read does, or
+/* pread: read, from offset and without moving the file offset (POSIX.1-2024 pread):
+the offset is noted, moved, and put back after the read. Answers what read does, or
    -1 with errno EINVAL for a negative offset, EBADF for an fd that is not open, ESPIPE for one that
    cannot seek, the console. */
 #include <errno.h>

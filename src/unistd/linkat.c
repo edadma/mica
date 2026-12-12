@@ -1,4 +1,4 @@
-/* linkat: link by directory descriptors (POSIX.1-2024 link, docs/libc.md § Paths). No stub makes a
+/* linkat: link by directory descriptors (POSIX.1-2024 link). No stub makes a
    link: answers -1 with errno ENOSYS. */
 #include <unistd.h>
 #include <errno.h>
