@@ -47,5 +47,6 @@ size_t strlcat(char *restrict dst, const char *restrict src, size_t dstsize);
 size_t strlcpy(char *restrict dst, const char *restrict src, size_t dstsize);
 size_t strnlen(const char *s, size_t maxlen);
 char *strtok_r(char *restrict s, const char *restrict sep, char **restrict state);
+char *strsignal(int signum);
 
 #endif

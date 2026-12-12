@@ -219,6 +219,17 @@ place:
   cannot be read). The core's reads `_time` or `_clock` until then, costing the processor the whole
   wait; a port's may be a sleep of its system's or a low-power wait. A program may define its own
   too.
+- **Signals** (`signal.h` with POSIX.1-2024's 27 signals and eight realtime ones, `sigaction`, the
+  mask, the waits, `kill` and its kin, `alarm`, `pause`, the names) have no hook: no system source of
+  signals exists, so their state is the core's (`src/signal/__signal.h`; `raise` reaches POSIX's
+  half through a pointer, so a program of `raise` and `signal` links none of it). `alarm`'s
+  `SIGALRM` is sent only where the library waits (`pause`, `sigsuspend`, `sigwait`, `sigwaitinfo`,
+  `sigtimedwait`). **`sigsetjmp`** is the port's, beside `setjmp`: it fills the `jmp_buf` at the head
+  of the `sigjmp_buf` its `setjmp.h` defines and jumps to the core's
+  `int __yalibc_sigsetjmp(sigjmp_buf env, int savemask)`, which keeps the mask; `siglongjmp` is the
+  core's, over `longjmp`. `sigaltstack` fails with ENOSYS until a port supplies it. A port with
+  processes replaces **together** `getpid` (1 here), `kill`, `killpg` and `sigqueue`, with the other
+  process-id functions.
 - **`__yalibc_fstat`**, the status `fstat`, `stat` and `lstat` give: `int __yalibc_fstat(int fd, struct
   stat *st)` writes `*st` with the status of the file open at `fd` and answers 0, or answers an error
   number (EBADF for an fd that is not open) with `*st` untouched; it may change `errno`, which `fstat`
