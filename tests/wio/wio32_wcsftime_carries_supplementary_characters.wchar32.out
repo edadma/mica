@@ -1,0 +1,8 @@
+format with supplementary characters: ok
+exactly fits: ok
+one short answers 0: ok
+bytes would not fit but characters do: ok
+a format of only such characters: ok
+a character after a percent no conversion names: ok
+a lone supplementary character: ok
+a lone one does not fit in one: ok
