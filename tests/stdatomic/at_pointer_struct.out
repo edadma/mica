@@ -1,0 +1,10 @@
+int: 0 3 3 1 1 0
+double: 3.5 2.5 16
+three: 12
+pointer cas: 1 0 0 7 7 2
+four cas: 0 abcd 1 wxyz
+-0.0 against 0.0: 0 80000000 1
+against -0.0 itself: 1 7fc00001 3
+a NaN against itself: 1 4.0 4
+struct exchange, store, load: 4.0 4 6.0 6
+float: 1 7fc00002 0 80000000

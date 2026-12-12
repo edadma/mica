@@ -94,10 +94,10 @@ typedef unsigned long long uintmax_t;
 #define INTMAX_C(c) c ## LL
 #define UINTMAX_C(c) c ## ULL
 
-#define INTPTR_MIN (-32767 - 1)
-#define INTPTR_MAX 32767
-#define PTRDIFF_MIN (-32767 - 1)
-#define PTRDIFF_MAX 32767
+#define INTPTR_MIN @INTPTR_MIN@
+#define INTPTR_MAX @INTPTR_MAX@
+#define PTRDIFF_MIN @PTRDIFF_MIN@
+#define PTRDIFF_MAX @PTRDIFF_MAX@
 
 /* sig_atomic_t is signed char: a byte is all the CPU accesses atomically. */
 #define SIG_ATOMIC_MIN (-127 - 1)

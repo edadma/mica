@@ -1,0 +1,27 @@
+memory_order_relaxed: 1 2 12 8 9 10 2
+memory_order_consume: 1 2 12 8 9 10 2
+memory_order_acquire: 1 2 12 8 9 10 2
+memory_order_release: 1 2 12 8 9 10 2
+memory_order_acq_rel: 1 2 12 8 9 10 2
+memory_order_seq_cst: 1 2 12 8 9 10 2
+load memory_order_relaxed: 100
+load memory_order_consume: 101
+load memory_order_acquire: 102
+load memory_order_seq_cst: 105
+store memory_order_relaxed: 200
+store memory_order_release: 203
+store memory_order_seq_cst: 205
+cas memory_order_relaxed memory_order_relaxed: 0 1 0 9 11
+cas memory_order_consume memory_order_relaxed: 0 1 0 9 11
+cas memory_order_consume memory_order_consume: 0 1 0 9 11
+cas memory_order_acquire memory_order_relaxed: 0 1 0 9 11
+cas memory_order_acquire memory_order_consume: 0 1 0 9 11
+cas memory_order_acquire memory_order_acquire: 0 1 0 9 11
+cas memory_order_release memory_order_relaxed: 0 1 0 9 11
+cas memory_order_acq_rel memory_order_relaxed: 0 1 0 9 11
+cas memory_order_acq_rel memory_order_consume: 0 1 0 9 11
+cas memory_order_acq_rel memory_order_acquire: 0 1 0 9 11
+cas memory_order_seq_cst memory_order_relaxed: 0 1 0 9 11
+cas memory_order_seq_cst memory_order_consume: 0 1 0 9 11
+cas memory_order_seq_cst memory_order_acquire: 0 1 0 9 11
+cas memory_order_seq_cst memory_order_seq_cst: 0 1 0 9 11

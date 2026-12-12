@@ -32,16 +32,16 @@
 #define INT_MAX @INT_MAX@
 #define UINT_MAX @UINT_MAX@
 
-#define LONG_MIN (-2147483647L - 1)
-#define LONG_MAX 2147483647L
-#define ULONG_MAX 0xFFFFFFFFuL
+#define LONG_MIN @LONG_MIN@
+#define LONG_MAX @LONG_MAX@
+#define ULONG_MAX @ULONG_MAX@
 
 #define LLONG_MIN (-9223372036854775807LL - 1)
 #define LLONG_MAX 9223372036854775807LL
 #define ULLONG_MAX 0xFFFFFFFFFFFFFFFFuLL
 
 /* POSIX's greatest ssize_t (stdio.h): size_t's signed type, 16 bits at either width of int. */
-#define SSIZE_MAX 32767
+#define SSIZE_MAX @PTRDIFF_MAX@
 
 /* POSIX's greatest count in a regular expression's interval, \{m,n\} or {m,n} (regex.h): the least
    POSIX allows. */

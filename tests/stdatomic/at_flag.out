@@ -1,0 +1,13 @@
+static: 0 1 0 0 1
+test_and_set memory_order_relaxed: 0 1 0 1
+test_and_set memory_order_consume: 0 1 0 1
+test_and_set memory_order_acquire: 0 1 0 1
+test_and_set memory_order_release: 0 1 0 1
+test_and_set memory_order_acq_rel: 0 1 0 1
+test_and_set memory_order_seq_cst: 0 1 0 1
+clear memory_order_relaxed: 0 0
+clear memory_order_consume: 0 0
+clear memory_order_release: 0 0
+clear memory_order_seq_cst: 0 0
+automatic, through a volatile pointer: 0 1
+once each: 0 0 1 0 0 0 2
