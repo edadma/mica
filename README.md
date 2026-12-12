@@ -7,8 +7,8 @@ with POSIX.1-2024's functions that need no system — `strings.h`, `endian.h`, `
 OS-free parts of `netinet/in.h` and `sys/socket.h`, `libgen.h`, `search.h`, `fnmatch.h`, `regex.h`
 (basic and extended regular expressions), `unistd.h`'s `getopt` and its configuration (`sysconf`,
 `pathconf`, `fpathconf`, `confstr`; § Configuration), the types and constants of `sys/types.h`,
-`sys/un.h`, `netinet/tcp.h`, `cpio.h` and `tar.h`, and the additions to `string.h`, `stdlib.h` (the environment, `drand48`, `posix_memalign`),
-`stdio.h` (`getline`, `asprintf`, memory streams) and `time.h` (`gmtime_r`, `strptime`, `timegm`),
+`sys/un.h`, `netinet/tcp.h`, `cpio.h` and `tar.h`, and the additions to `string.h`, `stdlib.h` (the environment with `putenv` and `unistd.h`'s `environ`, `drand48`, `random`, `posix_memalign`, `getsubopt`, `a64l`),
+`stdio.h` (`getline`, `asprintf`, memory streams, the stream locks and the `_unlocked` functions) and `time.h` (`gmtime_r`, `strptime`, `timegm`),
 and its locale objects (`locale_t`, `newlocale` and the functions ending `_l`, `langinfo.h`; § Locale objects) —
 and the POSIX functions over a port's system stubs: `unistd.h`'s `read`, `write`, `close`, `lseek`,
 `isatty`, `unlink`, `_exit` and `sleep`, `fcntl.h`'s `open` and `creat`, `stdio.h`'s `fileno` and
@@ -372,7 +372,12 @@ the comparison of matches they share), `unistd.h`'s `getopt`, `read`, `write`, `
 `isatty`, `unlink` and `sleep`, `fcntl.h` with `open` and `creat`, `stdio.h`'s `fileno` and
 `fdopen`, and `time.h`'s `gmtime_r`, `localtime_r`, `strptime`, C23's `timegm`, the clocks and
 sleeps with their wait, `__yalibc_wait_until`, C17's `timespec_get`, and `sys/stat.h` with `fstat`,
-`stat`, `lstat` and the status they share, `__yalibc_fstat`. Nothing is taken from PDCLib or
+`stat`, `lstat` and the status they share, `__yalibc_fstat`; and `putenv`, `environ` and
+`secure_getenv`, `a64l` and `l64a`, `getsubopt`, the stream locks and the `_unlocked` functions,
+`inet_addr` and `inet_ntoa`, and `random`, `srandom`, `initstate` and `setstate`, whose generator —
+an additive feedback one over the primitive trinomials of degrees 7, 15, 31 and 63, seeded by the
+minimal standard generator — is the arrangement published for BSD's `random`, written here from
+that description alone, so from seed 1 it starts 1804289383, 846930886, as other systems' do. Nothing is taken from PDCLib or
 any other library.
 
 C11's additions are yalibc's own, written from C11 (N1570) and C17's defect resolutions alone:
