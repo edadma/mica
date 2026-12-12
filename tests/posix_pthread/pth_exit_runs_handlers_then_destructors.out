@@ -1,0 +1,8 @@
+exiting.
+h inner 1 1 .
+h outer 1 1 .
+d1 one 1 .
+d2 two.
+d1 back 1 .
+tss c11.
+atexit.
