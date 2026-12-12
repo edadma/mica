@@ -1,7 +1,7 @@
 /* stat: the status of the file at path (POSIX.1-2024 stat): the file
    opened for reading through the _open stub, its status fstat's, then closed through _close. Answers
    0 with *buf written, or -1 with errno from whichever failed: the open's (ENOENT for a missing file or
-   an empty path, EISDIR for a directory, which the stub will not open, the sandbox's refusals), then
+   an empty path, EISDIR for a directory, which the stub will not open, the port's refusals), then
    fstat's, then the close's. A file that cannot be opened for reading has no status here. */
 #include <errno.h>
 #include <sys/stat.h>

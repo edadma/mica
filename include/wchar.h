@@ -1,5 +1,5 @@
 /* Extended multibyte and wide character utilities (C99 §7.24).
-   wchar_t is @WCHAR_TYPE@, 16 bits and unsigned, and holds one character of the Basic
+   wchar_t is the port's @WCHAR_TYPE@, unsigned and of 16 bits, and holds one character of the Basic
    Multilingual Plane, U+0000 to U+FFFF, the surrogates D800-DFFF aside; wint_t is unsigned int, and
    WEOF 0xFFFF, a noncharacter. The "C" locale's multibyte encoding is UTF-8 of one to three bytes,
    MB_CUR_MAX; it has no shift states, so mbstate_t only holds a character mbrtowc has read part of. A

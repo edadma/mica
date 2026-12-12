@@ -1,6 +1,6 @@
 /* The float forms of the Bessel functions, j0f … ynf (not POSIX's; README.md § Bessel functions), at
    their own edges, as pmath_bessel_values_and_errors.c has the double ones' — a program of its own,
-   since the two sets together do not fit a 64 KB machine: zero, an infinity, a NaN, the second kind's
+   since the two sets together do not fit a target with little memory: zero, an infinity, a NaN, the second kind's
    pole (-HUGE_VALF, ERANGE) and domain error (NaN, EDOM), a ynf too great and a y1f of a subnormal
    (-HUGE_VALF, ERANGE), a jnf too small (0, ERANGE). Each line is the call, its value and errno after
    it (0 where none is set). */

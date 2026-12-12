@@ -2,7 +2,7 @@
    X_OK, ORed) (POSIX.1-2024 access): the file opened through the _open stub —
    for writing where W_OK is asked, without O_CREAT or O_TRUNC so nothing is made or emptied — and
    closed. Answers 0, or -1 with errno set: EINVAL for an amode with other bits, the open's error
-   (ENOENT for a missing file or an empty path, EACCES where the sandbox refuses), EACCES for X_OK of
+   (ENOENT for a missing file or an empty path, EACCES where the port's stub refuses), EACCES for X_OK of
    a file, none being executable here. A directory, which the stub answers EISDIR, is there and can be
    read and searched: 0 for F_OK, R_OK and X_OK, errno as it was; whether it can be written is not
    told, and W_OK of it stays -1 with EISDIR. */

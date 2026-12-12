@@ -4,7 +4,7 @@
    address family and its other functions find no socket (README.md § Porting names the family a port
    replaces together). The AF_, SOL_, SO_, SCM_, SHUT_ and MSG_ numbers are Linux's, as errno.h's past
    Version 7's are; SOCK_NONBLOCK, SOCK_CLOEXEC, SOCK_CLOFORK, MSG_CMSG_CLOEXEC and MSG_CMSG_CLOFORK
-   are this library's own, Linux's not fitting an int of 16 bits. */
+   are this library's own, Linux's not fitting an int where it is 16 bits. */
 #ifndef _SYS_SOCKET_H
 #define _SYS_SOCKET_H
 

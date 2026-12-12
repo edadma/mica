@@ -53,8 +53,8 @@ programs over it and says so.
 Each program is compiled under its own file's name, `<name>.c` without its directories, so `__FILE__`
 and `assert`'s diagnostic name it (`assert/`'s `.err` files hold `<name>.c` and the line as written).
 
-What is a port's own — its system stubs, its heap layout, its console, the paths its sandbox
-refuses, the values its headers take at its widths — is tested in the port's own `tests/` directory,
+What is a port's own — its system stubs, its heap layout, its console, the paths its stubs
+refuse, the values its headers take at its widths — is tested in the port's own `tests/` directory,
 which lives with the port in its consumer's repository, in the same format, with the same helpers,
 and with helpers of its own beside them. A runner reads `tests/` and the `tests/` of the port it
 targets; a port's program may include the headers at the top of either. The host port's would be
@@ -89,7 +89,7 @@ the default (`strtod.sysl` and `printf_float.sysl` mark their hardest programs t
 | `gen/transcend.sysl` | `transcend/` |
 | `gen/small.sysl` | `small/`, each program with a `.build` naming `math-small` |
 | `gen/complex.sysl` | `complex/`'s `cx_acc_` programs: each vector's exact result (binary floating point of 320 bits over `BigInt`), rounded to the type with what is left over, so each program measures its error and holds it to D11's bound (README.md § complex.h) |
-| `gen/bessel.sysl` | `bessel/` (the exact tier's vectors shared out over `bes_exact_j_`, `_y_` and `_n_` programs short enough for a slow machine's runner, the small tier's `bes_small_` with a `.build` naming `math-small`, the float ones' `bes_float_`): each vector's exact value (fixed point of 720 bits over `BigInt`, by formulas that are not the library's), rounded to the type with what is left over, so each program measures its error and holds it to its bound (README.md § Bessel functions) |
+| `gen/bessel.sysl` | `bessel/` (the exact tier's vectors shared out over `bes_exact_j_`, `_y_` and `_n_` programs short enough for a slow target's runner, the small tier's `bes_small_` with a `.build` naming `math-small`, the float ones' `bes_float_`): each vector's exact value (fixed point of 720 bits over `BigInt`, by formulas that are not the library's), rounded to the type with what is left over, so each program measures its error and holds it to its bound (README.md § Bessel functions) |
 | `gen/rand.sysl` | the `.out` of `stdlib/`'s `rand` and `srand` programs and `posix_stdlib/`'s `rand_r`, 48-bit generator and `random` programs (`random`'s sequence is not POSIX's to fix: it is computed there a second way, from the generator's description) |
 
 To regenerate, run the oracle from yalibc's root, `sysl run tests/gen/<oracle>.sysl`, and commit what
@@ -98,7 +98,7 @@ of `tests/` shows exactly which expectations it moved. A test of several program
 `<name>_1.c`, `<name>_2.c`, ….
 
 The outputs are written for yalibc's own assumptions (`README.md` § Layout) and, beyond them, for
-the shape of the target they were first run on, where a test prints it: `long` 32 bits, pointers and
+one shape of target, where a test prints it: `long` 32 bits, pointers and
 `size_t` 16 bits, `wchar_t` 16 bits, and `errno.h`'s numbers Linux's. A port that differs there gives
 those programs more expectation files, as the two widths of `int` have theirs; the host runner names
 the programs it cannot hold to their expectation in `tests/host/skip`.
@@ -159,11 +159,17 @@ member's coverage files under `obj/`.
 
 ## The host's areas
 
-Some areas need what a port's compiler may leave out — complex types and atomics, which C11
-§6.10.8.3 makes optional — or an LP64 host's widths: an area holding a file `host-links` is one of
-these, and a port's runner whose compiler or target differs does not read it (nor `host/`). The file
-names the `src/` directories the area exercises; `tests/run.sysl` runs these areas with every other,
-over the whole library.
+Six areas need what a port's compiler or target may not have; no file marks them, and
+`tests/run.sysl` runs them with every other, over the whole library. A port's runner whose compiler
+or target differs leaves them out (and `host/`):
+
+| Area | Needs |
+|---|---|
+| `complex/` | complex types, which C11 §6.10.8.3 makes optional: a compiler without them defines `__STDC_NO_COMPLEX__`, and `src/complex/` is not built for it (`README.md` § complex.h) |
+| `stdatomic/` | atomic types, optional the same way: a compiler without them defines `__STDC_NO_ATOMICS__`, and `src/stdatomic/` is not built for it (`README.md` § stdatomic.h) |
+| `tgmathhost/` | complex types and `_Generic`, for `tgmath.h`'s macros on complex arguments (`README.md` § tgmath.h) |
+| `mathhost/`, `stdinthost/` | a 64-bit `long` and pointers and a 32-bit `int` |
+| `fenvhost/` | nothing of the compiler: `fenv/`'s programs again, as the host runs them (`README.md` § fenv.h) |
 
 `mathhost/` runs the float members where `long` is 64 bits: each result prints as its bits, read a
 byte at a time (`fb_prelude.h`), so its `.out` is line for line what a target with a 32-bit `long`

@@ -1,5 +1,5 @@
 // time.h's clock ids, flags and timespec (POSIX.1-2024 time.h); clock_gettime reads CLOCK_REALTIME as
-// the calendar time in whole seconds (the emulator's fixed at the .time), CLOCK_MONOTONIC and
+// the calendar time in whole seconds (the port's clock fixed at the .time), CLOCK_MONOTONIC and
 // CLOCK_PROCESS_CPUTIME_ID as the cycles since reset, a valid timespec; any other id is -1 with EINVAL
 // and the timespec untouched. clock_getres: 1 s for the calendar clock, one cycle rounded up, 3334 ns,
 // for the other two, NULL allowed; timespec_get answers TIME_UTC and the calendar time, 0 for any

@@ -39,7 +39,7 @@
 #define LLONG_MAX 9223372036854775807LL
 #define ULLONG_MAX 0xFFFFFFFFFFFFFFFFuLL
 
-/* POSIX's greatest ssize_t (stdio.h): size_t's signed type, 16 bits at either width of int. */
+/* POSIX's greatest ssize_t (stdio.h): size_t's signed type, of the port's pointer width. */
 #define SSIZE_MAX @PTRDIFF_MAX@
 
 /* POSIX's greatest count in a regular expression's interval, \{m,n\} or {m,n} (regex.h): the least

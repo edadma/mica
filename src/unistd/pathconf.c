@@ -1,7 +1,7 @@
 /* pathconf: the value of a pathname variable for the file at path (POSIX.1-2024 fpathconf, README.md
    § Configuration) — the same for every file (__yalibc_pathconf). A name of no variable answers -1
    with errno EINVAL; a path stat cannot reach answers -1 with stat's errno (ENOENT, ENOTDIR,
-   ENAMETOOLONG, the sandbox's refusals). */
+   ENAMETOOLONG, the port's refusals). */
 #include <unistd.h>
 #include <errno.h>
 #include <sys/stat.h>
