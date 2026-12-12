@@ -8,7 +8,8 @@ OS-free parts of `netinet/in.h` and `sys/socket.h`, `libgen.h`, `search.h`, `fnm
 (basic and extended regular expressions), `unistd.h`'s `getopt` and its configuration (`sysconf`,
 `pathconf`, `fpathconf`, `confstr`; § Configuration), the types and constants of `sys/types.h`,
 `sys/un.h`, `netinet/tcp.h`, `cpio.h` and `tar.h`, and the additions to `string.h`, `stdlib.h` (the environment, `drand48`, `posix_memalign`),
-`stdio.h` (`getline`, `asprintf`, memory streams) and `time.h` (`gmtime_r`, `strptime`, `timegm`) —
+`stdio.h` (`getline`, `asprintf`, memory streams) and `time.h` (`gmtime_r`, `strptime`, `timegm`),
+and `signal.h`'s signals within the one process (`sigaction`, the mask and the pending set, `kill`, `sigqueue`, the waits, `alarm` and `pause`, `sig2str` and `str2sig`, `psiginfo`, `sigsetjmp`; § Porting) —
 and the POSIX functions over a port's system stubs: `unistd.h`'s `read`, `write`, `close`, `lseek`,
 `isatty`, `unlink`, `_exit` and `sleep`, `fcntl.h`'s `open` and `creat`, `stdio.h`'s `fileno` and
 `fdopen`, `time.h`'s clocks and sleeps (`clock_gettime`, `clock_getres`, `clock_nanosleep`,
@@ -291,9 +292,9 @@ C99 and fitted to yalibc's conventions; where the upstream code was wrong for C9
 | `src/string/strxfrm.c` | `functions/string/strxfrm.c` |
 | `src/stdlib/div.c` | `functions/stdlib/div.c` |
 | `src/stdlib/atexit.c` | `functions/stdlib/atexit.c` and the loop of `functions/stdlib/exit.c` |
-| `include/signal.h` | `platform/example/include/signal.h` |
-| `src/signal/signal.c` | `platform/example/functions/signal/signal.c` |
-| `src/signal/raise.c` | `platform/example/functions/signal/raise.c` |
+| `include/signal.h` | `platform/example/include/signal.h` (C99's part of it; what POSIX.1-2024 adds is yalibc's own) |
+| `src/signal/signal.c` | `platform/example/functions/signal/signal.c` (the table it sets is POSIX's `struct sigaction`, yalibc's own) |
+| `src/signal/raise.c` | `platform/example/functions/signal/raise.c` (the same, and its way into POSIX's sending, `__yalibc_sig_hook`) |
 | `include/locale.h` | `struct lconv` of `include/locale.h` |
 | `tests/c99small/` | the TEST sections of the files above |
 
@@ -330,7 +331,9 @@ the comparison of matches they share), `unistd.h`'s `getopt`, `read`, `write`, `
 `isatty`, `unlink` and `sleep`, `fcntl.h` with `open` and `creat`, `stdio.h`'s `fileno` and
 `fdopen`, and `time.h`'s `gmtime_r`, `localtime_r`, `strptime`, C23's `timegm`, the clocks and
 sleeps with their wait, `__yalibc_wait_until`, C17's `timespec_get`, and `sys/stat.h` with `fstat`,
-`stat`, `lstat` and the status they share, `__yalibc_fstat`. Nothing is taken from PDCLib or
+`stat`, `lstat` and the status they share, `__yalibc_fstat`, and POSIX's signals: the 32 members
+from `__yalibc_sig_send` to `getpid` (`src/signal/` but for `signal.c` and `raise.c`, `strsignal`,
+`alarm`, `pause`, `getpid`) and the Bitty8 port's `sigsetjmp.s`. Nothing is taken from PDCLib or
 any other library.
 
 C11's additions are yalibc's own, written from C11 (N1570) and C17's defect resolutions alone:
