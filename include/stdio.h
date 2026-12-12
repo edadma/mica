@@ -183,4 +183,9 @@ int putchar_unlocked(int c);
 FILE *popen(const char *command, const char *mode);
 int pclose(FILE *stream);
 
+/* The controlling terminal's path, which no path names: the empty string, of L_ctermid bytes with
+   its NUL (README.md § Terminals). */
+#define L_ctermid 1
+char *ctermid(char *s);
+
 #endif

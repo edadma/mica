@@ -9,7 +9,7 @@ with no network does: no socket can be made, `getaddrinfo` and `getnameinfo` tra
 addresses and ports, the databases are empty and there is no interface), `libgen.h`, `search.h`, `fnmatch.h`, `regex.h`
 (basic and extended regular expressions), `unistd.h`'s `getopt` and its configuration (`sysconf`,
 `pathconf`, `fpathconf`, `confstr`; § Configuration), the types and constants of `sys/types.h`,
-`sys/un.h`, `netinet/tcp.h`, `cpio.h` and `tar.h`, the text and message headers `iconv.h`, `libintl.h`,
+`sys/un.h`, `netinet/tcp.h`, `cpio.h` and `tar.h`, `poll.h`, `sys/select.h` and `termios.h` (§ Polling, § Terminals), the text and message headers `iconv.h`, `libintl.h`,
 `nl_types.h`, `monetary.h`, `fmtmsg.h` and `syslog.h` (no catalogs and no logger: § Porting), and the additions to `wchar.h` (`wcsdup`, `wcslcpy`, `wcwidth`, `mbsnrtowcs` and the rest), to `string.h`, `stdlib.h` (the environment with `putenv` and `unistd.h`'s `environ`, `drand48`, `random`, `posix_memalign`, `getsubopt`, `a64l`),
 `stdio.h` (`getline`, `asprintf`, memory streams, the stream locks and the `_unlocked` functions), `time.h` (`gmtime_r`, `strptime`, `timegm`) and
 `math.h` (`signgam` and the Bessel functions `j0` … `yn`, § Bessel functions),
@@ -42,7 +42,7 @@ whole library with the host's C compiler and runs its suite (`tests/README.md` �
 | `include/` | the public headers, portable templates: a `@NAME@` is written in by the port's sysroot builder — `int`'s width, the types of `size_t`, `intptr_t`, `int16_t` and `int32_t`, the limits, constants and printf and scanf length modifiers that go with them, `BUFSIZ`, `FOPEN_MAX`, `FILENAME_MAX`, and `@CONFIG_HEADER@`, the port's configuration header |
 | `src/dlfcn/`, `src/ndbm/`, `src/utmpx/`, `src/pwd/`, `src/grp/` | `dlfcn.h`'s, `ndbm.h`'s, `utmpx.h`'s, `pwd.h`'s and `grp.h`'s functions, one to a file (§ Databases and loading) |
 | `include/sys/`, `include/netinet/`, `include/arpa/`, `include/net/` | POSIX's `sys/socket.h`, `netinet/in.h`, `arpa/inet.h` and `net/if.h` (`netdb.h` is in `include/`), `sys/stat.h`, a file's status, `sys/wait.h`, `sys/resource.h`, `sys/times.h` and `sys/utsname.h`, the one process's, and the types and constants of `sys/types.h`, `sys/un.h` and `netinet/tcp.h`; `cpio.h` and `tar.h` are in `include/` |
-| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/langinfo/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/dirent/`, `src/glob/`, `src/ftw/`, `src/wordexp/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s, `sys/socket.h`'s, `sys/wait.h`'s, `sys/resource.h`'s, `sys/times.h`'s and `sys/utsname.h`'s), `src/net/` (`net/if.h`'s), `src/netdb/`, `src/threads/`, `src/fenv/`, `src/iconv/`, `src/libintl/`, `src/nl_types/`, `src/monetary/`, `src/fmtmsg/`, `src/syslog/`, `src/spawn/`, `src/pthread/`, `src/aio/`, `src/mqueue/`, `src/devctl/` | each header's functions, one to a file, with the internals only that header uses |
+| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/langinfo/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/dirent/`, `src/glob/`, `src/ftw/`, `src/wordexp/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s, `sys/socket.h`'s, `sys/wait.h`'s, `sys/resource.h`'s, `sys/times.h`'s and `sys/utsname.h`'s), `src/net/` (`net/if.h`'s), `src/netdb/`, `src/threads/`, `src/fenv/`, `src/iconv/`, `src/libintl/`, `src/nl_types/`, `src/monetary/`, `src/fmtmsg/`, `src/syslog/`, `src/spawn/`, `src/pthread/`, `src/aio/`, `src/mqueue/`, `src/devctl/`, `src/poll/`, `src/termios/` | each header's functions, one to a file, with the internals only that header uses |
 | `src/complex/` | `complex.h`'s functions, each × `f` and `l`, for a compiler with complex types (§ complex.h): not built where the compiler defines `__STDC_NO_COMPLEX__` |
 | `src/stdatomic/` | `stdatomic.h`'s functions — the two fences and the four `atomic_flag` operations — for a compiler with atomic types (§ stdatomic.h): not built where the compiler defines `__STDC_NO_ATOMICS__` |
 | `src/internal/` | what several headers share: `__fp.h`, `__stdio.h`, `__yalibc_pack.c`, `__yalibc_unpack.c`, `__yalibc_fpwork.c` |
@@ -276,6 +276,57 @@ Each is its own member, and no member that existed refers to one. A port with mo
 one replaces the family together — the locale object (`__yalibc_c_locale`), `setlocale`, the five
 functions over the object, `nl_langinfo` and each `_l` function it wants to read the object.
 
+## Polling
+
+`poll.h` and `sys/select.h` over the system stubs, which have no way to ask whether input waits.
+`ppoll` and `pselect` do the work; `poll` and `select` are those with the time converted and the
+mask of blocked signals left alone.
+
+- Every open descriptor is ready to read and to write, a file as POSIX has it and a terminal because
+  nothing says otherwise, so a read from one may still block. `ppoll` gives each `revents` those of
+  `POLLIN`, `POLLRDNORM`, `POLLOUT` and `POLLWRNORM` its `events` ask for, `POLLNVAL` for an fd that
+  is not open and 0 for a negative one. `pselect` leaves the read and write sets as given, empties
+  the error set below `nfds`, and answers the count of descriptors in the first two; a set naming a
+  descriptor that is not open is EBADF, an `nfds` below 0 or above `FD_SETSIZE` (64) EINVAL.
+- With nothing ready the call waits, and nothing can make a descriptor ready meanwhile: it answers 0
+  once the timeout has passed on `CLOCK_MONOTONIC` — at once for a zero one, never for a null one or
+  `poll`'s negative one — or -1 with EINTR once a signal's handler has run: `alarm`'s SIGALRM, sent
+  here as in the waits of `signal.h`, or a signal the call's mask let through. A timeout that is no
+  time is EINVAL, looked at only where the call must wait.
+- `fd_set` is two `unsigned long`, 32 descriptors in each whatever the width of `long`.
+
+## Terminals
+
+`termios.h`, with `unistd.h`'s `ttyname`, `ttyname_r`, `tcgetpgrp` and `tcsetpgrp` and `stdio.h`'s
+`ctermid`. The system stubs say whether a descriptor is a terminal (`isatty`) and nothing more, so:
+
+- `cfgetispeed`, `cfgetospeed`, `cfsetispeed` and `cfsetospeed` read and write a `struct termios`
+  and work; a speed that is none of `B0` to `B38400` is EINVAL.
+- `tcgetattr`, `tcsetattr`, `tcdrain`, `tcflow`, `tcflush`, `tcsendbreak`, `tcgetwinsize`,
+  `tcsetwinsize`, `ttyname` and `ttyname_r` fail each time: EBADF for an fd that is not open, ENOTTY
+  for one that is no terminal, and for a terminal EINVAL where an action or selector is none of the
+  header's, else ENOSYS.
+- The process has no controlling terminal: `tcgetsid`, `tcgetpgrp` and `tcsetpgrp` fail with ENOTTY
+  (EBADF for an fd that is not open), and `ctermid` gives the empty string, `L_ctermid` being 1.
+
+A port with terminals supplies its own members (§ Porting).
+
+## Time zone, getdate and timers
+
+- The one zone is UTC whatever `TZ` says: `tzname[0]` and `tzname[1]` are "UTC", `timezone` and
+  `daylight` 0, and `tzset` sets them so again.
+- `getdate` reads its string by the first line of the file `DATEMSK` names that takes all of it, each
+  line a `strptime` format, and fills in what the string leaves out from the time now as POSIX
+  describes; `getdate_err` is 1 to 8 as POSIX numbers them.
+- `clock_settime` fails: EINVAL for `CLOCK_MONOTONIC`, an unknown clock or a `tv_nsec` outside
+  [0, 1e9), else EPERM. `clock_getcpuclockid` gives `CLOCK_PROCESS_CPUTIME_ID` for pid 0 or the
+  process's own and answers ESRCH for any other. `CLOCK_THREAD_CPUTIME_ID` is named and read by
+  nothing.
+- No event arrives while a program computes, so a timer could not tell its expiry: `timer_create`
+  makes none (EAGAIN, or EINVAL for an unknown clock), and `timer_delete`, `timer_gettime`,
+  `timer_settime` and `timer_getoverrun` answer EINVAL, no id being a timer's. `alarm` is the one
+  timed signal, sent where the library waits (§ Porting).
+
 ## fenv.h
 
 `fenv.h` (C17 §7.6) is the minimal one an implementation may give: its floating arithmetic rounds to
@@ -451,6 +502,19 @@ place:
   | `getrusage`, `times` | the processor time of `CLOCK_PROCESS_CPUTIME_ID` (through `__yalibc_clock`), in microseconds and in 100ths of a second; system and children's times 0 |
   | `gethostname`, `uname` (`nodename`), `gethostid` | "localhost", id 0; `uname`'s system is "yalibc", its release and version empty, its machine `__YALIBC_MACHINE` |
   | `getlogin`, `getlogin_r` | no controlling terminal: ENXIO |
+
+- **Terminals, polling and timers** have no hook; a port replaces the functions by name, each family
+  together. *Terminals*: `tcgetattr`, `tcsetattr`, `tcdrain`, `tcflow`, `tcflush`, `tcsendbreak`,
+  `tcgetwinsize`, `tcsetwinsize`, `tcgetsid`, `tcgetpgrp`, `tcsetpgrp`, `ttyname`, `ttyname_r` and
+  `ctermid` — the core's fail (ENOTTY for a file, ENOSYS for a terminal, the empty path), there being
+  nothing to reach a terminal's modes through; `cfgetispeed`, `cfgetospeed`, `cfsetispeed` and
+  `cfsetospeed` only read and write `struct termios` and stay. *Polling*: the core's `ppoll` and
+  `pselect` (`poll` and `select` call them) report every open descriptor ready, a terminal too, and
+  wait through `__yalibc_poll_wait` only for their timeout or a signal's handler; a port that can
+  ask whether input waits supplies its own `ppoll` and `pselect`. *Timers*: `timer_create` (EAGAIN:
+  none may be made) with `timer_delete`, `timer_gettime`, `timer_settime`, `timer_getoverrun`
+  (EINVAL); `clock_settime` (EPERM) alone. The one zone is UTC: `tzset` and its variables say so,
+  and `getdate` fills in from that time.
 - **Spawning** (`spawn.h`): the attributes and the file actions are the core's objects, laid out in
   the header — `posix_spawnattr_t`'s six members, and `posix_spawn_file_actions_t`'s list of `struct
   __yalibc_spawn_action` in the order added, each with its path's copy. A port with processes
@@ -693,7 +757,9 @@ members from `__yalibc_sig_send` to `getpid` (`src/signal/` but for `signal.c` a
 functions: the 48 members from `fork` to `pclose` (36 in `src/unistd/`, 10 in `src/sys/`, `popen` and
 `pclose`) and the headers `sys/wait.h`, `sys/resource.h`, `sys/times.h` and `sys/utsname.h`; and `spawn.h` with `src/spawn/`'s 24
 members, `swab`, `getentropy`, `crypt`, `encrypt`, `setkey`, `posix_openpt`, `grantpt`, `unlockpt`,
-`ptsname` and `ptsname_r`. Nothing is taken from PDCLib or
+`ptsname` and `ptsname_r`; and the 32 members of the time
+zone, `getdate`, the timers, `poll.h`, `sys/select.h`, `termios.h` and the terminal functions
+(`tzset` to `ctermid`). Nothing is taken from PDCLib or
 any other library.
 
 C11's additions are yalibc's own, written from C11 (N1570) and C17's defect resolutions alone:

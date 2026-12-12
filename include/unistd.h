@@ -408,6 +408,13 @@ int gethostname(char *name, size_t namelen);
 long gethostid(void);
 int nice(int incr);
 
+/* A terminal's name and its foreground process group (README.md § Terminals): no
+   path names a terminal and the process has no controlling terminal, so each fails. */
+char *ttyname(int fildes);
+int ttyname_r(int fildes, char *name, size_t namesize);
+pid_t tcgetpgrp(int fildes);
+int tcsetpgrp(int fildes, pid_t pgid_id);
+
 /* The configuration (README.md § Configuration): a limit or option by name, for the system, for a
    file named or open, and a string by name. */
 long sysconf(int name);
