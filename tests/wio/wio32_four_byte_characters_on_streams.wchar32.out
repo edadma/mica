@@ -18,7 +18,7 @@ a width counts bytes: ok
 %s of swprintf reads them: ok
 %s of swprintf refuses an overlong: ok
 %lc of sscanf: ok
-%lc of sscanf cut by its width: ok
+%lc of sscanf cut by the end of input: ok
 %ls of sscanf: ok
 %ls of sscanf refuses past U+10FFFF: ok
 %s of swscanf: ok

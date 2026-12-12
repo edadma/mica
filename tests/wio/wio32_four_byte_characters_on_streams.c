@@ -71,7 +71,7 @@ int main(void)
     w[0] = w[1] = 0x55;
     chk("%lc of sscanf", sscanf("\xf0\x9f\x98\x80z", "%lc", w) == 1 && w[0] == 0x1F600 && w[1] == 0x55);
     errno = 0;
-    chk("%lc of sscanf cut by its width", sscanf("\xf0\x9f\x98\x80\xf0\x9f\x98", "%2lc", w) != 1 && errno == EILSEQ);
+    chk("%lc of sscanf cut by the end of input", sscanf("\xf0\x9f\x98\x80\xf0\x9f\x98", "%2lc", w) != 1 && errno == EILSEQ);
     chk("%ls of sscanf", sscanf("\xf0\x9f\x98\x80" "A\xf4\x8f\xbf\xbf z", "%ls", w) == 1 && !wmemcmp(w, wide, 4));
     errno = 0;
     chk("%ls of sscanf refuses past U+10FFFF", sscanf("\xf4\x90\x80\x80", "%ls", w) != 1 && errno == EILSEQ);
