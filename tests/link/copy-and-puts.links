@@ -1,0 +1,25 @@
+# What it calls, and the family each belongs to, and nothing of a family it does not call: the
+# conversions of printf and scanf, math, the signals, the threads, the wide characters, the locale,
+# the sockets and the network's databases (src/sys/ holds the sockets beside sys/stat.h's and the
+# others' functions, none of which it calls either), time and the regular expressions.
+with src/string/memcpy.c
+with src/stdio/puts.c
+without src/stdio/__format.c
+without src/stdio/__yalibc_format_float.c
+without src/stdio/__yalibc_scan.c
+without src/internal/
+without src/math/
+without src/signal/
+without src/pthread/
+without src/threads/
+without src/wchar/
+without src/wctype/
+without src/locale/
+without src/langinfo/
+without src/sys/
+without src/netdb/
+without src/arpa/
+without src/netinet/
+without src/net/
+without src/time/
+without src/regex/

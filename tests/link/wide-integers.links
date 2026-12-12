@@ -1,0 +1,15 @@
+# The wide builds of the formatter and the scanner and neither narrow one; no floating conversion of
+# either family, nor strtod, the floating work of src/internal/ or math.
+with __yalibc_wformat.c
+with __yalibc_wscan.c
+without src/stdio/__format.c
+without src/stdio/__yalibc_scan.c
+without src/stdio/__yalibc_float_hook.c
+without src/stdio/__yalibc_wscan_hook.c
+without src/stdio/__yalibc_format_float.c
+without src/stdio/__yalibc_scan_float.c
+without __yalibc_wscan_float.c
+without src/stdlib/__yalibc_strtod.c
+without src/internal/
+without src/math/
+without src/locale/

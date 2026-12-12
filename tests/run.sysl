@@ -47,7 +47,7 @@ val TIME_LIMIT = 30000
 
 // The files a program may have beside it, each a suffix of its name.
 val SUFFIXES = [".host.out", ".int16.out", ".int32.out", ".double32.out", ".signed-char.out", ".merged.out", ".out", ".exit",
-    ".in", ".time", ".err", ".int16.nocompile", ".int32.nocompile", ".nocompile", ".ttys", ".build"]
+    ".in", ".time", ".err", ".int16.nocompile", ".int32.nocompile", ".nocompile", ".ttys", ".build", ".links"]
 
 // The words of `text` between blanks.
 words(text: string) -> Buf[string]
@@ -181,6 +181,16 @@ struct Member
     file: string
     define: string
 
+// The name of the object file the member `x` is compiled to, which is its name in an archive.
+object_name(x: Member) -> string = x.file.replace_all("/", "_") + x.define + ".o"
+
+// Whether the line `entry` of a `.links` file names the member `x`: by the file it is compiled from,
+// by a directory that file is beneath (the entry ends in `/`), or, for a member that is a file's
+// second build, by its own name.
+names_member(entry: string, x: Member) -> bool
+    if entry.ends_with("/") then return x.file.starts_with(entry)
+    if x.define.len > 0 then x.name == entry else x.file == entry
+
 // Whether the compiler whose predefined macros are `probe` leaves `macro` undefined.
 undefined(probe: string, macro: string) -> bool = !probe.contains(s"#define ${macro} ")
 
@@ -306,7 +316,7 @@ archive(tools: Buf[(string, string)], tmp: string, inc: string, name: string, al
     make_dir_all(s"${tmp}/obj").unwrap()
 
     for x in all
-        val o = s"${tmp}/obj/${x.file.replace_all("/", "_")}${x.define}.o"
+        val o = s"${tmp}/obj/${object_name(x)}"
 
         if !exists(o) then
             var subs: Buf[(string, Buf[string])] = buf()
@@ -386,8 +396,115 @@ struct Built
     inc: string
     services: string
     libraries: Buf[(string, string)]
+    members: Buf[(string, Buf[Member])]
     signed_char: bool
     root: string
+
+// The toolchain setting `key`, a single word, with `{name}` written as `value`; empty with no setting.
+spelled(tools: Buf[(string, string)], key: string, name: string, value: string) -> string
+    var subs: Buf[(string, Buf[string])] = buf()
+
+    subs.push((name, one(value)))
+
+    val w = command(tools, key, subs)
+
+    if w.is_empty() then "" else w[0]
+
+// The first member of the core in `all` that defines an external function other than its own and the
+// internal ones (`__yalibc_…`), with that name; or nothing, each being a member of its own. A member
+// the port supplies is the port's. `lib` is the archive of `all`.
+shared_member(b: Built, lib: string, all: Buf[Member]) -> Option[string]
+    var subs: Buf[(string, Buf[string])] = buf()
+
+    subs.push(("archive", one(lib)))
+
+    val line = command(b.tools, "symbols", subs)
+    val internal = spelled(b.tools, "symbol", "name", "__yalibc_")
+
+    if line.is_empty() || internal.len == 0 then return Some("the toolchain's settings give no 'symbols' or no 'symbol'")
+
+    val r = capture(line[0], line.view()[1..], stdin = Stdio.FromPath("/dev/null")).unwrap()
+
+    if r.status != Status.Exited(0) then return Some(s"${line[0]} failed over ${lib}")
+
+    val head = s"${lib}["
+    var object = ""
+    var own = ""
+    var core = false
+    var seen = 0
+
+    for l in r.text.split("\n")
+        if !l.starts_with(head) then continue
+
+        val rest = l[head.len..]
+        val close = rest.index_of("]: ") match
+            Some(k) -> k
+            None -> continue
+        val fields = words(rest[close + 3..])
+
+        // POSIX's type of a name defined in the text: a function. An object a function shares with
+        // another (`tzname` with `tzset`) is defined beside it and is not asked about.
+        if fields.len() < 2 || fields[1] != "T" then continue
+
+        // A member's lines come together, so its name is looked up once.
+        if rest[0..<close] != object then
+            object = rest[0..<close]
+            core = false
+            seen += 1
+
+            for x in all
+                if object_name(x) == object then
+                    core = x.file.starts_with("src/")
+                    own = spelled(b.tools, "symbol", "name", x.name[0..<x.name.len - 2])
+        if core && fields[0] != own && !fields[0].starts_with(internal) then
+            return Some(s"the member ${object} defines the function ${fields[0]}, which is not its own name")
+
+    if seen == 0 then return Some(s"${line[0]} named no member of ${lib}")
+    None
+end shared_member
+
+// What the `.links` file at `path` holds that the program linked against `lib` does not bear out, or
+// nothing; `map` is the file the linker wrote the loaded members in.
+links_wrong(b: Built, path: string, lib: string, map: string) -> Option[string]
+    var all: Buf[Member] = buf()
+
+    for (l, ms) in b.members
+        if l == lib then all = ms
+    if !exists(map) then return Some("the linker wrote no map of the members it loaded")
+
+    val text = from_utf8_lossy(read_bytes(map).unwrap())
+    var loaded: Buf[Member] = buf()
+
+    for x in all
+        val mark = spelled(b.tools, "loaded", "object", object_name(x))
+
+        if mark.len == 0 then return Some("the toolchain's settings give no 'loaded'")
+        if text.contains(mark) then loaded.push(x)
+
+    for line in data_lines(path)
+        val w = words(line)
+
+        if w.len() == 1 && w[0] == "alone" then
+            shared_member(b, lib, all) match
+                Some(why) -> return Some(why)
+                None -> ()
+        else if w.len() == 2 && (w[0] == "with" || w[0] == "without") then
+            var known = false
+
+            for x in all
+                if names_member(w[1], x) then known = true
+            if !known then return Some(s".links names ${w[1]}, no member of the library")
+
+            var found = false
+
+            for x in loaded
+                if names_member(w[1], x) then
+                    if w[0] == "without" then return Some(s"links ${x.file}${if x.define.len > 0 then s" (${x.name})" else ""}, and .links says without ${w[1]}")
+                    found = true
+            if w[0] == "with" && !found then return Some(s"does not link ${w[1]}, and .links says with it")
+        else return Some(s".links: not 'with <member>', 'without <member>' or 'alone': ${line}")
+    None
+end links_wrong
 
 // The program `name` of the directory `dir` run over the library `lib`: nothing where it did as the
 // files beside it say, or what differed.
@@ -411,6 +528,12 @@ run_over(b: Built, dir: string, name: string, lib: string, serial: usize) -> Opt
     subs.push(("services", one(b.services)))
     subs.push(("exe", one(exe)))
 
+    val map = s"${exe}.map"
+    var mapped: Buf[(string, Buf[string])] = buf()
+
+    mapped.push(("file", one(map)))
+    subs.push(("map", if exists(s"${base}.links") then command(b.tools, "map", mapped) else buf()))
+
     // The program is compiled in its own directory, so its file's name is the whole of `__FILE__`.
     val refused = tool(command(b.tools, "program", subs), s"${b.root}/${dir}")
 
@@ -420,6 +543,11 @@ run_over(b: Built, dir: string, name: string, lib: string, serial: usize) -> Opt
     refused match
         Some(e) -> return Some(s"does not compile:\n${e}")
         None -> ()
+
+    if exists(s"${base}.links") then
+        links_wrong(b, s"${base}.links", lib, map) match
+            Some(why) -> return Some(why)
+            None -> ()
 
     val merged = exists(s"${base}.merged.out")
     var out = s"${base}.out"
@@ -602,13 +730,20 @@ build(tmp: string, root: string) -> Result[Built, string]
     val services = host_services(tools, tmp)?
     val standard = members(m, false, true, probe)?
     val portable = members(m, false, false, probe)?
+    val small = members(m, true, true, probe)?
     val lib = archive(tools, tmp, inc, "yalibc", standard)?
+    val portable_lib = if portable.len() == standard.len() then lib else archive(tools, tmp, inc, "yalibc_portable", portable)?
+    val small_lib = archive(tools, tmp, inc, "yalibc_small", small)?
     var libraries: Buf[(string, string)] = buf()
+    var held: Buf[(string, Buf[Member])] = buf()
 
     libraries.push(("default", lib))
-    libraries.push(("portable", if portable.len() == standard.len() then lib else archive(tools, tmp, inc, "yalibc_portable", portable)?))
-    libraries.push(("math-small", archive(tools, tmp, inc, "yalibc_small", members(m, true, true, probe)?)?))
-    Ok(Built(tools, tmp, inc, services, libraries, undefined(probe, "__CHAR_UNSIGNED__"), root))
+    libraries.push(("portable", portable_lib))
+    libraries.push(("math-small", small_lib))
+    held.push((lib, standard))
+    held.push((portable_lib, portable))
+    held.push((small_lib, small))
+    Ok(Built(tools, tmp, inc, services, libraries, held, undefined(probe, "__CHAR_UNSIGNED__"), root))
 
 // The programs of the suite, each `<area>/<name>`, whatever `YALIBC_TEST_ONLY` narrows the run to.
 programs() -> Buf[string]

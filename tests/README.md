@@ -28,6 +28,14 @@ A program may have, beside it:
 | `<name>.build` | the builds of the library it runs over, one name a line (below); with no file, `default` alone |
 | `<name>.files/` | the files its root directory starts with, each at its path beneath the directory |
 | `<name>.after/` | exactly the files its root holds when it has ended: a file missing, one of other bytes, or one left behind that the directory does not hold fails it |
+| `<name>.links` | the members of the library the program links and does not, one statement a line, `#` starting a comment: `with <member>` (it is linked), `without <member>` (it is not; each line's reason is in a comment or in the program's), `alone` (every member of the core in the library it is linked against defines no external function but the one of its own name and the internal `__yalibc_` ones — each function a member of its own; an object a function keeps, `tzname` beside `tzset`, is not asked about). A member is the file it is built from (`src/math/sin.c`); a file's second build (`src/manifest`'s `twice`) is its own name (`__yalibc_wformat.c`); a directory ending in `/` (`src/math/`) is every member built from a file beneath it. A name that is no member of the library fails the program. The members a port supplies are not the core's, and `alone` does not ask it of them |
+
+A program with a `.links` is linked with the toolchain's `map` words, and the runner looks in the
+file the linker writes for each member as `loaded` spells it; `alone` reads the archive's names
+through `symbols` and `symbol` (`tests/host/toolchain`). The programs of `tests/link/` state what the
+library promises of a link: a program links only what it calls, family by family, and the floating
+and wide conversions of the printf and scanf families come only through their hooks (the core's,
+which refer to them, or a port's, which need not: `README.md`, Porting).
 
 A program with a `.files/` or an `.after/` runs with a root directory of its own, its file paths
 served beneath it; any other runs with no root, so its file paths are refused. (An empty directory

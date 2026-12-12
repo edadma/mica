@@ -1,0 +1,21 @@
+# The two functions it calls and their internals. Of the streams it links only what exit flushes
+# them through (src/stdio/__yalibc_flush.c and the streams themselves, __yalibc_files.c), so no
+# function that writes, formats or reads; and nothing of the other families.
+with src/math/sqrt.c
+with src/math/sin.c
+without src/math/cos.c
+without src/math/sinf.c
+without src/stdio/__yalibc_put.c
+without src/stdio/__yalibc_get.c
+without src/stdio/__format.c
+without src/stdio/__yalibc_format_float.c
+without src/stdlib/__yalibc_strtod.c
+without src/fenv/
+without src/string/
+without src/signal/
+without src/pthread/
+without src/threads/
+without src/wchar/
+without src/locale/
+without src/sys/
+without src/time/

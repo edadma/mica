@@ -1,0 +1,15 @@
+# The narrow formatter alone: neither hook's formatter, nothing they would bring (the floating work
+# of src/internal/, math, the wide characters), no second build of the formatter and nothing of scanf.
+with src/stdio/__format.c
+without src/stdio/__yalibc_float_hook.c
+without src/stdio/__yalibc_wide_hook.c
+without src/stdio/__yalibc_format_float.c
+without src/stdio/__yalibc_format_wide.c
+without __yalibc_wformat.c
+without src/stdio/__yalibc_scan.c
+without src/internal/
+without src/math/
+without src/wchar/
+without src/wctype/
+without src/locale/
+without src/signal/

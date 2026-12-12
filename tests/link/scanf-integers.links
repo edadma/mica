@@ -1,0 +1,17 @@
+# The narrow scanner alone: neither hook's conversions, nothing they would bring (strtod, the
+# floating work of src/internal/, the wide characters), no second build of the scanner and nothing of
+# printf.
+with src/stdio/__yalibc_scan.c
+without src/stdio/__yalibc_scan_hook.c
+without src/stdio/__yalibc_scan_wide_hook.c
+without src/stdio/__yalibc_scan_float.c
+without src/stdio/__yalibc_scan_wide.c
+without __yalibc_wscan.c
+without __yalibc_wscan_float.c
+without src/stdlib/__yalibc_strtod.c
+without src/stdio/__format.c
+without src/internal/
+without src/math/
+without src/wchar/
+without src/wctype/
+without src/locale/

@@ -23,9 +23,21 @@ archive=ar rcs {archive} {objects}
 
 # A program, {source}, compiled and linked to the executable {exe} with the library {archive} and the
 # host's services {services}; {helpers} is each directory of the tests' helper headers as `helper`
-# spells one. The program starts at the host port's entry, not at the host C library's.
-program=clang -std=c17 -nostdinc -fno-builtin -ffp-contract=off -O1 {extra} -isystem {include} {helpers} {source} {archive} {services} -Wl,-e,___yalibc_host_start -o {exe}
+# spells one. The program starts at the host port's entry, not at the host C library's. {map} is
+# `map`'s words for a program with a `.links` file and no words for any other.
+program=clang -std=c17 -nostdinc -fno-builtin -ffp-contract=off -O1 {extra} -isystem {include} {helpers} {source} {archive} {services} -Wl,-e,___yalibc_host_start {map} -o {exe}
 helper=-I {dir}
+
+# The linker told to write, in the file {file}, the members of the archive it loaded into the program;
+# and how that file names a loaded member whose object file is named {object}.
+map=-Wl,-map,{file}
+loaded=({object})
+
+# Prints every external name of every member of {archive}, a line each as POSIX's `nm -A -P` writes
+# it: `<archive>[<object>]: <name> <type> ...`, the type `T` for a function the member defines.
+# `symbol` is how the C name {name} is spelled there.
+symbols=nm -A -P -g {archive}
+symbol=_{name}
 
 # The host's services, {source}, compiled against the host's own headers to the dynamic library {out}.
 services=clang -std=c17 -Wall -Werror -O1 -dynamiclib -install_name {out} {source} -o {out}
