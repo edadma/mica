@@ -1,4 +1,4 @@
-// clock_nanosleep over the emulator's clocks, the calendar time fixed at the .time: it answers an
+// clock_nanosleep over the port's clocks, the calendar time fixed at the .time: it answers an
 // error number and leaves errno alone. On CLOCK_MONOTONIC, with TIMER_ABSTIME, a time passed returns
 // at once and a time ahead is waited for, the clock reading it or later after; on CLOCK_REALTIME, in
 // whole seconds, a deadline 2 s ahead is waited for, and an interval of 1 s ends with time()

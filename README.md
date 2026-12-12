@@ -130,7 +130,7 @@ argument answers a NaN and sets nothing; at +∞ every one is 0.
 **Tests.** `tests/gen/bessel.sysl` is the oracle: it computes each vector's value in fixed point of
 720 bits by formulas that are not the library's (the ascending series to 200, Hankel's expansions to
 their 300th term past it), and writes `tests/bessel/` — the exact tier's vectors shared out over ten
-programs, since the pairs are slow on an 8-bit machine, the small tier's and the float functions'.
+programs, since the pairs are slow where the arithmetic is in software, the small tier's and the float functions'.
 `tests/posix_math/` holds the values, the
 symmetries and every error above, for the exact tier, the small tier and a binary32 `double`, and
 `signgam`.
@@ -691,8 +691,8 @@ contributors, released under [CC0 1.0](https://creativecommons.org/publicdomain/
 `COPYING.CC0`), at commit `38b588d2f97ca5346ebebfd01f05f318ef116692` (PDCLib has no tags). CC0 asks
 for no credit; each file gives it anyway, naming the upstream file and the commit. Nothing was taken
 from PDCLib's third-party parts (dlmalloc, the IANA tzcode). Each adapted function was checked against
-C99 and fitted to yalibc's conventions; where the upstream code was wrong for C99 or a poor fit for an
-8-bit target, which the library was first built for, yalibc's is its own.
+C99 and fitted to yalibc's conventions; where the upstream code was wrong for C99 or a poor fit for a
+target with a 16-bit `int` and little memory, yalibc's is its own.
 
 | yalibc file | from PDCLib |
 | --- | --- |

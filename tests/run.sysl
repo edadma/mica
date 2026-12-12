@@ -550,7 +550,6 @@ end program_refusal
 // What is wrong with the files of the directory `dir` of programs, or nothing.
 refusal(dir: string) -> Option[string]
     for f in sorted_entries(dir)
-        if f == "host-links" then continue
         if f.ends_with(".c") then
             program_refusal(s"${dir}/${f[0..<f.len - 2]}") match
                 Some(e) -> return Some(e)

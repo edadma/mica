@@ -445,7 +445,7 @@ write(dir: string, name: string, names: []string, single: bool, bound: int, part
 main()
     constants()
     // The exact tier's work is long where double arithmetic is in software: its vectors go over
-    // enough programs that each ends well inside a slow machine's runner's limit.
+    // enough programs that each ends well inside a slow target's runner's limit.
     for i in 0..<3 do write("bessel", s"bes_exact_j_${i + 1}", ["j0", "j1"], false, 1, i, 3)
     for i in 0..<5 do write("bessel", s"bes_exact_y_${i + 1}", ["y0", "y1"], false, 1, i, 5)
     for i in 0..<2 do write("bessel", s"bes_exact_n_${i + 1}", ["jn", "yn"], false, 1, i, 2)

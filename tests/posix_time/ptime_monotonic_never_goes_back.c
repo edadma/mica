@@ -1,6 +1,6 @@
 // CLOCK_MONOTONIC never goes back: 300 readings each later than the last (a reading takes cycles),
 // each a valid timespec. CLOCK_PROCESS_CPUTIME_ID is the same count, read between two monotonic
-// readings within them; CLOCK_REALTIME, with the emulator's time fixed at the .time, is that time
+// readings within them; CLOCK_REALTIME, with the port's clock fixed at the .time, is that time
 // plus the whole seconds the count makes, so a monotonic reading's seconds lie between two calendar
 // readings' around it, here after a loop of 40,000 rounds, more than a second.
 #include "test.h"

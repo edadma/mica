@@ -1,4 +1,4 @@
-// time answers the calendar time and stores it through a non-null pointer; with the emulator's time
+// time answers the calendar time and stores it through a non-null pointer; with the port's clock
 // fixed it is that time, a second later every 300,000 instructions.
 #include "test.h"
 #include "tm_prelude.h"

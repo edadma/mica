@@ -3,7 +3,7 @@
    argument of type mode_t, is read only when oflag holds O_CREAT, and loses the bits of the file mode
    creation mask (umask). Answers the lowest free fd, or -1 with errno set by the stub — EEXIST,
    ENOENT, EINVAL for an access mode of 3, a flag that is none of fcntl.h's or O_TRUNC with O_RDONLY,
-   EMFILE, the sandbox's refusals — or EINVAL here for a flag past the stubs' word.
+   EMFILE, the port's refusals — or EINVAL here for a flag past the stubs' word.
 
    The flags the stub has no bit for are served here. O_CLOEXEC and O_CLOFORK ask for what is already
    so, there being no exec and no fork; O_NOCTTY the same, there being no controlling terminal;

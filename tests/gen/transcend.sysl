@@ -2307,7 +2307,7 @@ trn_exact_results()
         """])
 
 // The long double forms are the double functions under a second name, and errno is left alone by a
-// call with no error. (A program calling all 27 functions does not fit the 64 KB machine — some 85 KB —
+// call with no error. (A program calling all 27 functions does not fit a 16-bit address space — some 85 KB —
 // nor one calling ten of them with printf, so the checks are split.)
 trn_long_double_forms_and_errno()
     trn_run([raw"""
