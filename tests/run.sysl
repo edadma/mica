@@ -300,6 +300,24 @@ install_headers(tmp: string) -> Result[string, string]
     Ok(inc)
 end install_headers
 
+// What a compiler says of `tests/host/va_list.c` against the installed headers `inc`, for each of the
+// toolchain's `targets` and each order of the headers that define `va_list`; or None.
+va_list_elsewhere(tools: Buf[(string, string)], inc: string) -> Option[string]
+    for t in command(tools, "targets", buf())
+        for order in ["1", "2", "3", "4", "5", "6"]
+            var subs: Buf[(string, Buf[string])] = buf()
+            var define: Buf[(string, Buf[string])] = buf()
+
+            define.push(("name", one(s"ORDER_${order}")))
+            subs.push(("target", one(t)))
+            subs.push(("include", one(inc)))
+            subs.push(("define", command(tools, "define", define)))
+            tool(command(tools, "elsewhere", subs)) match
+                Some(e) -> return Some(s"va_list for ${t}, headers in order ${order}:\n${e}")
+                None -> ()
+    None
+end va_list_elsewhere
+
 // The archive `name` of `all` under `tmp`, each member compiled once however many archives hold it;
 // or what clang said.
 archive(tools: Buf[(string, string)], tmp: string, inc: string, name: string, all: Buf[Member]) -> Result[string, string]
@@ -727,6 +745,11 @@ build(tmp: string, root: string) -> Result[Built, string]
     val probe = capture(asked[0], asked.view()[1..], stdin = Stdio.FromPath("/dev/null")).unwrap().text
     val m = manifest()?
     val inc = install_headers(tmp)?
+
+    va_list_elsewhere(tools, inc) match
+        Some(e) -> return Err(e)
+        None -> ()
+
     val services = host_services(tools, tmp)?
     val standard = members(m, false, true, probe)?
     val portable = members(m, false, false, probe)?

@@ -9,6 +9,7 @@ UINTPTR_TYPE=unsigned long
 SIZE_TYPE=unsigned long
 PTRDIFF_TYPE=long
 WCHAR_TYPE=int
+VA_LIST_TYPE=char *
 SCN16=h
 SCNPTR=l
 PRIPTR=l
