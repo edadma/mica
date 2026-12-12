@@ -1,0 +1,14 @@
+no function classifies a supplementary character: ok
+no named class holds one: ok
+iswalpha of U+1F600, U+20000: ok
+iswprint of U+10FFFF and U+1F600: ok
+iswspace of U+E0020 and U+10FFFF: ok
+iswupper and iswlower of Deseret: ok
+class 0 holds none: ok
+the ASCII neighbours still classify: ok
+towupper and towlower leave them: ok
+towupper of Deseret small letter: ok
+towlower of Deseret capital letter: ok
+towctrans leaves them: ok
+the ASCII mappings still work: ok
+WEOF is in none and maps to itself: ok

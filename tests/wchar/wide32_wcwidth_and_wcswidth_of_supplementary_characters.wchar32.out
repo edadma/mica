@@ -1,0 +1,12 @@
+wcwidth is -1 for supplementary characters: ok
+wcwidth of U+1F600: ok
+wcwidth of U+20000: ok
+wcwidth of U+10400: ok
+wcwidth of U+10FFFF: ok
+wcwidth of an unassigned plane: ok
+wcwidth of the first and last ASCII: ok
+wcswidth stops at a supplementary character: ok
+wcswidth counts what precedes n: ok
+wcswidth of one: ok
+wcswidth stops at the null character: ok
+wcswidth of ASCII: ok
