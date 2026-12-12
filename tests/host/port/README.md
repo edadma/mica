@@ -11,7 +11,6 @@ support, not a shipped port: a port lives with its consumer.
 | `src/setjmp.S` | `setjmp` and `longjmp` for arm64 |
 | `src/sigsetjmp.S` | `sigsetjmp` for arm64, a member of its own: it saves as `setjmp` does and branches to the core's `__yalibc_sigsetjmp` |
 | `src/__yalibc_host_start.c` | the program's entry and `errno` |
-| `src/__yalibc_host_second_names.c` | the `long double` functions, `nearbyint`, `ldexp`, `nexttoward` |
 | `values` | the header templates' values for LP64, `NAME=value` a line |
 | `sys/host_sys.c`, `sys/host_sys.h` | the host's services |
 

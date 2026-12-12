@@ -6,8 +6,8 @@
 // It prints each failure and each program it skipped with the reason, then one line of totals, and
 // exits 1 where any program failed or the suite is refused. It needs clang and sysl and nothing else:
 // the library is built from the layout of `src/` and `src/manifest`, over the port directory
-// `tests/host/port/` (the system stubs over the host's services, the header templates' values, `setjmp`,
-// the second names), as any consumer's build takes a port directory of its own.
+// `tests/host/port/` (the system stubs over the host's services, the header templates' values,
+// `setjmp`), as any consumer's build takes a port directory of its own.
 //
 // The port and the compiler are inputs, three environment variables that belong together, each a path
 // from yalibc's root or an absolute one. A consumer holding its own port to the suite names all three:

@@ -148,7 +148,7 @@ The pieces, each in a file of its own so that another target or compiler supplie
 
 | file | what it holds |
 |---|---|
-| `tests/host/port/` | the port directory: `include/` (`errno.h`, `fcntl.h`, `setjmp.h`, the configuration header), `src/` (`__port.h`, one stub a member, `setjmp.S`, the entry, the second names), `values` (the header templates' values), `sys/` (the host's services); its `README.md` says how the stubs reach the host and what a test controls |
+| `tests/host/port/` | the port directory: `include/` (`errno.h`, `fcntl.h`, `setjmp.h`, the configuration header), `src/` (`__port.h`, one stub a member, `setjmp.S`, the entry), `values` (the header templates' values), `sys/` (the host's services); its `README.md` says how the stubs reach the host and what a test controls |
 | `tests/host/toolchain` | every word that is the compiler's, archiver's or linker's: the commands, the flags, how an include directory and a macro are spelled, how an object, an archive and an executable are made. `YALIBC_TEST_TOOLCHAIN` names another such file |
 | `tests/host/skip` | the programs not run on the host, with reasons |
 
