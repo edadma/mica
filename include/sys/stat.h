@@ -148,4 +148,8 @@ int mknodat(int fd, const char *path, mode_t mode, dev_t dev);
 int utimensat(int fd, const char *path, const struct timespec times[2], int flag);
 int futimens(int fildes, const struct timespec times[2]);
 
+/* The file mode creation mask, which the library keeps itself: open and creat take its bits off the
+   mode of a file they create (docs/libc.md § Descriptors). */
+mode_t umask(mode_t cmask);
+
 #endif

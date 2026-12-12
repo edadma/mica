@@ -393,4 +393,23 @@ int fchown(int fildes, uid_t owner, gid_t group);
 int lchown(const char *path, uid_t owner, gid_t group);
 int fchownat(int fd, const char *path, uid_t owner, gid_t group, int flag);
 
+/* The rest of the descriptor functions (docs/libc.md § Descriptors): those the stubs serve — pread,
+   pwrite, posix_close — those with nothing to do where one process has every file to itself — fsync,
+   fdatasync, sync, lockf — and those the system cannot serve, which fail: dup, dup2 (but for a
+   descriptor onto itself), dup3, pipe, pipe2, ftruncate, truncate. */
+int dup(int fildes);
+int dup2(int fildes, int fildes2);
+int dup3(int fildes, int fildes2, int flag);
+int pipe(int fildes[2]);
+int pipe2(int fildes[2], int flag);
+ssize_t pread(int fildes, void *buf, size_t nbyte, off_t offset);
+ssize_t pwrite(int fildes, const void *buf, size_t nbyte, off_t offset);
+int ftruncate(int fildes, off_t length);
+int truncate(const char *path, off_t length);
+int fsync(int fildes);
+int fdatasync(int fildes);
+void sync(void);
+int posix_close(int fildes, int flag);
+int lockf(int fildes, int function, off_t size);
+
 #endif
