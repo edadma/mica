@@ -5,6 +5,7 @@
 #include <math.h>
 #include <errno.h>
 #include "__math.h"
+#include "__ldbl_is_dbl.h"
 
 /* An unsigned key ordered as the binary64 values whose bits are u (zeros of both signs apart). */
 static unsigned long long key(unsigned long long u)

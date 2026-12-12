@@ -6,8 +6,15 @@ and compiled again with __YALIBC_WIDE_BUILD defined,
    exponent. Its digits go to strtod's own core one at a time (__yalibc_fpdigit), so the value is
    rounded once and exactly as strtod rounds it — for a float, from the digits themselves. An item that
    only begins a number ("-", ".", "0x", "1e+", "infin", "nan(a") is a matching failure. */
+#include <float.h>
 #include "__fp.h"
 #include "__stdio.h"
+
+/* An L conversion stores a double's bits through its long double pointer, which is the value only
+   where long double has double's format and size. */
+_Static_assert(LDBL_MANT_DIG == DBL_MANT_DIG && LDBL_MAX_EXP == DBL_MAX_EXP && LDBL_MIN_EXP == DBL_MIN_EXP
+                   && sizeof(long double) == sizeof(double),
+               "this port's long double is wider than double: the core's scanf does not yet convert a wider long double (L)");
 
 /* Whether the next characters of in are the rest of the lowercase word w, in either case; the first
    that is not stays unread. */

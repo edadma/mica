@@ -463,7 +463,16 @@ and `src/manifest` (§ The manifest) over it. A port supplies, as newlib's sysca
 The core takes `long double` to have `double`'s format (`float.h`'s `LDBL_` values are its `DBL_`
 ones), so a port writes none of the functions that are another under a second name: each is a member
 of the core's, one a name, that calls the function it equals, and a program links only those it
-calls.
+calls. Nothing of this is taken silently: where the compiler's `long double` has not `double`'s
+significand and exponent range, each of those members fails to compile, with a static assertion
+naming the cure. **A port whose `long double` is wider supplies its own member for every `long
+double` name it builds** — `math.h`'s `l` functions, `nexttoward` and `nexttowardf`, `complex.h`'s
+`l` functions, `strtold` and `wcstold` — and the core's of that name is then never compiled. **The
+core does not yet convert a wider `long double`** in `printf`'s and `scanf`'s `L` conversions
+(`__yalibc_format_float`, `__yalibc_scan_float`) nor classify one (`fpclassify` and the macros made
+of it, through `__yalibc_fpclassify`): those three stop the build with an assertion saying so, and
+supplying a member does not answer it. `float.h`'s `LDBL_` values are the compiler's own and need
+nothing.
 
 A port **may** supply its own member of the same name as one of these, which then takes the core's
 place:
