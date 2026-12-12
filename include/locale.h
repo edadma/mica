@@ -1,4 +1,4 @@
-/* Localization (C99 §7.11, docs/libc.md § Locales). struct lconv is derived from PDCLib's
+/* Localization (C99 §7.11). struct lconv is derived from PDCLib's
    include/locale.h (PDCLib, the Public Domain C Library, by Martin Baute and contributors, CC0 1.0,
    https://github.com/DevSolar/pdclib at commit 38b588d2f97ca5346ebebfd01f05f318ef116692), whose
    members are in the order C99 §7.11p2 allows any of, the fourteen char members last and together.
@@ -43,7 +43,7 @@ struct lconv {
 #define LC_TIME 5
 #define LC_MESSAGES 6
 
-/* POSIX.1-2024's locale objects (docs/libc.md § Locale objects). Every locale object is the one "C"
+/* POSIX.1-2024's locale objects (README.md § Locale objects). Every locale object is the one "C"
    locale, which is the POSIX locale: newlocale answers it for "C", "POSIX" and "", duplocale answers
    it again and freelocale has nothing to release. A category's mask is its LC_ number's bit. */
 #define LC_COLLATE_MASK 2

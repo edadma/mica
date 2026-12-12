@@ -1,4 +1,4 @@
-/* Date and time (C99 §7.23, docs/libc.md § Time). The one time zone is UTC: localtime is gmtime and
+/* Date and time (C99 §7.23). The one time zone is UTC: localtime is gmtime and
    mktime reads its structure as UTC, as timegm does. Each function is its own member of libc.b8a. */
 #ifndef _TIME_H
 #define _TIME_H
@@ -12,7 +12,7 @@ typedef @SIZE_TYPE@ size_t;
 
 #define NULL ((void *)0)
 
-/* clock's ticks a second: milliseconds, 300 of Bitty8's nominal cycles each. */
+/* clock's ticks a second: milliseconds. */
 #define CLOCKS_PER_SEC 1000
 
 /* Processor time in CLOCKS_PER_SEC ticks, wrapping after about 49.7 days. This type, time_t and
@@ -51,14 +51,14 @@ struct tm *localtime(const time_t *timer);
 size_t strftime(char *restrict s, size_t maxsize, const char *restrict format,
                 const struct tm *restrict timeptr);
 
-/* POSIX.1-2024's and C23's (docs/libc.md § Time): the broken-down time in the caller's structure,
+/* POSIX.1-2024's and C23's: the broken-down time in the caller's structure,
    the calendar time of a structure read as UTC, and the parse of a date and time. */
 struct tm *gmtime_r(const time_t *restrict timer, struct tm *restrict result);
 struct tm *localtime_r(const time_t *restrict timer, struct tm *restrict result);
 time_t timegm(struct tm *timeptr);
 char *strptime(const char *restrict buf, const char *restrict format, struct tm *restrict tm);
 
-/* POSIX.1-2024's clocks and sleeps, and C17's timespec_get (docs/libc.md § Clocks and sleeping). A
+/* POSIX.1-2024's clocks and sleeps, and C17's timespec_get. A
    time as seconds and nanoseconds, tv_nsec from 0 to 999,999,999. */
 struct timespec {
     time_t tv_sec;
@@ -87,7 +87,7 @@ int clock_nanosleep(clockid_t clock_id, int flags, const struct timespec *rqtp, 
 int nanosleep(const struct timespec *rqtp, struct timespec *rmtp);
 int timespec_get(struct timespec *ts, int base);
 
-/* POSIX.1-2024's strftime of a locale object (docs/libc.md § Locale objects), which is always the "C"
+/* POSIX.1-2024's strftime of a locale object (README.md § Locale objects), which is always the "C"
    locale: strftime. */
 #ifndef __YALIBC_LOCALE_T
 #define __YALIBC_LOCALE_T

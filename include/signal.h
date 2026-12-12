@@ -1,4 +1,4 @@
-/* Signal handling (C99 §7.14, docs/libc.md § Signals). Derived from PDCLib's
+/* Signal handling (C99 §7.14). Derived from PDCLib's
    platform/example/include/signal.h (PDCLib, the Public Domain C Library, by Martin Baute and
    contributors, CC0 1.0, https://github.com/DevSolar/pdclib at commit
    38b588d2f97ca5346ebebfd01f05f318ef116692): the signal numbers are Linux's, as PDCLib's are, and

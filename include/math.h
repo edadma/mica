@@ -1,4 +1,4 @@
-/* Mathematics (C99 §7.12, docs/libc.md § math.h): the functions whose results are exact or correctly
+/* Mathematics (C99 §7.12): the functions whose results are exact or correctly
    rounded by definition — rounding to integers, remainders, sqrt, the exponent and sign functions,
    nextafter, fdim, fmax, fmin and fma — and the transcendental ones, each in its double, float (f)
    and long double (l) forms, and the classification and comparison macros. There is no
@@ -6,8 +6,8 @@
    reported through errno alone: EDOM for a domain error, ERANGE for a range error (math_errhandling
    is MATH_ERRNO). long double is binary64, so each l function is its double one; each f function is
    its own, in float arithmetic and 32-bit integers, so a program using only floats does no double
-   arithmetic. With -mdouble=32 double and long double are binary32, and each double and l function
-   is its f one (docs/libc.md § The 32-bit double). */
+   arithmetic. Where double and long double are binary32, each double and l function
+   is its f one. */
 #ifndef _MATH_H
 #define _MATH_H
 
@@ -204,8 +204,7 @@ long double fmal(long double x, long double y, long double z);
 
 /* The transcendental functions: a result within 1 ulp of the exact value, and the value itself when
    it is representable (lgamma's and lgammaf's near their zeros below -2 within an absolute bound
-   instead); the float ones are computed in float (docs/libc.md § Transcendental functions, § The
-   float forms). */
+   instead); the float ones are computed in float. */
 double exp(double x);
 float expf(float x);
 long double expl(long double x);

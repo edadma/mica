@@ -1,5 +1,5 @@
-/* Wide character classification and mapping utilities (C99 §7.25, docs/libc.md § Multibyte and wide
-   characters). In the "C" locale, the one there is, a wide character below 0x80 is classified and
+/* Wide character classification and mapping utilities (C99 §7.25).
+   In the "C" locale, the one there is, a wide character below 0x80 is classified and
    mapped as ctype.h's functions classify and map it, and every other is in no class and maps to
    itself, as C99 §7.25.2.1 and §7.25.3.1 permit. wctype answers the twelve classes' names, wctrans
    "tolower" and "toupper"; each function is its own member of libc.b8a. */
@@ -39,7 +39,7 @@ wint_t towupper(wint_t wc);
 wint_t towctrans(wint_t wc, wctrans_t desc);
 wctrans_t wctrans(const char *property);
 
-/* POSIX.1-2024's functions of a locale object (docs/libc.md § Locale objects): every locale object is
+/* POSIX.1-2024's functions of a locale object (README.md § Locale objects): every locale object is
    the "C" locale, so each answers as the function above it is named for. */
 #ifndef __YALIBC_LOCALE_T
 #define __YALIBC_LOCALE_T

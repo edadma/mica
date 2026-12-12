@@ -1,4 +1,4 @@
-/* POSIX.1-2024's pwd.h (docs/libc.md § Databases and loading): the user database, which is empty.
+/* POSIX.1-2024's pwd.h (README.md § Databases and loading): the user database, which is empty.
    getpwnam and getpwuid find no entry and answer a null pointer with errno as it was; getpwnam_r and
    getpwuid_r answer 0 with a null result; getpwent is at the end at once, and setpwent and endpwent
    do nothing. A port that has users supplies all seven together. Each function is its own member of

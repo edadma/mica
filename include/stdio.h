@@ -1,4 +1,4 @@
-/* Streams, formatted output and input, temporary files (C99 §7.19, docs/libc.md § Streams), and
+/* Streams, formatted output and input, temporary files (C99 §7.19), and
    POSIX.1-2024's memory streams, getline, asprintf, fileno and fdopen. */
 #ifndef _STDIO_H
 #define _STDIO_H
@@ -26,11 +26,11 @@ typedef long off_t;
 
 #define EOF (-1)
 
-/* BUFSIZ, FOPEN_MAX and FILENAME_MAX are the sysroot's, written in by b8cc --make-sysroot (docs/libc.md
-   § Configuration). */
+/* BUFSIZ, FOPEN_MAX and FILENAME_MAX are the port's, written in from its
+   values. */
 
 /* The size of the buffer setbuf is handed; by default C99's least (§7.19.2). The library's own
-   buffers are its stream_buffer (docs/libc.md § Buffering). */
+   buffers are the port's __YALIBC_CONFIG_STREAM_BUFFER bytes. */
 #define BUFSIZ @BUFSIZ@
 
 /* Streams open at once, the three standard ones among them: by default the emulator's limit on
@@ -40,7 +40,7 @@ typedef long off_t;
 /* The longest path; by default the emulator's, 127 bytes, and its NUL (docs/abi.md § The sandbox). */
 #define FILENAME_MAX @FILENAME_MAX@
 
-/* tmpnam's names, tmp000 to tmp999, and its NUL (docs/libc.md § Temporary files). */
+/* tmpnam's names, tmp000 to tmp999, and its NUL. */
 #define L_tmpnam 7
 #define TMP_MAX 1000
 
@@ -146,8 +146,8 @@ int vfscanf(FILE *stream, const char *format, __yalibc_va_list arg);
 int vscanf(const char *format, __yalibc_va_list arg);
 int vsscanf(const char *s, const char *format, __yalibc_va_list arg);
 
-/* POSIX.1-2024's functions of stdio.h that need no system (docs/libc.md § Memory streams, § POSIX
-   input and output). */
+/* POSIX.1-2024's functions of stdio.h that need no system: the memory streams,
+   getline and getdelim, and the asprintf family. */
 ssize_t getdelim(char **restrict lineptr, size_t *restrict n, int delimiter, FILE *restrict stream);
 ssize_t getline(char **restrict lineptr, size_t *restrict n, FILE *restrict stream);
 int asprintf(char **restrict ptr, const char *restrict format, ...);
@@ -155,7 +155,7 @@ int vasprintf(char **restrict ptr, const char *restrict format, __yalibc_va_list
 FILE *fmemopen(void *restrict buf, size_t max_size, const char *restrict mode);
 FILE *open_memstream(char **bufp, size_t *sizep);
 
-/* POSIX.1-2024's functions of stdio.h over descriptors (docs/libc.md § Descriptors). */
+/* POSIX.1-2024's functions of stdio.h over descriptors. */
 int fileno(FILE *stream);
 FILE *fdopen(int fildes, const char *mode);
 

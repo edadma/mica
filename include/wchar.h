@@ -1,9 +1,9 @@
-/* Extended multibyte and wide character utilities (C99 §7.24, docs/libc.md § Multibyte and wide
-   characters). wchar_t is @WCHAR_TYPE@, 16 bits and unsigned, and holds one character of the Basic
+/* Extended multibyte and wide character utilities (C99 §7.24).
+   wchar_t is @WCHAR_TYPE@, 16 bits and unsigned, and holds one character of the Basic
    Multilingual Plane, U+0000 to U+FFFF, the surrogates D800-DFFF aside; wint_t is unsigned int, and
    WEOF 0xFFFF, a noncharacter. The "C" locale's multibyte encoding is UTF-8 of one to three bytes,
    MB_CUR_MAX; it has no shift states, so mbstate_t only holds a character mbrtowc has read part of. A
-   wide-oriented stream reads and writes that encoding (docs/libc.md § Streams). The stream functions
+   wide-oriented stream reads and writes that encoding. The stream functions
    take stdio.h's FILE, which this header does not define (C99 §7.24.1p2). Each function is its own
    member of libc.b8a. */
 #ifndef _WCHAR_H
@@ -122,7 +122,7 @@ size_t wcrtomb(char *restrict s, wchar_t wc, mbstate_t *restrict ps);
 size_t mbsrtowcs(wchar_t *restrict dst, const char **restrict src, size_t len, mbstate_t *restrict ps);
 size_t wcsrtombs(char *restrict dst, const wchar_t **restrict src, size_t len, mbstate_t *restrict ps);
 
-/* POSIX.1-2024's functions of a locale object (docs/libc.md § Locale objects): every locale object is
+/* POSIX.1-2024's functions of a locale object (README.md § Locale objects): every locale object is
    the "C" locale, where wcscoll_l and wcsxfrm_l are wcscoll and wcsxfrm, and the comparisons ignoring
    case compare what towlower maps each character to. */
 #ifndef __YALIBC_LOCALE_T

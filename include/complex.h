@@ -1,6 +1,6 @@
 /* Complex arithmetic (C11 §7.3, README.md § complex.h). For a compiler with complex types, which
-   C11 §6.10.8.3 lets an implementation leave out: one that defines __STDC_NO_COMPLEX__ (b8cc does)
-   need not install this header, and Bitty8 does not. Annex G is not claimed — there is no imaginary
+   C11 §6.10.8.3 lets an implementation leave out: one that defines __STDC_NO_COMPLEX__
+   need not install this header. Annex G is not claimed — there is no imaginary
    type, so I is _Complex_I (§7.3.1p4) — but each function gives G.6's special values. A complex
    value is an array of two of its real type, the real part first (§6.2.5p13). long double is
    binary64, as math.h says, so each l function is its double one. The functions are computed from

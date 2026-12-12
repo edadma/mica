@@ -1,4 +1,4 @@
-/* POSIX.1-2024's langinfo.h (docs/libc.md § Locale objects): the items of language information
+/* POSIX.1-2024's langinfo.h (README.md § Locale objects): the items of language information
    nl_langinfo answers for the one locale, "C", which is the POSIX locale (XBD 7.3's definitions of it),
    its codeset UTF-8 (wchar.h). The items' numbers are in the order nl_langinfo reads them: the names
    of the days and months as time.h's members hold them, their abbreviations, the alternative month

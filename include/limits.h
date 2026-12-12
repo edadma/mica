@@ -1,11 +1,10 @@
-/* The integer limits at Bitty8's widths (docs/abi.md): char 8 bits, short 16, int @INT_BITS@, long 32,
-   long long 64. b8cc --make-sysroot writes the values in for the int its sysroot is built for
-   (docs/libc.md § Configuration); b8config.h refuses a unit compiled for the other. Plain char is
-   unsigned unless the program is compiled with -fsigned-char, which the library works with either
-   way; the compiler predefines __CHAR_UNSIGNED__ when it is unsigned, as gcc and clang do. A limit of
+/* The integer limits at the target's widths: char 8 bits, short 16, int @INT_BITS@, long long 64,
+   and long as the port's values give it. A build writes the values in from the port's for the int
+   the library is built for; the port's configuration header refuses a unit compiled for another.
+   Plain char is signed or unsigned as the compiler has it, and the library works with either;
+   the compiler predefines __CHAR_UNSIGNED__ when it is unsigned, as gcc and clang do. A limit of
    a type that promotes to int is an int constant (C99 §5.2.4.2.1). A multibyte character is UTF-8 of
-   at most three bytes, the "C" locale's and the only one (docs/libc.md § Multibyte and wide
-   characters). */
+   at most three bytes, the "C" locale's and the only one. */
 #ifndef _LIMITS_H
 #define _LIMITS_H
 

@@ -1,4 +1,4 @@
-/* What POSIX.1-2024's netinet/in.h defines that needs no system (docs/libc.md § Internet addresses):
+/* What POSIX.1-2024's netinet/in.h defines that needs no system:
    the Internet address types and structures, the address constants and tests, the protocol numbers
    (IANA's), and the byte-order functions of arpa/inet.h. sys/socket.h comes with it, for its address
    families. The IPV6_ socket options belong to the socket functions and are not provided. */
@@ -90,7 +90,7 @@ int __yalibc_in6_is(const struct in6_addr *a, int what);
 #define IN6_IS_ADDR_MC_ORGLOCAL(a) __yalibc_in6_is(a, __YALIBC_IN6_MC_ORGLOCAL)
 #define IN6_IS_ADDR_MC_GLOBAL(a) __yalibc_in6_is(a, __YALIBC_IN6_MC_GLOBAL)
 
-/* Host to network byte order and back: the network's is most significant first, Bitty8's least. */
+/* Host to network byte order and back: the network's is most significant first, the target's least. */
 uint32_t htonl(uint32_t hostlong);
 uint16_t htons(uint16_t hostshort);
 uint32_t ntohl(uint32_t netlong);

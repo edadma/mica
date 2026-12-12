@@ -1,4 +1,4 @@
-/* Format conversions of the integer types (C99 §7.8, docs/libc.md): stdint.h, the printf length
+/* Format conversions of the integer types (C99 §7.8): stdint.h, the printf length
    modifier and conversion for each of its types, and the intmax_t functions, each its own member of
    libc.b8a. intmax_t is long long. A type narrower than int travels promoted, so its macro reads it
    as the conversion with hh or h does. The scanf length modifier and conversion for each type

@@ -1,7 +1,7 @@
-/* The common definitions of the Bitty8 C ABI (docs/abi.md, docs/libc.md). size_t and ptrdiff_t are
+/* The common definitions (C99 §7.17). size_t and ptrdiff_t are
    the unsigned and signed integer types a pointer wide, @SIZE_TYPE@ and @PTRDIFF_TYPE@ beside this
-   sysroot's @INT_BITS@-bit int, and wchar_t the unsigned type 16 bits wide, @WCHAR_TYPE@, written in
-   by b8cc --make-sysroot (docs/libc.md § Configuration). */
+   build's @INT_BITS@-bit int, and wchar_t the wide character's type, @WCHAR_TYPE@, each written in
+   from the port's values. */
 #ifndef _STDDEF_H
 #define _STDDEF_H
 

@@ -1,4 +1,4 @@
-/* The string and memory functions (C99 §7.21, POSIX.1-2024's string.h, docs/libc.md). Each is its own
+/* The string and memory functions (C99 §7.21, POSIX.1-2024's string.h). Each is its own
    member of libc.b8a. Characters are compared as unsigned char. */
 #ifndef _STRING_H
 #define _STRING_H
@@ -35,7 +35,7 @@ char *strtok(char *restrict s, const char *restrict delim);
 int strcoll(const char *a, const char *b);
 size_t strxfrm(char *restrict dst, const char *restrict src, size_t n);
 
-/* POSIX.1-2024's functions of string.h that need no system (docs/libc.md § POSIX strings). */
+/* POSIX.1-2024's functions of string.h that need no system. */
 void *memccpy(void *restrict dst, const void *restrict src, int c, size_t n);
 void *memmem(const void *haystack, size_t haystacklen, const void *needle, size_t needlelen);
 char *stpcpy(char *restrict dst, const char *restrict src);
@@ -48,7 +48,7 @@ size_t strlcpy(char *restrict dst, const char *restrict src, size_t dstsize);
 size_t strnlen(const char *s, size_t maxlen);
 char *strtok_r(char *restrict s, const char *restrict sep, char **restrict state);
 
-/* POSIX.1-2024's functions of a locale object (docs/libc.md § Locale objects): every locale object is
+/* POSIX.1-2024's functions of a locale object (README.md § Locale objects): every locale object is
    the "C" locale, so each is strcoll, strxfrm or strerror. */
 #ifndef __YALIBC_LOCALE_T
 #define __YALIBC_LOCALE_T

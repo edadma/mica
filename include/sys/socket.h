@@ -1,4 +1,4 @@
-/* What POSIX.1-2024's sys/socket.h defines that needs no system (docs/libc.md § Internet addresses):
+/* What POSIX.1-2024's sys/socket.h defines that needs no system:
    the address families and the types that carry an address. The socket functions themselves need a
    system and are not provided. The AF_ numbers are Linux's, as errno.h's past Version 7's are. */
 #ifndef _SYS_SOCKET_H

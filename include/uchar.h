@@ -1,4 +1,4 @@
-/* Unicode utilities (C11 §7.28, docs/libc.md § Unicode characters). char16_t is uint_least16_t and
+/* Unicode utilities (C11 §7.28). char16_t is uint_least16_t and
    char32_t uint_least32_t (§7.28p2), written here as stdint.h writes those two, so that this header
    declares no name of stdint.h's. A char16_t string is UTF-16 and a char32_t one UTF-32. The "C"
    locale's multibyte encoding is wchar.h's: UTF-8 of one to three bytes, U+0000 to U+FFFF but the
