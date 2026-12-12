@@ -5,10 +5,10 @@ rand answers the top 15 bits, 0 to RAND_MAX; the state starts as if
    the width of int (-mint32). */
 #include <stdlib.h>
 
-unsigned short __rand_next = 1;
+unsigned short __yalibc_rand_next = 1;
 
 int rand(void)
 {
-    __rand_next = __rand_next * 25173u + 13849u;
-    return (int)(__rand_next >> 1);
+    __yalibc_rand_next = __yalibc_rand_next * 25173u + 13849u;
+    return (int)(__yalibc_rand_next >> 1);
 }

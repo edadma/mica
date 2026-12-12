@@ -1,4 +1,4 @@
-// Over the portable library (`README.md` § Library builds) — the core's own C for every member a port
+// Over the portable library (`tests/README.md` § Library builds) — the core's own C for every member a port
 // may supply in its own way — scanf reads an integer, a hexadecimal float and a decimal double as it
 // does over the port's.
 #include "test.h"

@@ -1,4 +1,4 @@
-/* POSIX.1-2024's sys/ipc.h (README.md § Memory, IPC and asynchronous I/O): what the XSI
+/* POSIX.1-2024's sys/ipc.h (README.md § Porting): what the XSI
    interprocess communication headers share — the permissions of a queue, a semaphore set or a
    segment, the flags and commands, and ftok, which makes a key of a file and a number. The values are
    Linux's. No such object exists with one process: sys/msg.h, sys/sem.h and sys/shm.h say how each
