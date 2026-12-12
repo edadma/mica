@@ -1,6 +1,6 @@
 /* tan (C99 §7.12.4.7, F.9.1.7): x reduced by __yalibc_rem_pio2, then sin r / cos r, or -cos r / sin r in
    an odd quadrant, each kernel's result a pair and the quotient one too (__yalibc_div_dd), rounded once.
-   ±0 is ±0, a tiny x itself; ±∞ is a NaN with EDOM (docs/libc.md § Transcendental functions). */
+   ±0 is ±0, a tiny x itself; ±∞ is a NaN with EDOM. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

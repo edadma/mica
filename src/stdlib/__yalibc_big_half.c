@@ -1,7 +1,7 @@
 /* __yalibc_big_half: n halved, the bit shifted out dropped, an inner loop of __yalibc_strtod's long
-   division (docs/libc.md § strtod). The bytes are the least significant first; each from the top down
+   division. The bytes are the least significant first; each from the top down
    takes the low bit of the one above as its top bit. n's length is left for the caller to trim. A port
-   may supply its own member of this name (docs/libc.md § Porting); Bitty8's is assembly. */
+   may supply its own member of this name (README.md § Porting). */
 #include "__fp.h"
 
 void __yalibc_big_half(struct __yalibc_big *n)

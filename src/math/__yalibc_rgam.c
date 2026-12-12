@@ -1,4 +1,4 @@
-/* __yalibc_rgam: 1/Γ(1 + t) as a pair for |t| <= 1/2 (docs/libc.md § Transcendental functions). 1/Γ is
+/* __yalibc_rgam: 1/Γ(1 + t) as a pair for |t| <= 1/2. 1/Γ is
    entire, and 1/Γ(1 + t) = 1 + γ t + c2 t^2 + t^3 Q(t), c2 = (γ^2 - π^2/6)/2; γ t and c2 t^2 are pairs
    (γ and c2 as pairs, the products exact), Q is a minimax polynomial of degree 13 (error under
    2^-58 relative to t), so the difference from 1 — the whole of log Γ near 1 and 2 — keeps its

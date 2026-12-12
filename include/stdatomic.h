@@ -1,10 +1,10 @@
 /* Atomics (C17 §7.17, README.md § stdatomic.h). For a compiler with atomic types, which C17
-   §6.10.8.3 lets an implementation leave out: one that defines __STDC_NO_ATOMICS__ (b8cc does) need
-   not install this header, and Bitty8 does not. The generic functions are macros over the compiler's
+   §6.10.8.3 lets an implementation leave out: one that defines __STDC_NO_ATOMICS__ need
+   not install this header. The generic functions are macros over the compiler's
    __c11_atomic_* builtins, which take an _Atomic object of any type, step an atomic pointer by
    elements (DR 486), and compare a struct by its representation (DR 431). Every atomic integer and
    pointer type is always lock-free, so each ATOMIC_*_LOCK_FREE is 2, a plain number that #if reads
-   (DR 458). The types named here are written in from the target (docs/libc.md § Configuration), so
+   (DR 458). The types named here are written in from the port's values, so
    that the header declares nothing of stddef.h's, stdint.h's or uchar.h's: char16_t and char32_t are
    uint_least16_t and uint_least32_t (§7.28). */
 #ifndef _STDATOMIC_H

@@ -1,5 +1,5 @@
-/* fseek: f's file position moved to offset from the start, the position or the end (C99 §7.19.9.2,
-   docs/libc.md § Positioning). Waiting output is written first; SEEK_CUR counts from the position
+/* fseek: f's file position moved to offset from the start, the position or the end (C99 §7.19.9.2).
+Waiting output is written first; SEEK_CUR counts from the position
    ftell answers, so the input read ahead and ungetc's byte are taken off. Once the fd has moved the
    read-ahead and ungetc's byte are dropped and the end-of-file indicator is cleared. Answers 0, or
    -1 with errno set: when the flush fails (the error indicator set, as a failed flush sets it), or

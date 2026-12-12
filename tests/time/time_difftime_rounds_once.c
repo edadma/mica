@@ -1,5 +1,5 @@
 // difftime takes the difference without overflow and rounds it once: 2^64 - 1 seconds is 2^64 as a
-// double, 2^53 + 1 is 2^53. The same at -mdouble=32, where the double is a float.
+// double, 2^53 + 1 is 2^53. The same with a binary32 `double`, where the double is a float.
 #include "test.h"
 #include "tm_prelude.h"
 int main(void) {

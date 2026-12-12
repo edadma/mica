@@ -1,7 +1,7 @@
 /* erfcf (C99 §7.12.8.2, F.9.5.2): below 0.5 in magnitude, 1 - x - x R(x^2) (__yalibc_erff_k) with 1 - x
    summed exactly; from 0.5, erfc x = e^-x^2 g(x) by __yalibc_erfcf_k, scaled once, so it underflows into
    the subnormals and to 0 past 10.0546 with ERANGE; from -0.5, 2 - erfc |x| summed exactly, and 2
-   below -3.9. erfc(+∞) is +0 and erfc(-∞) 2 (docs/libc.md § The float forms). */
+   below -3.9. erfc(+∞) is +0 and erfc(-∞) 2. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

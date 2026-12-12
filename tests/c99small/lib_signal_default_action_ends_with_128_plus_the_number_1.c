@@ -1,5 +1,5 @@
 // A signal other than SIGABRT raised at SIG_DFL ends the program at once with 128 plus its number,
-// calling no registered function and flushing nothing (`docs/libc.md` § Signals).
+// calling no registered function and flushing nothing.
 #include "test.h"
 #define SIG SIGINT
 #include <signal.h>

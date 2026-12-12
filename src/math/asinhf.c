@@ -1,5 +1,5 @@
 /* asinhf (C99 §7.12.5.2, F.9.2.2): sign · log(|x| + sqrt(x^2 + 1)) by __yalibc_log_rootf. ±0, ±∞ and a
-   tiny x are themselves, a subnormal one with ERANGE (docs/libc.md § The float forms). */
+   tiny x are themselves, a subnormal one with ERANGE. */
 #include <math.h>
 #include "__math.h"
 

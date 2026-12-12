@@ -1,5 +1,5 @@
 /* posix_memalign: room for size bytes at an address that is a multiple of alignment, stored at
-   *memptr, and freed with free (POSIX.1-2024 posix_memalign, docs/libc.md § Memory allocation). Every
+   *memptr, and freed with free (POSIX.1-2024 posix_memalign). Every
    block of the heap is already even, sizeof(void *), so an alignment of 2 is malloc's; a greater one
    mallocs alignment bytes more and, when the payload is not where it must be, gives the bytes before
    the aligned address back as a free block of their own — at least a header, the address and the

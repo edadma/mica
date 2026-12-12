@@ -1,4 +1,4 @@
-/* stat: the status of the file at path (POSIX.1-2024 stat, docs/libc.md § File status): the file
+/* stat: the status of the file at path (POSIX.1-2024 stat): the file
    opened for reading through the _open stub, its status fstat's, then closed through _close. Answers
    0 with *buf written, or -1 with errno from whichever failed: the open's (ENOENT for a missing file or
    an empty path, EISDIR for a directory, which the stub will not open, the sandbox's refusals), then

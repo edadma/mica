@@ -1,5 +1,5 @@
 // strtof reads every input to the binary32 host strtof gave, correctly rounded once, with ERANGE and the
-// end where it put them, under either `double`; under `-mdouble=32` strtod, strtold and atof answer the
+// end where it put them, under either `double`; under a binary32 `double` strtod, strtold and atof answer the
 // same bits (the program says when one does not). The inputs: halfway cases between floats either side
 // of a tie (ties to even), the least subnormal and exactly half of it, the edge between the subnormals
 // and FLT_MIN, the halfway point between FLT_MAX and 2^128 (an overflow) and just below it, overflow and

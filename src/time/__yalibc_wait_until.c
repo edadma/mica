@@ -1,5 +1,5 @@
-/* __yalibc_wait_until: the wait clock_nanosleep makes, the core's member of a port hook (docs/libc.md
-   § Clocks and sleeping, § Porting): returns once clock_id reads *until or later, answering 0, or
+/* __yalibc_wait_until: the wait clock_nanosleep makes, the core's member of a port hook
+   (README.md § Porting): returns once clock_id reads *until or later, answering 0, or
    answers EINVAL when its stub cannot read it (-1, all ones). It reads the stub over and over, so it
    costs the processor the whole wait; a port may supply its own member of this name, a sleep of its
    system's or a low-power wait, which then takes this one's place.
@@ -8,7 +8,7 @@
    until->tv_sec, or that second where tv_nsec is 0. Any other clock_id is CLOCK_MONOTONIC: *until is
    turned once into the first cycle count whose reading (__yalibc_clock's, rounded down) is *until or
    later, s r + ceil(ns r / 1e9) at a rate r, and _clock is read until it gets there; a time past
-   what the count holds (from 61,489,146,912,365 s and 172,046,667 ns on Bitty8, about 1.9 million
+   what the count holds (from 61,489,146,912,365 s and 172,046,667 ns at 300,000 cycles a second, about 1.9 million
    years) is never reached: the count's all ones is the stub's failure, so the wait ends only there,
    with EINVAL. */
 #include "__port.h"

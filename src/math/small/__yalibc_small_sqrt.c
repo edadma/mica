@@ -2,8 +2,7 @@
    in place of sqrt's exact integer method (which links binary64's packing). w = m · 2^2k with m in
    [1, 4); a quadratic fitted for this library gives sqrt m to 2^-7.6 and three steps of Newton's
    iteration take it past 2^-60; then with f its top 21 bits, f^2 is exact, w - f^2 exact, and the root
-   f + (w - f^2)/(s + f) is rounded once — correctly but in the rarest cases (docs/libc.md § The small
-   math tier). */
+   f + (w - f^2)/(s + f) is rounded once — correctly but in the rarest cases. */
 #include "__math.h"
 
 static const double Q[3] = { 0x1.097ffe046450fp-1, 0x1.0d512465985cbp-1, -0x1.43e9a06270ff1p-5 };

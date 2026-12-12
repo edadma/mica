@@ -1,5 +1,5 @@
 /* log10f: the base-10 logarithm (C99 §7.12.6.8, F.9.3.8): the pair of __yalibc_logf_k times 1/log 10 as a
-   pair, the leading product exact. Special values as logf's (docs/libc.md § The float forms). */
+   pair, the leading product exact. Special values as logf's. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

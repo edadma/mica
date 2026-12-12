@@ -1,5 +1,5 @@
 // grp.h (POSIX.1-2024 getgrgid, getgrnam, getgrgid_r, getgrnam_r, getgrent, setgrent, endgrent;
-// docs/libc.md § Databases and loading), over a group database that is empty. getgrnam and getgrgid
+// README.md § Databases and loading), over a group database that is empty. getgrnam and getgrgid
 // answer a null pointer with errno as it was (7) — for "root" and gid 0 too, for the empty name and
 // for the largest gid; the _r forms answer 0 with *result made null (it held the structure's address
 // before), errno as it was, the structure and the buffer left as given, and do so with a buffer of

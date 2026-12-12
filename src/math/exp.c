@@ -1,6 +1,6 @@
 /* exp: e^x (C99 §7.12.6.1, F.9.3.1) by __yalibc_expk, scaled once into the result's binade. e^±0 is 1,
    e^-∞ +0 and e^+∞ +∞; beyond log DBL_MAX the result overflows and below the subnormals' half it is
-   +0, each with ERANGE (docs/libc.md § Transcendental functions). */
+   +0, each with ERANGE. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

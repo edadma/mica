@@ -160,45 +160,14 @@ Some areas need what a port's compiler may leave out — complex types and atomi
 §6.10.8.3 makes optional — or an LP64 host's widths: an area holding a file `host-links` is one of
 these, and a port's runner whose compiler or target differs does not read it (nor `host/`). The file
 names the `src/` directories the area exercises; `tests/run.sysl` runs these areas with every other,
-over the whole library. The paragraphs below describe them; where they speak of the host's `printf`,
-the programs now print through yalibc's own.
+over the whole library.
 
-
-It prints each failure — the program, the first line that differs, what it printed and what it was to
-print — then `yalibc host tests: N programs, F failed`, and exits 1 where any failed or the suite is
-refused. `host-links` names, one a line, the `src/` directories whose members the area's programs are
-linked with (`complex`, `math`, `internal` for `complex/`). For each area the runner compiles every
-source of those directories with clang (`-std=c17 -Wall -Werror -nostdinc -fno-builtin
--ffp-contract=off`) into one archive, and each program the same way, linked with it. For measuring,
-`YALIBC_HOST_CFLAGS` adds its words to every compilation and link, and `YALIBC_HOST_KEEP` keeps the
-build directory and prints its path — so `YALIBC_HOST_KEEP=1 YALIBC_HOST_CFLAGS=--coverage` leaves
-each member's `.gcno` and `.gcda` under `obj/<area>/` for `llvm-cov gcov`:
-
-- **Headers**: yalibc's own alone (`-nostdinc`), their templates filled for an LP64 host (`int` 32 bits,
-  `long` and pointers 64) and `errno.h` the Bitty8 port's, whose numbers are yalibc's.
-- **Names**: the archive comes before the host's C library on the link line, so each name yalibc
-  defines — `exp`, `atan2`, `cexp` — binds to yalibc's member, in the program and within yalibc; a name the
-  archive does not hold — `printf`, `putchar` — binds to the host's, called through yalibc's standard
-  declaration of it. A program prints with those alone, never `stdout` or `stderr`, which name yalibc's
-  own streams; `cx_prelude.h`'s helpers do so.
-
-An area of the host runner holds programs with `.out` (or `.host.out`, which takes its place on the
-host where its answer must differ from a port's — a width, say), `.exit` and `.err`, as above; any
-other file is refused. A program has no input and no root. `mathhost/` runs the float members on
-the host, where `long` is 64 bits: each result prints as its bits, read a byte at a time
-(`fb_prelude.h`), so its `.out` is line for line what Bitty8 prints at either `int`, holding yalibc's
-32-bit words (`__yalibc_u32` in `src/internal/__fp.h`) to wrapping at 2^32 whatever `long` is. A
-port's second names (`ldexpf`, `nearbyintf`, … — Bitty8's `docs/libc.md` § Porting) are not yalibc's,
-so on the host they bind to the host's library and an area leaves them out. `tgmathhost/` is
+`mathhost/` runs the float members where `long` is 64 bits: each result prints as its bits, read a
+byte at a time (`fb_prelude.h`), so its `.out` is line for line what a target with a 32-bit `long`
+prints at either `int`, holding yalibc's
+32-bit words (`__yalibc_u32` in `src/internal/__fp.h`) to wrapping at 2^32 whatever `long` is.
+`tgmathhost/` is
 `tgmath.h`'s: each program of `tgmath/` (which any port runs, on real arguments) included as it is,
 once with `complex.h` (`tgh_<name>.c`) and, all but `tg_alone`, once after
 `#define __STDC_NO_COMPLEX__ 1` (`tgh_nc_<name>.c`), as a compiler without complex types has the
 header, and the macros on complex arguments (`tgh_complex.c`); `tg_prelude.h` is both areas' helper.
-(These programs ask which function a macro chooses, not what it computes, so a second name bound to
-the host's library serves.) Bitty8's gate runs the host runner too
-(`tests_yalibc.sysl`'s `yalibc_the_host_runner_passes_every_program`) and pins its count of programs.
-
-Bitty8's runner is `libccheck/sh/sysl/bitty8/libccheck/yalibc_tests.sysl` in its repository: it runs
-each program with `int` 16 and 32 bits, each with b8cc's peephole pass on and off, then the binary32 and
-signed-`char` runs where asked, over every build a `.build` names (it makes all three), and pins the
-number of programs and runs so that a test cannot vanish unnoticed.

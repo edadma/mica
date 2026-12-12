@@ -1,4 +1,4 @@
-/* What search.h's members share (docs/libc.md § Search tables): hsearch's one table, and the node of
+/* What search.h's members share: hsearch's one table, and the node of
    the binary search trees, whose first member is the element's pointer, so that a pointer to a node
    is a pointer to that pointer. */
 #ifndef __YALIBC_SEARCH_H

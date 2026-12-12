@@ -1,4 +1,5 @@
-/* POSIX.1-2024's unistd.h (README.md § Configuration, § Porting): its constants, getopt and its four variables, the descriptor functions read,
+/* POSIX.1-2024's unistd.h (README.md
+   § Configuration): its constants, getopt and its four variables, the descriptor functions read,
    write, close, lseek, isatty, unlink and _exit, over the port's system stubs, sleep, over time.h's
    clock_nanosleep, and sysconf, pathconf, fpathconf and confstr. Each function and variable is its own member of the library, so a program
    defining any of them keeps its own; _exit is the port's stub itself. */

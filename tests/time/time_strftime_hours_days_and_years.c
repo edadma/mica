@@ -1,5 +1,5 @@
 // %I is 12 at midnight and at noon, %p AM before noon and PM from it; %e pads a one-digit day with a
-// space; %j is three digits. Years of any width and before 0 (`docs/libc.md` § Time): %Y as it
+// space; %j is three digits. Years of any width and before 0: %Y as it
 // stands, %C the year over 100 truncated, two digits at least, %y the last two digits of its
 // magnitude.
 #include "test.h"

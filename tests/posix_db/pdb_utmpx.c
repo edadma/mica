@@ -1,5 +1,5 @@
 // utmpx.h (POSIX.1-2024 getutxent, getutxid, getutxline, pututxline, setutxent, endutxent;
-// docs/libc.md § Databases and loading), over a user accounting database of no entry. The three
+// README.md § Databases and loading), over a user accounting database of no entry. The three
 // readers answer a null pointer with errno as it was (7) — before setutxent, after it, after
 // endutxent, and for an id of each kind of type; pututxline answers a null pointer with ENOSYS, set
 // afresh, and leaves its entry as given. Then struct utmpx's members as POSIX names them: the three

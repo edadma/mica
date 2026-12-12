@@ -1,5 +1,5 @@
-/* Variable arguments (C99 §7.15; docs/abi.md § Calls, docs/libc.md). A va_list is a char pointer
-   into the caller's argument area, and the macros are the compiler's builtins (docs/cc.md). */
+/* Variable arguments (C99 §7.15). A va_list is a char pointer
+   into the caller's argument area, and the macros are the compiler's builtins. */
 #ifndef _STDARG_H
 #define _STDARG_H
 

@@ -1,4 +1,4 @@
-/* __yalibc_div_dd: n / d as a pair (docs/libc.md § Transcendental functions). The quotient's double
+/* __yalibc_div_dd: n / d as a pair. The quotient's double
    q = n.hi / d.hi is corrected once by the remainder n - q · d, found exactly for q · d.hi
    (__yalibc_mul_dd) and to first order for the low parts; d is normalized first, which the correction
    needs, since an error of d.lo / d.hi would otherwise come back squared. */

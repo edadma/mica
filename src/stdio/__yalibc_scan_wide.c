@@ -1,5 +1,5 @@
 /* __yalibc_scan_wide: the store of a %lc, %ls or %l[ of the scanf family and of every c, s or [ of the
-   wscanf family (C99 §7.19.6.2p12, §7.24.2.2p12, docs/libc.md § Formatted input), for __yalibc_scan,
+   wscanf family (C99 §7.19.6.2p12, §7.24.2.2p12), for __yalibc_scan,
    which reaches it through __yalibc_scan_wide_hook, and for __yalibc_wscan, which calls it. The bytes of
    a scanf family conversion are gathered a multibyte character at a time, as mbrtowc reads them, each
    stored as its wide character; a wide character of a wscanf family conversion is stored as itself

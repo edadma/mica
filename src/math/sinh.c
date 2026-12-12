@@ -1,7 +1,6 @@
 /* sinh (C99 §7.12.5.5, F.9.2.5): for |x| < 0.5, x + x^3 S(x^2), S a minimax polynomial of degree 5
    (error under 2^-64 relative); to 22 by __yalibc_ehalf; beyond, e^|x|/2 from __yalibc_expk, scaled once, which
-   overflows (ERANGE) past 710.4758600739440. ±0, ±∞ and a tiny x are themselves (docs/libc.md
-   § Transcendental functions). */
+   overflows (ERANGE) past 710.4758600739440. ±0, ±∞ and a tiny x are themselves. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

@@ -1,6 +1,6 @@
 /* fgetwc: the next wide character of f, ungetwc's first, else the multibyte character its next bytes
-   make, read a byte at a time through mbrtowc with f's own conversion state (C99 §7.24.3.1, §7.19.2p6,
-   docs/libc.md § Streams). Answers WEOF at the end of the file and on a failed read, both indicators
+   make, read a byte at a time through mbrtowc with f's own conversion state (C99 §7.24.3.1, §7.19.2p6).
+Answers WEOF at the end of the file and on a failed read, both indicators
    as fgetc leaves them, and when f is byte-oriented; and for an encoding error — a byte that cannot
    begin or continue a character, read and dropped with the bytes before it, or the end of the file
    inside a character — which sets EILSEQ and the error indicator. A character the bytes read so far

@@ -1,6 +1,5 @@
 /* acosh (C99 §7.12.5.1, F.9.2.1): log(x + sqrt(x^2 - 1)) by __yalibc_log_root; past 2^28, log x + log 2 as
-   pairs. acosh 1 is +0 and acosh +∞ +∞; x < 1 is a NaN with EDOM (docs/libc.md § Transcendental
-   functions). */
+   pairs. acosh 1 is +0 and acosh +∞ +∞; x < 1 is a NaN with EDOM. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

@@ -1,5 +1,5 @@
 /* lseek: the file offset of fd moved to offset from the start (SEEK_SET), the offset now (SEEK_CUR)
-   or the end (SEEK_END), through the _lseek stub (POSIX.1-2024 lseek, docs/libc.md § Descriptors).
+   or the end (SEEK_END), through the _lseek stub (POSIX.1-2024 lseek).
    Answers the new offset, or -1 with errno set and the offset unmoved: EBADF for an fd that is not
    open, EINVAL for another whence or a position before the start, ESPIPE for the console; an fd or a
    whence past the stubs' word is EBADF or EINVAL here. A position past the end is allowed, and a

@@ -1,6 +1,5 @@
 /* atan (C99 §7.12.4.3, F.9.1.3): for |x| <= 1 by __yalibc_atan_k at the nearest sixteenth, beyond by
-   __yalibc_atan_big; past 2^66 the answer is π/2 rounded. ±0 is ±0, a tiny x itself, ±∞ ±π/2
-   (docs/libc.md § Transcendental functions). */
+   __yalibc_atan_big; past 2^66 the answer is π/2 rounded. ±0 is ±0, a tiny x itself, ±∞ ±π/2. */
 #include <math.h>
 #include "__math.h"
 

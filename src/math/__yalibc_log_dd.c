@@ -1,5 +1,5 @@
 /* __yalibc_log_dd: log(hi + lo) as a pair: m · log 2 + log z from __yalibc_logk, log 2 split so m times its
-   high part is exact (docs/libc.md § Transcendental functions). */
+   high part is exact. */
 #include "__math.h"
 
 #define LN2_HI 0x1.62e42fefa3800p-1

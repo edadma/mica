@@ -1,7 +1,7 @@
 /* expm1: e^x - 1 (C99 §7.12.6.3, F.9.3.3), accurate near 0: e^x = y · 2^n by __yalibc_expk, and
    y · 2^n - 1 is summed exactly before the one rounding, so for |x| <= log 2/64, where n is 0 and y's
    table entry 1, the result is the kernel's r + r^2 Q(r) itself. ±0 is ±0, -∞ -1, +∞ +∞; past
-   log DBL_MAX ERANGE; below -38 the result is -1 (docs/libc.md § Transcendental functions). */
+   log DBL_MAX ERANGE; below -38 the result is -1. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

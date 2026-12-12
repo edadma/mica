@@ -1,5 +1,5 @@
 /* open_memstream: a stream that writes into memory it takes from malloc and grows (POSIX.1-2024
-   open_memstream, docs/libc.md § Memory streams). It writes only, at the position, which starts at 0;
+   open_memstream). It writes only, at the position, which starts at 0;
    a write past the end of the contents moves the end, any gap a move left filled with NULs, and the
    contents are always followed by a NUL that is not counted. The buffer and its size are published at
    *bufp and *sizep from the start and after every write, move and close — the size the smaller of the

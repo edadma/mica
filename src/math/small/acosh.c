@@ -1,6 +1,6 @@
 /* acosh, small tier (C99 §7.12.5.1, F.9.2.1): to 2, with t = x - 1 exact, log1p(t + sqrt(2t + t^2)); to
    2^28 log(2x - 1/(x + sqrt(x^2 - 1))); beyond, log x + log 2. acosh 1 is +0, +∞ +∞; below 1 a NaN
-   with EDOM (docs/libc.md § The small math tier). */
+   with EDOM. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

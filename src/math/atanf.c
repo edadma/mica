@@ -1,6 +1,5 @@
 /* atanf (C99 §7.12.4.3, F.9.1.3): atan |x| by __yalibc_atanf_k(|x|, 1), the pair rounded once; past 2^26
-   the answer is π/2 rounded. ±0 is ±0, a tiny x itself (a subnormal one with ERANGE), ±∞ ±π/2
-   (docs/libc.md § The float forms). */
+   the answer is π/2 rounded. ±0 is ±0, a tiny x itself (a subnormal one with ERANGE), ±∞ ±π/2. */
 #include <math.h>
 #include "__math.h"
 

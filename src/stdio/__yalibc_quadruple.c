@@ -1,6 +1,6 @@
-/* __yalibc_quadruple: the other inner loop of __yalibc_format_float's exact decimal expansion
-   (docs/libc.md § Floating conversions): s's integer in base-10000 limbs, the lowest first, times 4. A
-   port may supply its own member of this name (docs/libc.md § Porting); Bitty8's is assembly.
+/* __yalibc_quadruple: the other inner loop of __yalibc_format_float's exact decimal expansion:
+   s's integer in base-10000 limbs, the lowest first, times 4. A
+   port may supply its own member of this name (README.md § Porting), in its target's assembly, say.
 
    Each limb becomes 4·limb + c, c the carry from the one below, at most 3, so every value is below
    40000 and fits 16 bits; a carry out of the top limb is a new limb. */

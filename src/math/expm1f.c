@@ -2,7 +2,7 @@
    fitted for this library by the Remez algorithm to 2^-29.7 of the result; beyond, e^x = y · 2^n by
    __yalibc_expf_k and y · 2^n - 1 summed exactly before the one rounding, or, from 2^50, y · 2^n alone.
    ±0 is ±0, a subnormal x itself with ERANGE, -∞ -1, +∞ +∞; past log FLT_MAX ERANGE; below -17.5 the
-   result is -1 (docs/libc.md § The float forms). */
+   result is -1. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

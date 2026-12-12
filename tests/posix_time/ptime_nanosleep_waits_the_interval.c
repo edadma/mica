@@ -2,7 +2,7 @@
 // untouched (nothing interrupts it). Past the interval it overshoots by its own work, under 4
 // readings g measured back to back: what follows a reading's call of _clock in the one before it,
 // its own reading to start from, the deadline turned into a cycle count, and one call of _clock past
-// it (on Bitty8 a reading is some 17 ms of 64-bit division, so a 1 ms sleep takes about 50). 0 s
+// it (where a reading is some 17 ms of 64-bit division, a 1 ms sleep takes about 50). 0 s
 // 0 ns returns at once, within the same. tv_nsec 999999999 is valid; 1000000000 and -1, and a negative tv_sec, are -1 with EINVAL,
 // at once, *rmtp untouched.
 #include <errno.h>

@@ -2,7 +2,7 @@
    35.05, e^log Γ(x) with log Γ a pair from __yalibc_lgammaf_big and __yalibc_expf_k; below -8, the same through
    __yalibc_lgammaf_neg, with Γ's sign, that of sin(π x); below -50 the result is ±0 with ERANGE. Below
    2^-26 in magnitude it is 1/x. Γ(±0) is ±∞ with ERANGE (a pole); a negative integer and -∞ are a NaN
-   with EDOM; +∞ is +∞; overflow and underflow set ERANGE (docs/libc.md § The float forms). */
+   with EDOM; +∞ is +∞; overflow and underflow set ERANGE. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

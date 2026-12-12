@@ -1,6 +1,6 @@
 /* sinf (C99 §7.12.4.6, F.9.1.6): |x| reduced by __yalibc_rem_pio2f to r in [-π/4, π/4] and the quadrant
    q, then ±sin r or ±cos r by the kernels, the pair rounded once. ±0 is ±0, a tiny x itself (a
-   subnormal one with ERANGE); ±∞ is a NaN with EDOM (docs/libc.md § The float forms). */
+   subnormal one with ERANGE); ±∞ is a NaN with EDOM. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

@@ -1,7 +1,6 @@
 /* acos (C99 §7.12.4.1, F.9.1.1): for |x| <= 1/2, π/2 - x - __yalibc_asin_k(x, x^2), the difference from
    π/2 summed exactly; for x > 1/2, 2 asin s and for x < -1/2, π - 2 asin s, with s = sqrt((1 - |x|)/2)
-   a pair (__yalibc_sqrt_dd). acos 1 is +0; |x| > 1 is a NaN with EDOM (docs/libc.md § Transcendental
-   functions). */
+   a pair (__yalibc_sqrt_dd). acos 1 is +0; |x| > 1 is a NaN with EDOM. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

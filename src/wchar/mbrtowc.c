@@ -2,8 +2,7 @@
    in the "C" locale's UTF-8. A character is one byte 00-7F, a lead C2-DF and one continuation byte
    80-BF, or a lead E0-EF and two, the first A0-BF after E0 and 80-9F after ED, so that no character
    has two spellings and no surrogate D800-DFFF is one: a wchar_t holds U+0000 to U+FFFF, and a
-   character past it, which F0-F4 would begin, is refused as F5-FF and 80-C1 are
-   (docs/libc.md § Multibyte and wide characters).
+   character past it, which F0-F4 would begin, is refused as F5-FF and 80-C1 are.
 
    Of at most n bytes, the answer is 0 for a null character, the bytes that completed any other, which
    is stored in *pwc where pwc is not null; (size_t)-2 when all n were read and the character is not

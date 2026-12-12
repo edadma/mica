@@ -1,5 +1,5 @@
 /* coshf (C99 §7.12.5.4, F.9.2.4): (e^|x| + e^-|x|)/2 by __yalibc_ehalff, overflowing (ERANGE) past
-   89.4159851. cosh of a tiny x is 1, cosh ±∞ +∞ (docs/libc.md § The float forms). */
+   89.4159851. cosh of a tiny x is 1, cosh ±∞ +∞. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

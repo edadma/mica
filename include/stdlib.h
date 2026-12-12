@@ -1,7 +1,7 @@
 /* The general utilities (C99 §7.20, C17 §7.22). Each function is its own member of
    the library; exit, _Exit and quick_exit end the program through the _exit stub and abort through
    _abort, none of them returning, and malloc grows
-   the heap through _sbrk (README.md § Porting). There is no command processor, and the environment is what
+   the heap through the port's _sbrk. There is no command processor, and the environment is what
    setenv puts in it. A
    multibyte character is the "C" locale's UTF-8 of at most MB_CUR_MAX bytes, a wide character one
    wchar_t of the Basic Multilingual Plane. */

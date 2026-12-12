@@ -3,7 +3,7 @@
    the exponent is below the format's, and its top 24 bits kept, rounded to nearest with ties to
    even; the field is added in at the exponent's place, so a carry out of the significand steps the
    exponent and one out of the largest finite value makes the infinity. ERANGE when the result
-   overflows, or is subnormal or zero and not exact (docs/libc.md § Range errors). */
+   overflows, or is subnormal or zero and not exact. */
 #include <errno.h>
 #include "__math.h"
 

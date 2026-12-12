@@ -1,10 +1,10 @@
-/* __yalibc_strtod: the core of strtod, strtof and strtold (C99 §7.20.1.3, docs/libc.md § strtod). It
+/* __yalibc_strtod: the core of strtod, strtof and strtold (C99 §7.20.1.3). It
    answers the bits of the double (single: of the float, in the low 32) that s spells, rounded once to
    nearest with ties to even, and sets *end, when end is not null, past what it read. With wide, s
    holds wchar_t and the subject sequence is wcstod's (C99 §7.24.4.1.1), a wide character past the
    basic character set matching none of its characters. The digits go through __yalibc_fpbegin,
    __yalibc_fpdigit and __yalibc_fpend (__fp.h) one at a time, which the scanf family's floating
-   conversions call as they read a stream (docs/libc.md § Formatted input).
+   conversions call as they read a stream.
 
    A decimal is read as N · 10^d, N an integer of its first 768 significant digits; a digit past them
    that is not zero becomes a final 1, which leaves every comparison with a double or a halfway point
@@ -15,11 +15,11 @@
    integers live in __yalibc_fpwork, 392 bytes each, and their inner loops are the __yalibc_big_* members,
    which a port may supply in assembly. A hexadecimal is read into 60 bits, the rest jammed into the last, and packed as well.
 
-   Built for -mdouble=32 every result is a binary32 (strtod and strtold are strtof), and the work is
+   Built for a binary32 `double` every result is a binary32 (strtod and strtold are strtof), and the work is
    done in 32-bit integers: a float or a halfway point between two has at most 113 significant digits,
    so N keeps 120; the significand gathered is 32 bits (a quotient of 31 or 32, eight hexadecimal
    digits), which __yalibc_packf rounds; and the big integers need at most 53 bytes each of the 128-byte
-   area (docs/libc.md § The 32-bit double). */
+   area. */
 #include <errno.h>
 #include <stddef.h>
 #include "__fp.h"

@@ -1,6 +1,6 @@
 /* erf (C99 §7.12.8.1, F.9.5.1): below 0.5 by __yalibc_erf_small (under 2^-1000 on x · 2^64, scaled back
    once, so a subnormal result rounds once); to 6 as 1 - erfc, erfc a pair from __yalibc_erfc_core summed
-   with 1 exactly; beyond, ±1. ±0 is ±0, ±∞ ±1 (docs/libc.md § Transcendental functions). */
+   with 1 exactly; beyond, ±1. ±0 is ±0, ±∞ ±1. */
 #include <math.h>
 #include "__math.h"
 

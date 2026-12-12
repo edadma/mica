@@ -7,8 +7,7 @@
    a pair, P a minimax polynomial of degree 8 fitted for this library (its error 2^-65.1 of |a|), and
    log(1 + u) = log(1 + a) + b' - b'^2/2, b' = b/(1 + a). -log c is a table's pair whose first part lies
    on log 2's first part's grid of 2^-42, so m log 2 + that is exact and the sum is a pair to some
-   2^-65 of the logarithm, multiplied by y with each factor split into 21 bits and the rest
-   (docs/libc.md § The small math tier). */
+   2^-65 of the logarithm, multiplied by y with each factor split into 21 bits and the rest. */
 #include "__math.h"
 
 #define LN2_1 0x1.62e42fefa3800p-1

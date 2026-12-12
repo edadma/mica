@@ -1,7 +1,7 @@
 /* sinhf (C99 §7.12.5.5, F.9.2.5): for |x| < 0.5, x + x^3 S(x^2), S a minimax polynomial of degree 2
    fitted for this library by the Remez algorithm to 2^-32.8 of the result; beyond, by __yalibc_ehalff,
    which overflows (ERANGE) past 89.4159851. ±0, ±∞ and a tiny x are themselves, a subnormal one with
-   ERANGE (docs/libc.md § The float forms). */
+   ERANGE. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

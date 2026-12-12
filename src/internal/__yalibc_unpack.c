@@ -1,5 +1,5 @@
 /* __yalibc_unpack: the magnitude of a finite nonzero double as m · 2^e, m with bit 52 set, a subnormal
-   normalized (docs/libc.md § Floating point). A member of its own, so printf's formatter, which needs
+   normalized. A member of its own, so printf's formatter, which needs
    only this, does not link __yalibc_pack. */
 #include "__fp.h"
 

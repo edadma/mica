@@ -1,5 +1,5 @@
-// A target with no clock: its _clock and _time answer all ones with errno ENOSYS, as Bitty8's none
-// host's do (docs/abi.md § The none host), here a program's own. Every clock is then one the target
+// A target with no clock: its _clock and _time answer all ones with errno ENOSYS, as the stubs
+// of a system without one do, here a program's own. Every clock is then one the target
 // cannot read: clock_gettime and clock_getres -1 with errno EINVAL, the timespec untouched;
 // timespec_get 0, untouched; nanosleep -1 with EINVAL, *rmtp untouched; clock_nanosleep EINVAL on
 // either clock, relative or absolute, errno as the stub left it; sleep answers its whole count

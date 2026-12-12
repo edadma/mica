@@ -1,5 +1,5 @@
-/* __yalibc_rem_pio2: x = q · π/2 + r for a finite |x| > π/4, |r| <= π/4: q mod 4, and r as a pair
-   (docs/libc.md § Transcendental functions). Below 2^16, Cody and Waite's reduction; beyond, Payne and
+/* __yalibc_rem_pio2: x = q · π/2 + r for a finite |x| > π/4, |r| <= π/4: q mod 4, and r as a pair.
+Below 2^16, Cody and Waite's reduction; beyond, Payne and
    Hanek's (SIGNUM Newsletter 18(1), 1983) in integers: x = m · 2^E with m an integer of 53 bits, and x · 2/π mod 4
    needs only the bits of 2/π from the one worth 2^(1-E) down, those above giving multiples of 4. A
    window of 192 of them, byte-aligned, times m is exact; its units bit and the one above are q, the

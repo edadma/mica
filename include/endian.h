@@ -1,6 +1,6 @@
-/* POSIX.1-2024's endian.h (docs/libc.md § Byte order): the target's byte order and conversions
-   between it and big- and little-endian order. yalibc's core takes its target to be little-endian
-   (docs/libc.md § Porting), so the le conversions are the value itself and the be ones swap its bytes,
+/* POSIX.1-2024's endian.h: the target's byte order and conversions
+   between it and big- and little-endian order. yalibc's core takes its target to be little-endian,
+   so the le conversions are the value itself and the be ones swap its bytes,
    through a member for each width that reads its argument once. Each conversion is a macro. */
 #ifndef _ENDIAN_H
 #define _ENDIAN_H

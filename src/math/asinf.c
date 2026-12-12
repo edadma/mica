@@ -1,7 +1,7 @@
 /* asinf (C99 §7.12.4.2, F.9.1.2): for |x| <= 1/2, x + __yalibc_asinf_k(x, x^2); beyond, asin |x| =
    π/2 - 2 asin s with s = sqrt((1 - |x|)/2), s a pair (__yalibc_sqrt_ff) and s^2 = (1 - |x|)/2 exact,
    the difference from π/2 summed exactly before the one rounding. ±0 is ±0, a tiny x itself (a
-   subnormal one with ERANGE); |x| > 1 is a NaN with EDOM (docs/libc.md § The float forms). */
+   subnormal one with ERANGE); |x| > 1 is a NaN with EDOM. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

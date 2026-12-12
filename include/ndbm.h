@@ -1,8 +1,8 @@
-/* POSIX.1-2024's ndbm.h (docs/libc.md § Databases and loading): the keyed database files. No port
+/* POSIX.1-2024's ndbm.h (README.md § Databases and loading): the keyed database files. No port
    keeps one, so dbm_open answers a null pointer with errno ENOSYS and no DBM ever exists; the other
    eight functions, which only a DBM that dbm_open gave may be passed to, do nothing and answer no
    error, no datum, or a failure to store or delete. A port that keeps databases supplies all nine
-   together. Each function is its own member of libc.b8a. */
+   together. Each function is its own member of the library. */
 #ifndef _NDBM_H
 #define _NDBM_H
 

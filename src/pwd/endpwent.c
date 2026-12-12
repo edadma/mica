@@ -1,4 +1,4 @@
-/* endpwent: closes the user database (POSIX.1-2024 endpwent, docs/libc.md § Databases and loading).
+/* endpwent: closes the user database (POSIX.1-2024 endpwent, README.md § Databases and loading).
    The database is never open, so there is nothing to close. */
 #include <pwd.h>
 

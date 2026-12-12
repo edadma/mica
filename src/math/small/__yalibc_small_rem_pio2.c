@@ -4,8 +4,8 @@
    difference is either exact (its operands within a factor of two) or far larger than what is still
    to come off, and the rounding error of the two that matter is kept as Dekker's fast two-sum finds
    it, so r keeps its relative precision however near x lies to a multiple of π/2 — the four parts
-   carry π/2 to 2^-150. A larger finite x goes to __yalibc_small_rem_big (docs/libc.md § The small math
-   tier). q mod 4 is answered, and r as r[0] + r[1], r[0] rounded and r[1] the rest. */
+   carry π/2 to 2^-150. A larger finite x goes to __yalibc_small_rem_big.
+   q mod 4 is answered, and r as r[0] + r[1], r[0] rounded and r[1] the rest. */
 #include "__math.h"
 
 #define BOUND 0x1.921fb54442d18p+20

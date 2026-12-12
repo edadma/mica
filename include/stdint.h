@@ -1,6 +1,6 @@
-/* The integer types of the Bitty8 C ABI (docs/abi.md) by width, with their limits and the macros
-   that write constants of them: short is 16 bits, int @INT_BITS@, long 32, long long 64 and a pointer
-   16, written in by b8cc --make-sysroot for its sysroot's int (docs/libc.md § Configuration). The
+/* The integer types by width (C99 §7.18), with their limits and the macros
+   that write constants of them: short is 16 bits, int @INT_BITS@ and long long 64, and the 32-bit
+   and pointer-wide types are written in from the port's values for the build's int. The
    least and fast types are the exact ones, and intmax_t is long long. A limit, and a constant made
    by an INTn_C macro, has the type its type promotes to (C99 §7.18.2, §7.18.4.1): beside a 32-bit int
    the 16-bit unsigned types promote to int, so their maximums have no suffix. */

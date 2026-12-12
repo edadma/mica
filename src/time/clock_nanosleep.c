@@ -1,6 +1,6 @@
 /* clock_nanosleep: waits on clock_id, CLOCK_REALTIME or CLOCK_MONOTONIC, until it reads *rqtp with
    TIMER_ABSTIME in flags, else for the interval *rqtp from its reading now (POSIX.1-2024
-   clock_nanosleep, docs/libc.md § Clocks and sleeping). The wait is __yalibc_wait_until's, a port hook;
+   clock_nanosleep). The wait is __yalibc_wait_until's, a port hook;
    a time already passed returns at once. Answers 0, or the error number: EINVAL for tv_nsec outside
    [0, 1e9), a negative tv_sec, a clock id time.h does not name or a clock the target cannot read;
    ENOTSUP for CLOCK_PROCESS_CPUTIME_ID, which a port's own wait may not advance. Nothing interrupts

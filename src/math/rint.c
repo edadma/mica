@@ -1,5 +1,5 @@
 /* rint: x rounded to an integral value in the rounding mode, which is always to nearest with ties to
-   even (C99 §7.12.9.4); nearbyint is the same function (docs/libc.md § math.h). By __yalibc_integral. */
+   even (C99 §7.12.9.4); nearbyint is the same function. By __yalibc_integral. */
 #include <math.h>
 
 double __yalibc_integral(double x, int mode);

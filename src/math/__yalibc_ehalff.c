@@ -1,7 +1,7 @@
 /* __yalibc_ehalff: e^a/2 + sign · e^-a/2 for 2^-12 <= a <= 89.5, rounded once: e^a from __yalibc_expf_k as a
    pair, e^-a = sign/e^a a pair too (__yalibc_div_ff), so sinh's cancellation near 0.5 costs nothing;
    past 10.5, where e^-a is below 2^-30 of the result, e^a/2 alone, scaled once, overflowing with
-   ERANGE (docs/libc.md § The float forms). */
+   ERANGE. */
 #include "__math.h"
 
 float __yalibc_ehalff(float a, float sign)

@@ -1,7 +1,7 @@
 /* POSIX.1-2024's sys/socket.h: the address families and
    the types that carry an address, the socket types, options and message flags, the ancillary-data
    macros, and the socket functions. The core has no network: its socket and socketpair support no
-   address family and its other functions find no socket (README § Porting names the family a port
+   address family and its other functions find no socket (README.md § Porting names the family a port
    replaces together). The AF_, SOL_, SO_, SCM_, SHUT_ and MSG_ numbers are Linux's, as errno.h's past
    Version 7's are; SOCK_NONBLOCK, SOCK_CLOEXEC, SOCK_CLOFORK, MSG_CMSG_CLOEXEC and MSG_CMSG_CLOFORK
    are this library's own, Linux's not fitting an int of 16 bits. */

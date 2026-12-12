@@ -1,5 +1,5 @@
-/* POSIX.1-2024's fnmatch.h (docs/libc.md § Pattern matching): matching a file name or a path name
-   against a shell pattern. The flags have Linux's values. fnmatch is its own member of libc.b8a. */
+/* POSIX.1-2024's fnmatch.h: matching a file name or a path name
+   against a shell pattern. The flags have Linux's values. fnmatch is its own member of the library. */
 #ifndef _FNMATCH_H
 #define _FNMATCH_H
 

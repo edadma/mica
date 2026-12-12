@@ -1,4 +1,4 @@
-/* confstr: the string a _CS_ name stands for (POSIX.1-2024 confstr, docs/libc.md § Configuration),
+/* confstr: the string a _CS_ name stands for (POSIX.1-2024 confstr, README.md § Configuration),
    copied into buf, cut to len - 1 bytes and a null where it is longer; nothing is copied where len is
    0. Answers the bytes the whole string takes with its null. _CS_PATH is "/bin:/usr/bin"; the threads
    flags and the environment are "" (none is needed), and so is the list of width-restricted

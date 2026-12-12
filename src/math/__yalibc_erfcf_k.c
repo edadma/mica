@@ -4,7 +4,7 @@
    this library by the Remez algorithm to 2^-32.7 of g over the whole range: its terms from v^3 on are
    summed in float, being a few hundredths of the value, and the last three steps of Horner's rule
    are pairs with the coefficients c0, c1 and c2 as pairs, since Q is the bulk of the value; t Q and
-   the product with e^-x^2 are pairs too (docs/libc.md § The float forms). */
+   the product with e^-x^2 are pairs too. */
 #include "__math.h"
 
 static const float R[8] = {

@@ -1,7 +1,6 @@
 /* exp2: 2^x (C99 §7.12.6.2, F.9.3.2): exact for an integer x, by scaling 1; otherwise e^(x · log 2)
    with the product carried as a pair (log 2 split, x split by __yalibc_mul_dd), by __yalibc_expk. 2^±0 is 1,
-   2^-∞ +0 and 2^+∞ +∞; overflow and underflow set ERANGE, an exact subnormal power not
-   (docs/libc.md § Transcendental functions). */
+   2^-∞ +0 and 2^+∞ +∞; overflow and underflow set ERANGE, an exact subnormal power not. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

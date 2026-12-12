@@ -1,4 +1,4 @@
-// The oracle of `math.h`'s exact functions and its macros (`docs/libc.md` § math.h): writes each
+// The oracle of `math.h`'s exact functions and its macros: writes each
 // program under `tests/math/` and its `.out`. Each result is printed as its bits (a NaN as `nan`, its
 // payload being the library's own, and with its sign where C99 fixes it); its expected output is what
 // host clang's C library printed for the same program, captured once into the tables below: its
@@ -10,7 +10,7 @@ import sysl.buf.{Buf, buf}
 import sysl.fs.write_text
 
 // What host clang's C library printed for the programs below, each output's lines in order, captured
-// once (`docs/libc.md` § Testing) and written here.
+// once and written here.
 
 // `mth_rounding_to_integers`: 30 lines.
 val mth_rounding_to_integers_out = [
@@ -631,7 +631,7 @@ mth_fused_multiply_add()
         }
         """)
 
-// fmaf in integers (`docs/libc.md` § math.h): the bits a shift drops are jammed into the last, so a sum
+// fmaf in integers: the bits a shift drops are jammed into the last, so a sum
 // just past halfway rounds up and one exactly halfway to even; a product far below the addend is lost
 // whole; a sum cancelling exactly is +0 whatever the product's sign; a result in the subnormals rounds
 // once, with ERANGE when inexact and without when exact; overflow is ERANGE. Each result is host
@@ -656,7 +656,7 @@ mth_fmaf_rounds_its_integer_sum_once()
         """, "3f800000 -\nbf7fffff -\n3f800000 -\n3f800001 -\n00000000 -\n00000000 -\n00000002 R\n67800000 -\n" +
         "28800000 -\n7f800000 R\n80000100 -\n00000001 -\n")
 
-// nexttowardf compares the float with the long double's own bits (`docs/libc.md` § math.h): toward a
+// nexttowardf compares the float with the long double's own bits: toward a
 // value between two floats it takes the next float that way, whichever float the value is nearer;
 // toward an equal value it is that value, a zero with y's sign; from a zero it is the least subnormal
 // with y's sign, and to or toward a subnormal or zero, or past FLT_MAX, ERANGE; a NaN either side is a

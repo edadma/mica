@@ -1,9 +1,9 @@
-/* Threads (C11 §7.26, as C17 words it; docs/libc.md § Threads). yalibc runs one thread, the program's,
+/* Threads (C11 §7.26, as C17 words it). yalibc runs one thread, the program's,
    and has no way to start another: thrd_create answers thrd_error, and every other function does
    what C asks of it where the calling thread is the only one there will ever be. A mutex is a type
    and a lock count, a condition variable has no waiter but its caller, and thread-specific storage
    is a table of __YALIBC_TSS_KEYS keys whose destructors thrd_exit runs. Each function is its own member of
-   libc.b8a; a program that calls none links none of them. */
+   the library; a program that calls none links none of them. */
 #ifndef _THREADS_H
 #define _THREADS_H
 

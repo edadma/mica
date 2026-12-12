@@ -1,6 +1,6 @@
-/* Format conversions of the integer types (C99 §7.8, docs/libc.md): stdint.h, the printf length
+/* Format conversions of the integer types (C99 §7.8): stdint.h, the printf length
    modifier and conversion for each of its types, and the intmax_t functions, each its own member of
-   libc.b8a. intmax_t is long long. A type narrower than int travels promoted, so its macro reads it
+   the library. intmax_t is long long. A type narrower than int travels promoted, so its macro reads it
    as the conversion with hh or h does. The scanf length modifier and conversion for each type
    (SCN...) names the type's own width, which scanf stores exactly. wcstoimax and wcstoumax take
    wchar_t's own type, @WCHAR_TYPE@, which this header does not name (C99 §7.8.2.4 has a program

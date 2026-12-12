@@ -3,8 +3,7 @@
    overflows, and π - θ for x < 0 with π as a pair, rounding once. Annex F's cases: atan2(±0, -0 or
    x < 0) is ±π, atan2(±0, +0 or x > 0) ±0, a zero x gives ±π/2, atan2(±y, -∞) ±π and (±y, +∞) ±0 for
    a finite y, atan2(±∞, x) ±π/2 for a finite x, and (±∞, -∞) ±3π/4, (±∞, +∞) ±π/4; no domain error is
-   raised for two zeros. A quotient below 2^-26 with x > 0 is the result itself (docs/libc.md § The
-   float forms). */
+   raised for two zeros. A quotient below 2^-26 with x > 0 is the result itself. */
 #include <math.h>
 #include "__math.h"
 

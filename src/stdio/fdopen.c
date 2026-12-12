@@ -1,5 +1,5 @@
-/* fdopen: a stream over fd, already open, in the first free slot of the table (POSIX.1-2024 fdopen,
-   docs/libc.md § Descriptors), as fopen makes one: a buffer of __YALIBC_BUF bytes from malloc, or
+/* fdopen: a stream over fd, already open, in the first free slot of the table (POSIX.1-2024 fdopen),
+   as fopen makes one: a buffer of __YALIBC_BUF bytes from malloc, or
    unbuffered when the heap has no room, and line-buffered where fd is a terminal. mode is r, w or a,
    then b and + at most once each in either order; w truncates nothing, the stream starts at fd's
    offset, and fclose closes fd. Answers the stream, or NULL with errno set: EINVAL for any other mode,

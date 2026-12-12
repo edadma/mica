@@ -1,4 +1,4 @@
-/* __yalibc_files: the table of streams (docs/libc.md § Buffering). stdin and stdout have static buffers
+/* __yalibc_files: the table of streams. stdin and stdout have static buffers
    of __YALIBC_BUF bytes and stderr is unbuffered; stdout's buffering is decided at its first write. The
    other slots are free until fopen takes one. */
 #include "__stdio.h"

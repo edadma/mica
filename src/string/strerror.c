@@ -1,4 +1,4 @@
-/* strerror: the message of the error number n (C99 §7.21.6.2, docs/libc.md § Errors): one for each
+/* strerror: the message of the error number n (C99 §7.21.6.2): one for each
    number of errno.h, in the host C library's words, and "Unknown error" for any other. */
 #include <errno.h>
 #include <string.h>

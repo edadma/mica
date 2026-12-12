@@ -1,4 +1,4 @@
-/* __yalibc_mem_open: what fmemopen and open_memstream share (POSIX.1-2024, docs/libc.md § Memory streams).
+/* __yalibc_mem_open: what fmemopen and open_memstream share (POSIX.1-2024).
    A memory stream is a slot of the stream table like any other, unbuffered, whose fd is -1 - its slot;
    the stream core reaches its file through __yalibc_write, __yalibc_read, __yalibc_lseek and __yalibc_close,
    and the first memory stream puts this member's four in their place. They serve a negative fd from

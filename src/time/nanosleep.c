@@ -1,5 +1,5 @@
-/* nanosleep: waits for the interval *rqtp, measured by CLOCK_MONOTONIC (POSIX.1-2024 nanosleep,
-   docs/libc.md § Clocks and sleeping), as clock_nanosleep does with no flags. Answers 0, or -1 with
+/* nanosleep: waits for the interval *rqtp, measured by CLOCK_MONOTONIC (POSIX.1-2024 nanosleep),
+as clock_nanosleep does with no flags. Answers 0, or -1 with
    errno EINVAL for tv_nsec outside [0, 1e9), a negative tv_sec or a target that cannot read the
    clock. Nothing interrupts it, so *rmtp is never written. */
 #include <errno.h>

@@ -1,4 +1,4 @@
-/* POSIX.1-2024's sys/stat.h, the part a port's system stubs serve: a
+/* POSIX.1-2024's sys/stat.h, the part a port's system stubs serve (README.md § Porting): a
    file's status, struct stat, as fstat, stat and lstat give it, the file types of a mode with Linux's
    values and their tests, and the permission bits, spelled as fcntl.h spells them so the two headers
    can be included together. time.h comes with it, for struct timespec and time_t, as POSIX allows.

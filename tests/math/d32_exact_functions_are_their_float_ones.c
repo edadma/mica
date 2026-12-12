@@ -1,4 +1,4 @@
-// With a binary32 `double` (`-mdouble=32`) the exact functions of math.h, the ones with integer results
+// With a binary32 `double` the exact functions of math.h, the ones with integer results
 // or pointer arguments compared directly, answer exactly what their float ones do.
 #include "test.h"
 #include "float_forms_prelude.h"

@@ -1,5 +1,5 @@
-/* __yalibc_expk: exp(hi + lo) as y · 2^n, y a pair in [0.98, 2.03], for |hi| at most 746 (docs/libc.md
-   § Transcendental functions). Tang's table method (ACM TOMS 15(2), 1989) with 32 entries: k is hi ·
+/* __yalibc_expk: exp(hi + lo) as y · 2^n, y a pair in [0.98, 2.03], for |hi| at most 746.
+Tang's table method (ACM TOMS 15(2), 1989) with 32 entries: k is hi ·
    32/log 2 rounded, and r = hi + lo - k · log 2/32 is found Cody–Waite style, log 2/32 split into L1,
    a multiple of 2^-42 whose product with any |k| below 2^16 is exact, and L2, the rest. Then
    e^(hi + lo) = 2^(k div 32) · 2^((k mod 32)/32) · e^r, the power from the table T as a pair, and

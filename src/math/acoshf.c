@@ -1,5 +1,5 @@
 /* acoshf (C99 §7.12.5.1, F.9.2.1): log(x + sqrt(x^2 - 1)) by __yalibc_log_rootf. acosh 1 is +0 and acosh
-   +∞ +∞; x < 1 is a NaN with EDOM (docs/libc.md § The float forms). */
+   +∞ +∞; x < 1 is a NaN with EDOM. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

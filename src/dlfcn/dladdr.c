@@ -1,4 +1,4 @@
-/* dladdr: the object and symbol an address lies in (POSIX.1-2024 dladdr, docs/libc.md § Databases and
+/* dladdr: the object and symbol an address lies in (POSIX.1-2024 dladdr, README.md § Databases and
    loading). The image keeps no symbol information, so no address is matched: 0, with *dlip left as it
    was and no message for dlerror. */
 #include <dlfcn.h>

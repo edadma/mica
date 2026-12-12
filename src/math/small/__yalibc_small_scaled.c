@@ -1,8 +1,7 @@
 /* __yalibc_small_scaled: y · 2^n rounded once into binary64. A normal result is y with n added to its
    exponent; past DBL_MAX it is an infinity with ERANGE; below DBL_MIN, y · 2^(n + 64), still normal and
    exact, times 2^-64 — the one multiplication rounds it once into the subnormals — with ERANGE when
-   the result is subnormal or zero and inexact: always when `inexact`, else when the scaling lost bits
-   (docs/libc.md § Range errors). */
+   the result is subnormal or zero and inexact: always when `inexact`, else when the scaling lost bits. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

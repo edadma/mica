@@ -1,8 +1,7 @@
 /* __yalibc_scaled: y · 2^n, the last step of a function whose result is y scaled — rounded once into
    binary64 and the subnormals by __yalibc_pack, with y's bits below a final sticky bit when the value is
    `inexact`, so a tiny result is then always ERANGE and a halfway one rounds away from the scaling's
-   tie; when not, ERANGE only if the scaling loses bits. Overflow gives an infinity and ERANGE
-   (docs/libc.md § Range errors). */
+   tie; when not, ERANGE only if the scaling loses bits. Overflow gives an infinity and ERANGE. */
 #include "__math.h"
 
 double __yalibc_scaled(double y, int n, int inexact)

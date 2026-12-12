@@ -2,7 +2,7 @@
    then t = tan r = r + r^3 T(r^2), T a minimax polynomial of degree 14 fitted for this library
    (relative error 2^-59.9 of the tangent), the reduction's remainder and the sum's rounding error kept
    for -1/t in an odd quadrant, which one correction step takes in. ±0 is ±0, a tiny x itself; ±∞
-   is a NaN with EDOM (docs/libc.md § The small math tier). */
+   is a NaN with EDOM. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

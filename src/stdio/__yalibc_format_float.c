@@ -1,5 +1,5 @@
-/* __yalibc_format_float: the printf family's floating conversions a A e E f F g G (C99 §7.19.6.1,
-   docs/libc.md § Floating conversions). __format calls it through __yalibc_float_hook, so only a program
+/* __yalibc_format_float: the printf family's floating conversions a A e E f F g G (C99 §7.19.6.1).
+__format calls it through __yalibc_float_hook, so only a program
    that may print a floating value links it.
 
    e, f and g are exact. A finite value is m · 2^e with m odd, and every digit of its decimal expansion
@@ -13,10 +13,10 @@
    many zeros as that place lies beyond them. a is written from the bits, rounded the same way. The two
    inner loops are __yalibc_halve12 and __yalibc_quadruple, members a port may supply in assembly.
 
-   Built for -mdouble=32 the argument is a binary32, read from its own bits into a 32-bit significand:
+   Built for a binary32 `double` the argument is a binary32, read from its own bits into a 32-bit significand:
    at most 112 significant digits (2^-149 times 2^23 - 1) and an integer at most 39, in the 128-byte
    area; a writes its 23 fraction bits and a zero as six hexadecimal digits, as a binary32 widened to a
-   double prints (docs/libc.md § The 32-bit double). */
+   double prints. */
 #include <stdarg.h>
 #include "__stdio.h"
 #include "__fp.h"

@@ -1,6 +1,6 @@
 // asctime writes C99 §7.23.3.1's format, a one-digit day after two spaces and a year of any width;
 // ctime is asctime of localtime, NULL where gmtime is. A field outside its range is written in full
-// and a day or month with no name as "???" (`docs/libc.md` § Time).
+// and a day or month with no name as "???".
 #include "test.h"
 #include "tm_prelude.h"
 static void at(struct tm t) { mktime(&t); ps(asctime(&t)); }

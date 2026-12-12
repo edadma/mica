@@ -1,5 +1,5 @@
-/* __yalibc_sinpi: |sin(π x)| as a pair for x not an integer, |x| below 2^52 (docs/libc.md
-   § Transcendental functions). x less the nearest even integer is exact, folded to t in [0, 1/2]
+/* __yalibc_sinpi: |sin(π x)| as a pair for x not an integer, |x| below 2^52.
+x less the nearest even integer is exact, folded to t in [0, 1/2]
    (sin π t is symmetric about 1/2), and π t or π (1/2 - t), a pair with π as one, goes to the sine or
    cosine kernel, whichever argument is at most π/4. */
 #include <math.h>

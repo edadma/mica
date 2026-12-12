@@ -1,5 +1,5 @@
 // With no root every open is EACCES, so neither function can tell a free name: both answer a null
-// pointer with that error (`docs/libc.md` § Temporary files).
+// pointer with that error.
 #include "test.h"
 #include <errno.h>
 int main(void) {

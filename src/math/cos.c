@@ -1,6 +1,5 @@
 /* cos (C99 §7.12.4.5, F.9.1.5): x reduced by __yalibc_rem_pio2 to r in [-π/4, π/4] and the quadrant q,
-   then ±cos r or ±sin r by the kernels. ±0 is 1; ±∞ is a NaN with EDOM (docs/libc.md
-   § Transcendental functions). */
+   then ±cos r or ±sin r by the kernels. ±0 is 1; ±∞ is a NaN with EDOM. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

@@ -1,6 +1,6 @@
 /* __yalibc_small_expk: e^(hi + lo) = (1 + result) · 2^n. n is hi / log 2 rounded, and r = hi - n log 2
    + lo with log 2 in two parts, the first of 42 bits so n times it, and hi less that, are exact; then
-   e^r - 1 by __yalibc_small_em1 (docs/libc.md § The small math tier). */
+   e^r - 1 by __yalibc_small_em1. */
 #include "__math.h"
 
 #define INVLN2 0x1.71547652b82fep+0

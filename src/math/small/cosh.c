@@ -1,6 +1,6 @@
 /* cosh, small tier (C99 §7.12.5.4, F.9.2.4): to 22, (e + 1/e)/2 with e = e^|x| from __yalibc_small_expk;
    beyond, e^|x|/2 scaled once, which overflows (ERANGE) past 710.4758600739440. ±0 and a tiny x are 1,
-   ±∞ +∞ (docs/libc.md § The small math tier). */
+   ±∞ +∞. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

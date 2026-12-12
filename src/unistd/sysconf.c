@@ -1,4 +1,4 @@
-/* sysconf: the value of a system limit or option by its _SC_ name (POSIX.1-2024 sysconf, docs/libc.md
+/* sysconf: the value of a system limit or option by its _SC_ name (POSIX.1-2024 sysconf, README.md
    § Configuration). A limit limits.h states answers its value there; a limit the system stubs cannot
    bound (ARG_MAX, CHILD_MAX, OPEN_MAX, the group and user buffers) or one whose least value is more
    than the one thread could use (TIMER_MAX, PTHREAD_THREADS_MAX) answers -1 with errno unchanged,

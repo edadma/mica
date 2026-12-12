@@ -1,6 +1,6 @@
 /* freopen: f closed — any failure ignored, its indicators cleared, a temporary file removed — and the
    file at path opened in its place as fopen opens it, so the same FILE pointer now reads or writes
-   that file (C99 §7.19.5.4, docs/libc.md § Streams). Answers f, or a null pointer with fopen's errno
+   that file (C99 §7.19.5.4). Answers f, or a null pointer with fopen's errno
    and f closed. A null path, which C99 makes a change of f's mode, is refused: no change of mode is
    provided, and f is answered as a null pointer with EINVAL and left as it was. */
 #include <errno.h>

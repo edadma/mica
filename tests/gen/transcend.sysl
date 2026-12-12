@@ -1,5 +1,5 @@
-// The oracle of `math.h`'s transcendental functions (`docs/libc.md` § Transcendental functions and § The
-// float forms): writes each program under `tests/transcend/` and its `.out`. Each program holds a
+// The oracle of `math.h`'s transcendental functions:
+//writes each program under `tests/transcend/` and its `.out`. Each program holds a
 // function to fixed vectors — its edges, its hard cases and a few sample points, each with its
 // expected result written in as bits: the correctly rounded value, computed once by a high-precision
 // reference, where the result is finite and nonzero, else the value C99 Annex F gives — the expected
@@ -1134,8 +1134,8 @@ val tv_atan2f = raw"""
     };
     """
 
-// The vectors of the float functions' own programs (`docs/libc.md` § The float
-// forms), one value per function, each C text: X holds the inputs (with Y for a function of two
+// The vectors of the float functions' own programs,
+//one value per function, each C text: X holds the inputs (with Y for a function of two
 // arguments), E every expected result as bits, K every expected errno (0, EDOM 1, ERANGE 2) times 16
 // plus the tolerance in ulps, 0 where the result is a float exactly or special, else 1. They were
 // computed once and written in: an expected result is the correctly rounded float of the exact value,
@@ -2234,7 +2234,7 @@ trn_error_and_gamma()
     trn_vectors(["erf", "erfc", "lgamma", "tgamma"], [tv_erf, tv_erfc, tv_lgamma, tv_tgamma], [tv_erff, tv_erfcf, tv_lgammaf, tv_tgammaf])
 
 // lgamma near its zeros below -2, where its value is far smaller than its argument: the error there is
-// absolute, under 2^-56 (docs/libc.md § Transcendental functions); the expected values are the
+// absolute, under 2^-56; the expected values are the
 // correctly rounded ones.
 trn_lgamma_near_its_zeros()
     trn_run([raw"""
@@ -2373,7 +2373,7 @@ trn_long_double_forms_and_errno()
 // the switch points between its methods and their neighbours, its tiny, overflow and underflow
 // thresholds, its hard cases, the arguments where an exhaustive run over every float found its largest
 // error, and a fixed sample; each expected result the correctly rounded float, the tolerance 1 ulp, or
-// 0 where the result is a float exactly (`docs/libc.md` § The float forms).
+// 0 where the result is a float exactly.
 trnf_vectors(names: []const string, data: []const string, two: bool = false)
     var programs: Buf[string] = buf()
 
@@ -2466,7 +2466,7 @@ trnf_exact_results()
         """])
 
 // lgammaf at the floats nearest its zeros below -2 and their neighbours, where its value is far smaller
-// than its argument: the error there is absolute, under 2^-28 (docs/libc.md § The float forms); each
+// than its argument: the error there is absolute, under 2^-28; each
 // expected value is the correctly rounded one.
 trnf_lgamma_near_its_zeros()
     trn_run([raw"""

@@ -1,5 +1,5 @@
-/* __yalibc_expf_k: e^(h + l) = (hi + lo) · 2^n, the float functions' exponential (docs/libc.md § The float
-   forms). Tang's method at an eighth: h + l = k · log 2/8 + r with k the nearest integer, log 2/8
+/* __yalibc_expf_k: e^(h + l) = (hi + lo) · 2^n, the float functions' exponential.
+Tang's method at an eighth: h + l = k · log 2/8 + r with k the nearest integer, log 2/8
    split as C1, of 12 bits so that k · C1 and h - k · C1 are exact, and C2; e^r - 1 = r + r^2 (1/2 +
    r (c3 + r c4)), fitted for this library by the Remez algorithm on |r| <= 0.0435 to 2^-32.3
    absolutely; and 2^(j/8) for j = k mod 8 from a table of pairs. hi is the table's entry and

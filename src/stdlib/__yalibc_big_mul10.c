@@ -1,7 +1,7 @@
-/* __yalibc_big_mul10: n = 10·n + d, d below 10, an inner loop of __yalibc_strtod's big-integer arithmetic
-   (docs/libc.md § strtod). n's bytes are the least significant first; each becomes 10b + the carry,
+/* __yalibc_big_mul10: n = 10·n + d, d below 10, an inner loop of __yalibc_strtod's big-integer arithmetic.
+   n's bytes are the least significant first; each becomes 10b + the carry,
    at most 2559, whose high byte is the next carry, and a carry out of the top is a new byte. A port
-   may supply its own member of this name (docs/libc.md § Porting); Bitty8's is assembly. */
+   may supply its own member of this name (README.md § Porting). */
 #include "__fp.h"
 
 void __yalibc_big_mul10(struct __yalibc_big *n, unsigned d)

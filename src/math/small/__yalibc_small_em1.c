@@ -1,6 +1,6 @@
 /* __yalibc_small_em1: e^r - 1 = r + r^2 P(r) for |r| <= 0.3474, P a minimax polynomial of degree 10
    fitted for this library, absolute error 2^-58.6 — so the result keeps its relative precision near 0,
-   as expm1 needs (docs/libc.md § The small math tier). */
+   as expm1 needs. */
 #include "__math.h"
 
 static const double P[11] = {

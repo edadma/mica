@@ -1,5 +1,5 @@
-/* fmemopen: a stream over the max_size bytes at buf (POSIX.1-2024 fmemopen, docs/libc.md § Memory
-   streams), opened as mode says — r reads, w writes, a appends, and a + anywhere after the first letter
+/* fmemopen: a stream over the max_size bytes at buf (POSIX.1-2024 fmemopen),
+opened as mode says — r reads, w writes, a appends, and a + anywhere after the first letter
    does both; a b changes nothing. Reads stop at the end of the contents, which is max_size for r and
    r+, 0 for w and w+, whose first byte is made a NUL, and for a and a+ the first NUL within max_size,
    or max_size when there is none, where the position starts too. A write that moves the end of the

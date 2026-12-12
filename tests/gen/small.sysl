@@ -1,5 +1,5 @@
-// The oracle of the small math tier (`math = small`, `-mmath=small`; Bitty8's `docs/libc.md` § The small
-// math tier): writes each program under `tests/small/`, its `.out`, and its `.build` naming
+// The oracle of the small math tier (`math = small`, the tier
+// `src/manifest` names): writes each program under `tests/small/`, its `.out`, and its `.build` naming
 // `math-small`, the library build it runs over. Each program holds a double transcendental function of
 // the tier to fixed vectors — the exact tier's own edges and hard cases, the tier's switch points and a
 // sample from a fixed seed, each with its expected result written in as bits, the correctly rounded
@@ -25,8 +25,8 @@ import sysl.fs.write_text
 // 2600 bits. tgamma's add the arguments where the tier's earlier tgamma erred most (to 4.16 ulps,
 // 0xC0040A9D2EFAF6F3) and where this one does (1.80, 0xC00FD2EDE4CF94F0), and a sample of each of its
 // ranges from a fixed seed, each from a reference of its own (Stirling's series past 40 with exact
-// Bernoulli numbers, and the recurrence down, to 80 digits). The tolerance is the contract's
-// (`docs/libc.md` § The small math tier): 2 ulps, 4 for erfc and lgamma, 0 where the value is exact or
+// Bernoulli numbers, and the recurrence down, to 80 digits). The tolerance is the contract's:
+//2 ulps, 4 for erfc and lgamma, 0 where the value is exact or
 // special; tgamma's contract is 2.5 ulps, and its tolerance 2 from the correctly rounded value, which a
 // result more than 2.5 ulps from the exact one cannot meet.
 

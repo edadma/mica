@@ -1,6 +1,5 @@
 /* __yalibc_asin_k: asin(s) - s = s^3 P(s^2) for s^2 = z <= 1/4, P a minimax polynomial of degree 12
-   (error under 2^-59 relative to s), shared by asin and acos (docs/libc.md § Transcendental
-   functions). */
+   (error under 2^-59 relative to s), shared by asin and acos. */
 #include "__math.h"
 
 static const double ASP[13] = {

@@ -1,6 +1,6 @@
 /* getdelim: the bytes of stream up to and including the first delimiter — (unsigned char)delimiter —
-   or to the end of the file, stored at *lineptr with a NUL after them (POSIX.1-2024 getdelim,
-   docs/libc.md § POSIX input and output). The buffer is taken from malloc when *lineptr is null,
+   or to the end of the file, stored at *lineptr with a NUL after them (POSIX.1-2024 getdelim).
+The buffer is taken from malloc when *lineptr is null,
    whatever *n says, and grown with realloc, by half again and 16 bytes, whenever the bytes and the NUL
    would not fit, never past SSIZE_MAX bytes and the NUL; *lineptr and *n follow it. Answers the
    bytes stored, the delimiter counted and the NUL not; or -1: at the end of the file before any byte, with *lineptr left as it was; on a failed read; or with

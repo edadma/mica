@@ -3,7 +3,7 @@
    times 2^(r/3) estimates cbrt z, and the estimate y is rounded to 8 bits so that y^3 is exact and so
    is the remainder z - y^3; with e = (z - y^3)/y^3, |e| < 2^-7, cbrt z = y (1 + e)^(1/3), whose binomial
    series to e^3 leaves under 2^-32. Then 2^q and the sign. A perfect cube is exact; ±0, ±∞ and NaN
-   are themselves (docs/libc.md § The float forms). */
+   are themselves. */
 #include <math.h>
 #include "__math.h"
 

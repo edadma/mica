@@ -2,7 +2,7 @@
    fitted for this library by the Remez algorithm to 2^-31.4 of the result; to 9.1, 1 - 2/(e^2|x| + 1)
    with e^2|x| a pair from __yalibc_expf_k and the quotient a pair (__yalibc_div_ff), summed with 1 exactly
    before the one rounding; beyond, ±1. ±0 and a tiny x are themselves, a subnormal one with ERANGE,
-   ±∞ ±1 (docs/libc.md § The float forms). */
+   ±∞ ±1. */
 #include <math.h>
 #include "__math.h"
 

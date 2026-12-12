@@ -1,7 +1,6 @@
 /* expf: e^x (C99 §7.12.6.1, F.9.3.1) by __yalibc_expf_k, the pair summed and scaled by 2^n, rounding
    once into the subnormals. e^±0 is 1, e^-∞ +0 and e^+∞ +∞ without an error; past log FLT_MAX the
-   result overflows and below the subnormals' half it is +0, each with ERANGE (docs/libc.md § The float
-   forms). */
+   result overflows and below the subnormals' half it is +0, each with ERANGE. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

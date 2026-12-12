@@ -2,8 +2,7 @@
    ever rounded alone. Up to tan(π/8) it is atan t with t = n/d; to tan(3π/8), π/4 + atan t with t =
    (n - d)/(n + d); beyond, π/2 + atan t with t = -d/n; so |t| <= tan(π/8) and atan t = t + t^3 T(t^2), T
    a minimax polynomial of degree 10 fitted for this library, relative error 2^-59.3 of the arctangent.
-   The constant is added last, its low part with the small terms (docs/libc.md § The small math
-   tier). */
+   The constant is added last, its low part with the small terms. */
 #include "__math.h"
 
 #define PIO2_HI 0x1.921fb54442d18p+0

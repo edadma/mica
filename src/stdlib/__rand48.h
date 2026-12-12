@@ -1,5 +1,5 @@
-/* The 48-bit generator the drand48 family shares (POSIX.1-2024 drand48, docs/libc.md § Pseudo-random
-   numbers): X(n+1) = (a X(n) + c) mod 2^48, each 48-bit value three unsigned shorts, the least
+/* The 48-bit generator the drand48 family shares (POSIX.1-2024 drand48):
+X(n+1) = (a X(n) + c) mod 2^48, each 48-bit value three unsigned shorts, the least
    significant first. */
 #ifndef __YALIBC_RAND48_INTERNAL_H
 #define __YALIBC_RAND48_INTERNAL_H

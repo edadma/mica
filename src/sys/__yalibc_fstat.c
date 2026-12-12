@@ -1,5 +1,5 @@
-/* __yalibc_fstat: the status of the file open at fd, the core's member of a port hook (docs/libc.md
-   § File status, § Porting): writes *st and answers 0, or answers an error number with *st untouched;
+/* __yalibc_fstat: the status of the file open at fd, the core's member of a port hook (README.md
+   § Porting): writes *st and answers 0, or answers an error number with *st untouched;
    errno is its own to change, fstat restoring it. A port whose system knows its files' status supplies
    its own member of this name, which then takes this one's place.
 

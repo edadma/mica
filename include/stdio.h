@@ -26,11 +26,11 @@ typedef long off_t;
 
 #define EOF (-1)
 
-/* BUFSIZ, FOPEN_MAX and FILENAME_MAX are the port's, written into this template
-   (README.md § Porting). */
+/* BUFSIZ, FOPEN_MAX and FILENAME_MAX are the port's, written in from its
+   values. */
 
 /* The size of the buffer setbuf is handed; by default C99's least (§7.19.2). The library's own
-   buffers are its stream_buffer. */
+   buffers are the port's __YALIBC_CONFIG_STREAM_BUFFER bytes. */
 #define BUFSIZ @BUFSIZ@
 
 /* Streams open at once, the three standard ones among them: by default the emulator's limit on
@@ -147,11 +147,15 @@ int vfscanf(FILE *stream, const char *format, __yalibc_va_list arg);
 int vscanf(const char *format, __yalibc_va_list arg);
 int vsscanf(const char *s, const char *format, __yalibc_va_list arg);
 
-/* POSIX.1-2024's functions of stdio.h that need no system. */
+/* POSIX.1-2024's dprintf and vdprintf, fprintf to a descriptor, and fseeko and ftello, fseek and
+   ftell with an off_t. */
 int dprintf(int fildes, const char *restrict format, ...);
 int vdprintf(int fildes, const char *restrict format, __yalibc_va_list arg);
 int fseeko(FILE *stream, off_t offset, int whence);
 off_t ftello(FILE *stream);
+
+/* POSIX.1-2024's functions of stdio.h that need no system: the memory streams,
+   getline and getdelim, and the asprintf family. */
 ssize_t getdelim(char **restrict lineptr, size_t *restrict n, int delimiter, FILE *restrict stream);
 ssize_t getline(char **restrict lineptr, size_t *restrict n, FILE *restrict stream);
 int asprintf(char **restrict ptr, const char *restrict format, ...);

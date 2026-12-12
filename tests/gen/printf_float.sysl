@@ -1,4 +1,4 @@
-// The oracle of the printf family's floating conversions (`docs/libc.md` § Floating conversions): writes
+// The oracle of the printf family's floating conversions: writes
 // each program under `tests/printf_float/` and its `.out`. Where C99 fixes the answer, the program's
 // expected output is what host clang's printf printed for it, captured once into the tables below:
 // that printf is correctly rounded (`pff_correctly_rounded_against_exact_digits` holds this one to
@@ -11,7 +11,7 @@ import sysl.buf.{Buf, buf}
 import sysl.fs.write_text
 
 // What host clang's C library printed for the programs below, each output's lines in order, captured
-// once (`docs/libc.md` § Testing) and written here.
+// once and written here.
 
 // `pff_conversions_flags_widths_and_precisions`: 13 lines.
 val pff_conversions_flags_widths_and_precisions_out = [
@@ -210,7 +210,7 @@ val pff_prelude = raw"""
 
 // `values` under `formats`, held to `want`, a line for each value, in programs of at most `per` values
 // each, so that each run's expansions fit a modest instruction budget (an extreme value's take about
-// 1.2 million instructions a conversion on Bitty8).
+// 1.2 million instructions a conversion on an 8-bit target).
 sweeps(values: []const string, formats: []const string, per: usize, want: []const string)
     if want.len != values.len then panic(s"${want.len} lines for ${values.len} values")
 

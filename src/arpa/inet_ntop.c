@@ -1,5 +1,5 @@
 /* inet_ntop: the address at src, in network byte order, written at dst as text with its NUL, when they
-   fit in size bytes (POSIX.1-2024 inet_ntop, docs/libc.md § Internet addresses). AF_INET is written
+   fit in size bytes (POSIX.1-2024 inet_ntop). AF_INET is written
    d.d.d.d in decimal. AF_INET6 is written as RFC 5952 recommends: each group in lowercase hexadecimal
    without leading zeros, the longest run of two or more zero groups — the first of the longest — as
    "::", and an IPv4-mapped address, ::ffff:0:0/96, as ::ffff:d.d.d.d. Answers dst, or NULL with errno

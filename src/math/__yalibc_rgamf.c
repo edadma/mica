@@ -2,8 +2,7 @@
    t P(t))) with γ and c2 its Taylor coefficients as pairs and P a polynomial of degree 7 fitted for
    this library by the Remez algorithm to 2^-31.7 of 1/Γ(1 + t). P's terms from t on are summed in
    float; the last four steps of Horner's rule — P's constant, c2, γ and the final t — are pairs, so the
-   result keeps its relative precision near t = 0 and its last bits at |t| = 1/2 (docs/libc.md § The
-   float forms). */
+   result keeps its relative precision near t = 0 and its last bits at |t| = 1/2. */
 #include "__math.h"
 
 /* P's coefficients from t^7 down to t, then P(0), c2 and γ as pairs. */

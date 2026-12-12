@@ -1,8 +1,8 @@
-/* What the library's floating-point members share (docs/libc.md § Floating point). A double is
-   binary64 and a float binary32 (docs/abi.md § Data types); each is handled here as its bits. Built
-   for -mdouble=32 (__SIZEOF_DOUBLE__ 4) the library has no binary64 at all: every member that would
+/* What the library's floating-point members share. A double is
+   binary64 and a float binary32; each is handled here as its bits. Built
+   for a binary32 `double` (__SIZEOF_DOUBLE__ 4) the library has no binary64 at all: every member that would
    read a double's bits as binary64's is left out, and the decimal conversions read and write
-   binary32 alone (docs/libc.md § The 32-bit double). */
+   binary32 alone. */
 #ifndef __YALIBC_FP_INTERNAL_H
 #define __YALIBC_FP_INTERNAL_H
 
@@ -50,7 +50,7 @@ union __yalibc_fbits {
 /* The value q · 2^e, made negative when neg, rounded once to the nearest binary64 (binary32 when
    single), ties to even, into the subnormals, and answered as its bits (a float's in the low 32).
    errno is ERANGE when the result overflows to an infinity, or when it is subnormal or zero and not
-   exact (docs/libc.md § Range errors). q is 0 for a zero. */
+   exact. q is 0 for a zero. */
 unsigned long long __yalibc_pack(unsigned long long q, int e, int neg, int single);
 
 /* The magnitude of a finite nonzero double with bits u as m · 2^e, m with bit 52 set: subnormals are
@@ -58,11 +58,11 @@ unsigned long long __yalibc_pack(unsigned long long q, int e, int neg, int singl
 unsigned long long __yalibc_unpack(unsigned long long u, int *e);
 
 /* The shared work area of the decimal conversions: printf's digits and strtod's big integers, never
-   wanted at once (docs/libc.md § Floating conversions, § strtod), and where in it printf's base-10000
+   wanted at once, and where in it printf's base-10000
    limbs lie, past any integer's digits. A binary64 has at most 767 significant digits and strtod's two
-   integers 392 bytes each. With a binary32 double (-mdouble=32) every format the library reads or
+   integers 392 bytes each. With a binary32 `double` every format the library reads or
    writes is binary32: at most 112 significant digits and twelve in hand, the limbs (ten at most) past
-   an integer's 39 digits, and two integers of at most 57 bytes (docs/libc.md § The 32-bit double). */
+   an integer's 39 digits, and two integers of at most 57 bytes. */
 #if __SIZEOF_DOUBLE__ == 4
 #define __YALIBC_FPWORK 128
 #define __YALIBC_LIMBS 64
@@ -74,7 +74,7 @@ extern unsigned char __yalibc_fpwork[__YALIBC_FPWORK];
 
 /* A decimal expansion in progress (__yalibc_format_float), and the integer it may start as. Pointers and
    shorts only, so the fields lie at the same offsets whatever the width of int, as a port's assembly
-   __yalibc_halve12 and __yalibc_quadruple read them (docs/libc.md § Porting): the digits at[0..n), one a
+   __yalibc_halve12 and __yalibc_quadruple read them (README.md § Porting): the digits at[0..n), one a
    byte, of the value 0.d0 d1 d2 … × 10^point, and an integer in base-10000 limbs limb[0..limbs), the
    lowest first. */
 struct __yalibc_dec {

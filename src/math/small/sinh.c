@@ -1,7 +1,7 @@
 /* sinh, small tier (C99 §7.12.5.5, F.9.2.5): for |x| < 1, x + x^3 S(x^2), S a minimax polynomial of
    degree 6 fitted for this library (relative error 2^-61.2); to 22, (e - 1/e)/2 with e = e^|x| from
    __yalibc_small_expk; beyond, e^|x|/2 scaled once, which overflows (ERANGE) past 710.4758600739440.
-   ±0, ±∞ and a tiny x are themselves (docs/libc.md § The small math tier). */
+   ±0, ±∞ and a tiny x are themselves. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

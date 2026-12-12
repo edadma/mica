@@ -3,8 +3,7 @@
    a^2 + b^2 is then formed as a pair from exact products, its square root r corrected once by the
    remainder, and the sum scaled back and rounded once — exact when the remainder is 0. When b is
    below a by more than 2^30 the answer is a + b. hypotf(±∞, y) is +∞ even for a NaN y, hypotf(x, ±0)
-   is |x|; overflow sets ERANGE, and underflow when the result is inexact (docs/libc.md § The float
-   forms). */
+   is |x|; overflow sets ERANGE, and underflow when the result is inexact. */
 #include <math.h>
 #include "__math.h"
 

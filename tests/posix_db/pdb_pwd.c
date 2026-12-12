@@ -1,5 +1,5 @@
 // pwd.h (POSIX.1-2024 getpwnam, getpwuid, getpwnam_r, getpwuid_r, getpwent, setpwent, endpwent;
-// docs/libc.md § Databases and loading), over a user database that is empty. getpwnam and getpwuid
+// README.md § Databases and loading), over a user database that is empty. getpwnam and getpwuid
 // answer a null pointer with errno as it was (7) — for "root" and uid 0 too, for the empty name and
 // for the largest uid; the _r forms answer 0 with *result made null (it held the structure's address
 // before), errno as it was, the structure and the buffer left as given, and do so with a buffer of

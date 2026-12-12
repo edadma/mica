@@ -1,5 +1,5 @@
 /* __yalibc_pathconf: the value of a pathname variable by its _PC_ name, which pathconf and fpathconf
-   share (POSIX.1-2024 fpathconf, docs/libc.md § Configuration). Every file has the same values:
+   share (POSIX.1-2024 fpathconf, README.md § Configuration). Every file has the same values:
    limits.h's for a limit, unistd.h's for an option that holds for every file, -1 for one that holds
    for none and for the transfer sizes and allocation granule, which nothing here bounds. Answers -2
    for a name of no variable, a value no variable has. */

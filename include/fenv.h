@@ -1,5 +1,5 @@
 /* Floating-point environment (C17 §7.6, README.md § fenv.h). yalibc's floating arithmetic is a
-   port's own (Bitty8's is software in its runtime) and records no exception flag and knows one
+   port's own (software in a runtime, or the processor's) and records no exception flag and knows one
    rounding direction, to nearest, so this header names exactly that: FE_TONEAREST and no exception
    macro, since §7.6p6 defines each FE_ exception only where these functions support it, and
    FE_ALL_EXCEPT is therefore 0. The environment is that one state; FE_DFL_ENV points at it. Each

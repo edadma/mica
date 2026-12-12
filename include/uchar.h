@@ -1,10 +1,10 @@
-/* Unicode utilities (C11 §7.28, docs/libc.md § Unicode characters). char16_t is uint_least16_t and
+/* Unicode utilities (C11 §7.28). char16_t is uint_least16_t and
    char32_t uint_least32_t (§7.28p2), written here as stdint.h writes those two, so that this header
    declares no name of stdint.h's. A char16_t string is UTF-16 and a char32_t one UTF-32. The "C"
    locale's multibyte encoding is wchar.h's: UTF-8 of one to three bytes, U+0000 to U+FFFF but the
    surrogates, so a character mbrtoc16 reads is always one char16_t and (size_t)-3 is never its answer,
    and a char32_t past U+FFFF, or a surrogate pair given to c16rtomb, has no multibyte character: an
-   encoding error. mbstate_t is wchar.h's. Each function is its own member of libc.b8a. */
+   encoding error. mbstate_t is wchar.h's. Each function is its own member of the library. */
 #ifndef _UCHAR_H
 #define _UCHAR_H
 

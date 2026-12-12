@@ -2,7 +2,7 @@
    finite and nonzero. The sum y is rounded to a float first; when the value stands for something
    else (`inexact`), a bit just beyond y's last is put in on the side the pair's remainder lies, or
    above when it is 0, so a result in the subnormals rounds as the value would, nearly always, and
-   sets ERANGE whatever the rounding drops (docs/libc.md § Range errors). */
+   sets ERANGE whatever the rounding drops. */
 #include "__math.h"
 
 float __yalibc_scaledf(float hi, float lo, int n, int inexact)

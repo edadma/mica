@@ -1,4 +1,4 @@
-// With a binary32 `double` (`-mdouble=32`) every `double` and `long double` transcendental function of
+// With a binary32 `double` every `double` and `long double` transcendental function of
 // math.h answers exactly what its float one does, bit for bit and errno alike, at ordinary arguments and
 // at edges: each is the `f` member under a second name.
 #include "test.h"

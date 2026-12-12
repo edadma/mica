@@ -1,5 +1,5 @@
 /* strtof: the float that s spells (C99 §7.20.1.3), rounded once from the decimal itself — never
-   through a double, which would round twice — by __yalibc_strtod (docs/libc.md § strtod). */
+   through a double, which would round twice — by __yalibc_strtod. */
 #include <stdlib.h>
 #include "__fp.h"
 

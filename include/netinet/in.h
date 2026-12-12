@@ -99,7 +99,7 @@ int __yalibc_in6_is(const struct in6_addr *a, int what);
 #define IN6_IS_ADDR_MC_ORGLOCAL(a) __yalibc_in6_is(a, __YALIBC_IN6_MC_ORGLOCAL)
 #define IN6_IS_ADDR_MC_GLOBAL(a) __yalibc_in6_is(a, __YALIBC_IN6_MC_GLOBAL)
 
-/* Host to network byte order and back: the network's is most significant first. */
+/* Host to network byte order and back: the network's is most significant first, the target's least. */
 uint32_t htonl(uint32_t hostlong);
 uint16_t htons(uint16_t hostshort);
 uint32_t ntohl(uint32_t netlong);

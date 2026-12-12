@@ -1,5 +1,5 @@
 /* __yalibc_logk: log(z) as a pair, where hi + lo = z · 2^m and z lies in [0.75, 1.5), for a finite
-   hi > 0 (docs/libc.md § Transcendental functions). Tang's table method (ACM TOMS 16(4), 1990): z's
+   hi > 0. Tang's table method (ACM TOMS 16(4), 1990): z's
    nearest point 1 + i/64 chooses c, a reciprocal of it with 13 bits (c = 1 for i = 0, so z near 1 loses
    nothing), and u = z c - 1 is exact as a pair, z being split so both products are exact. Then
    log z = -log c + log(1 + u) with |u| <= 0.0104: -log c from the table as a multiple of 2^-42 and the
