@@ -2,7 +2,7 @@
    file's status, struct stat, as fstat, stat and lstat give it, the file types of a mode with Linux's
    values and their tests, and the permission bits, spelled as fcntl.h spells them so the two headers
    can be included together. time.h comes with it, for struct timespec and time_t, as POSIX allows.
-   chmod, fchmod, mkdir, mkfifo, mknod, umask, futimens, utimensat and the *at forms are not declared:
+   chmod, fchmod, mkdir, mkfifo, mknod, futimens, utimensat and the *at forms are not declared:
    no stub serves them. */
 #ifndef _SYS_STAT_H
 #define _SYS_STAT_H
@@ -131,5 +131,9 @@ struct stat {
 int fstat(int fildes, struct stat *buf);
 int stat(const char *restrict path, struct stat *restrict buf);
 int lstat(const char *restrict path, struct stat *restrict buf);
+
+/* The file mode creation mask, which the library keeps itself: open and creat take its bits off the
+   mode of a file they create (docs/libc.md § Descriptors). */
+mode_t umask(mode_t cmask);
 
 #endif

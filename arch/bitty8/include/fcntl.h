@@ -1,4 +1,5 @@
-/* POSIX.1-2024's fcntl.h (docs/libc.md § Descriptors): open and creat over the _open stub, every
+/* POSIX.1-2024's fcntl.h (docs/libc.md § Descriptors): open, creat and openat over the _open stub,
+   fcntl, posix_fadvise and posix_fallocate, every
    constant and type the page names, and the permission bits of a file's mode. The O_ flags the _open
    stub honours are spelled as sys/b8stubs.h spells them, so the two headers can be included together;
    the rest take bits above them, each its own. */
@@ -115,8 +116,8 @@ struct f_owner_ex {
 #define SEEK_END 2
 
 /* The permission bits of a mode: read, write and search for the owner, the group and others, as
-   sys/stat.h has them. The open service gives a file it creates these (mode & 0777), narrowed by the
-   host's umask; it gives no file the set-ID and sticky bits after them. */
+   sys/stat.h has them. The open service gives a file it creates these (mode & 0777, less the bits of
+   the library's umask), narrowed by the host's umask; it gives no file the set-ID and sticky bits after them. */
 #define S_IRWXU 0700
 #define S_IRUSR 0400
 #define S_IWUSR 0200
@@ -135,5 +136,9 @@ struct f_owner_ex {
 
 int open(const char *path, int oflag, ...);
 int creat(const char *path, mode_t mode);
+int fcntl(int fildes, int cmd, ...);
+int openat(int fd, const char *path, int oflag, ...);
+int posix_fadvise(int fd, off_t offset, off_t len, int advice);
+int posix_fallocate(int fd, off_t offset, off_t len);
 
 #endif

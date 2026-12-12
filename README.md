@@ -12,7 +12,9 @@ OS-free parts of `netinet/in.h` and `sys/socket.h`, `libgen.h`, `search.h`, `fnm
 and the POSIX functions over a port's system stubs: `unistd.h`'s `read`, `write`, `close`, `lseek`,
 `isatty`, `unlink`, `_exit` and `sleep`, `fcntl.h`'s `open` and `creat`, `stdio.h`'s `fileno` and
 `fdopen`, `time.h`'s clocks and sleeps (`clock_gettime`, `clock_getres`, `clock_nanosleep`,
-`nanosleep`, C17's `timespec_get`), and `sys/stat.h`'s `fstat`, `stat` and `lstat` — written as a portable core and a port for each target. It is the C library of the
+`nanosleep`, C17's `timespec_get`), `sys/stat.h`'s `fstat`, `stat` and `lstat`, and the rest of the
+descriptor functions (`dup`, `pipe`, `fcntl`, `openat`, `pread`, `readv` of `sys/uio.h`, `fsync`,
+`lockf`, `umask`, `dprintf` and the others; § Porting) — written as a portable core and a port for each target. It is the C library of the
 [Bitty8](https://github.com/sysl-lang/bitty8) toolchain, which carries it as a submodule at `libc/`
 and builds it as `libc.b8a`; Bitty8's `docs/libc.md` describes it as Bitty8 builds it, and its
 § Porting is the full account of what follows. Below, `docs/…`, `cc/…` and `libccheck/…` are paths
@@ -227,6 +229,21 @@ place:
   regular file whose size is the offset of its end, the offset set back where it was — and gives
   fixed values for what they cannot (times 0, `st_nlink` 1, ids 0, mode 0644 for a file); a port
   whose system keeps its files' status supplies its own. A program may define its own too.
+- **The rest of the descriptor functions** (POSIX.1-2024; Bitty8's `docs/libc.md` § Descriptors has
+  each one's answers). The core's are C over the stubs above and need no more of a port: `pread`,
+  `pwrite`, `readv`, `writev` (`sys/uio.h`), `posix_close`, `posix_fallocate`, `openat`, `dprintf`,
+  `vdprintf`, `fseeko`, `ftello`; `umask`, whose mask the library keeps (`__yalibc_umask`) and `open`,
+  `openat` and `creat` take off a new file's mode; and `open`'s flags past the stub's, which it
+  serves itself (`O_DIRECTORY` failing with ENOTDIR). Those with nothing to do where one process
+  has every file to itself answer 0: `fsync`, `fdatasync`, `sync`, `lockf`, `posix_fadvise`, and
+  `fcntl`'s lock and owner commands. Those the stubs cannot serve fail with ENOSYS after their own
+  checks: `dup`, `dup2` (but for a descriptor onto itself), `dup3`, `pipe`, `pipe2`, `ftruncate`,
+  `truncate`, and `fcntl`'s `F_DUPFD`, `F_GETFD`, `F_SETFD`, `F_GETFL` and `F_SETFL` commands. A port
+  whose system has descriptor flags, duplication, pipes or truncation replaces these by name, and
+  replaces together what shares state: {`dup`, `dup2`, `dup3`, `fcntl`, `pipe`, `pipe2`, and `open`
+  with `openat` where `O_CLOEXEC` and `O_NONBLOCK` are to mean something}; {`ftruncate`, `truncate`};
+  {`fsync`, `fdatasync`, `sync`}; {`lockf` with `fcntl`'s lock commands}. `__yalibc_fd_open(fd)`, 0
+  or -1 with EBADF, is how the core's ask whether a descriptor is open (of `_isatty`).
 - **The inner loops** `__yalibc_halve12`, `__yalibc_quadruple` (printf's) and `__yalibc_big_mul10`,
   `__yalibc_big_mul125`, `__yalibc_big_sub`, `__yalibc_big_half` (strtod's), over the structs of
   `src/internal/__fp.h`.
@@ -319,7 +336,9 @@ the comparison of matches they share), `unistd.h`'s `getopt`, `read`, `write`, `
 `isatty`, `unlink` and `sleep`, `fcntl.h` with `open` and `creat`, `stdio.h`'s `fileno` and
 `fdopen`, and `time.h`'s `gmtime_r`, `localtime_r`, `strptime`, C23's `timegm`, the clocks and
 sleeps with their wait, `__yalibc_wait_until`, C17's `timespec_get`, and `sys/stat.h` with `fstat`,
-`stat`, `lstat` and the status they share, `__yalibc_fstat`. Nothing is taken from PDCLib or
+`stat`, `lstat` and the status they share, `__yalibc_fstat`, and the rest of the descriptor
+functions (`dup` … `lockf`, `fcntl`, `openat`, `posix_fadvise`, `posix_fallocate`, `umask`, `readv`,
+`writev`, `dprintf`, `vdprintf`, `fseeko`, `ftello`). Nothing is taken from PDCLib or
 any other library.
 
 C11's additions are yalibc's own, written from C11 (N1570) and C17's defect resolutions alone:

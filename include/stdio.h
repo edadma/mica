@@ -148,6 +148,10 @@ int vsscanf(const char *s, const char *format, __yalibc_va_list arg);
 
 /* POSIX.1-2024's functions of stdio.h that need no system (docs/libc.md § Memory streams, § POSIX
    input and output). */
+int dprintf(int fildes, const char *restrict format, ...);
+int vdprintf(int fildes, const char *restrict format, __yalibc_va_list arg);
+int fseeko(FILE *stream, off_t offset, int whence);
+off_t ftello(FILE *stream);
 ssize_t getdelim(char **restrict lineptr, size_t *restrict n, int delimiter, FILE *restrict stream);
 ssize_t getline(char **restrict lineptr, size_t *restrict n, FILE *restrict stream);
 int asprintf(char **restrict ptr, const char *restrict format, ...);
