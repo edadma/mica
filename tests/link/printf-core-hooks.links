@@ -1,0 +1,15 @@
+# The core's hooks bring the floating formatter and the wide one, and the wide one the two
+# conversions it calls, mbrtowc and wcrtomb; the wide formatter's own build, scanf, strtod, math,
+# the locale and the signals are still none of the program's.
+with src/stdio/__yalibc_float_hook.c
+with src/stdio/__yalibc_format_float.c
+with src/stdio/__yalibc_wide_hook.c
+with src/stdio/__yalibc_format_wide.c
+without __yalibc_wformat.c
+without src/stdio/__yalibc_scan.c
+without src/stdio/__yalibc_scan_float.c
+without src/stdlib/__yalibc_strtod.c
+without src/math/
+without src/wctype/
+without src/locale/
+without src/signal/

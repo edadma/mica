@@ -682,9 +682,10 @@ its own where the test gives files — and compares what it writes on stdout and
 exits with and the files it leaves against the files beside it. The expectations of the sweeps and
 vectors are computed by the oracles in `tests/gen/` and committed, so a port needs no sysl to run
 them. The configurations are the target's: `int` 16 or 32 bits, `double` binary64 or binary32, plain
-`char` signed or not, and the `portable` and `math-small` builds where a test asks for them. What a
-port's toolchain alone can see — sizes, the members a program links, the library's text, what the
-compiler emits — stays in the port's suite.
+`char` signed or not, and the `portable` and `math-small` builds where a test asks for them. Which
+members a program links, and that each function is a member of its own, the programs of
+`tests/link/` state (`tests/README.md`'s `.links`). What a port's toolchain alone can see — sizes,
+the library's text, what the compiler emits — stays in the port's suite.
 
 yalibc's own runner, `tests/run.sysl`, builds over `tests/host/port/` with the toolchain whose words
 are in `tests/host/toolchain`, and leaves out the programs `tests/host/skip` lists;
