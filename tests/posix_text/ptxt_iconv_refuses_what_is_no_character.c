@@ -6,6 +6,7 @@
 // a null *inbuf answering 0, names of no codeset refused with EINVAL, and a descriptor that is none
 // refused with EBADF (9) (POSIX.1-2024 iconv, iconv_open, iconv_close).
 #include "test.h"
+#include "text_prelude.h"
 #include "posix_prelude.h"
 #include <iconv.h>
 static void bad(const char *from, const char *in, size_t n) {

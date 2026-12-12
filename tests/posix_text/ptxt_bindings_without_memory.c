@@ -2,6 +2,7 @@
 // ENOMEM and bind nothing: the directory asked for afterwards is the default one and the codeset none
 // (POSIX.1-2024 bindtextdomain, bind_textdomain_codeset).
 #include "test.h"
+#include "text_prelude.h"
 #include "posix_prelude.h"
 #include <libintl.h>
 int main(void) {

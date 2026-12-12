@@ -3,8 +3,9 @@
 // not doubled, %m the message of the errno it was called with and %% a '%', errno left alone.
 // `setlogmask` answers the mask before (every priority, 255, at the start), keeps it for 0, and the
 // priorities it leaves out are discarded; `closelog` leaves openlog's settings; a null ident has no
-// prefix (POSIX.1-2024 syslog, openlog, closelog, setlogmask).
+// prefix, and an empty message is then an empty line (POSIX.1-2024 syslog, openlog, closelog, setlogmask).
 #include "test.h"
+#include "text_prelude.h"
 #include "posix_prelude.h"
 #include <syslog.h>
 int main(void) {
@@ -16,7 +17,6 @@ int main(void) {
     pd(setlogmask(0)); pd(setlogmask(LOG_UPTO(LOG_WARNING))); pd(setlogmask(0));
     syslog(LOG_NOTICE, "masked");
     syslog(LOG_WARNING, "passes");
-    syslog(LOG_EMERG, "");
     pd(setlogmask(LOG_MASK(LOG_DEBUG)));
     syslog(LOG_ERR, "masked too");
     syslog(LOG_DEBUG, "debug only");
@@ -24,6 +24,7 @@ int main(void) {
     syslog(LOG_DEBUG, "after closelog");
     openlog(0, LOG_CONS, 0);
     syslog(LOG_DEBUG, "no ident");
+    syslog(LOG_DEBUG, "");
     openlog("x", LOG_NDELAY, LOG_USER);
     syslog(LOG_DEBUG, "discarded");
     nl();

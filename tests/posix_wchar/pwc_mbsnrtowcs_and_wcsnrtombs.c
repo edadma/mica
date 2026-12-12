@@ -4,6 +4,7 @@
 // characters: the whole, a count short of the null one, len too small for the next character, a null
 // dst, nwc 0 and a surrogate (POSIX.1-2024 mbsnrtowcs, wcsnrtombs).
 #include "test.h"
+#include "text_prelude.h"
 #include "posix_prelude.h"
 #include <wchar.h>
 static wchar_t w[6];
@@ -27,9 +28,9 @@ int main(void) {
     p = in; pd(mbsnrtowcs(w, &p, 0, 6, &st)); pd(p - in); nl();
     base = p = "a\xffz"; errno = 0; pd(mbsnrtowcs(w, &p, 3, 6, &st) == (size_t)-1); pd(p - base); pd(errno == EILSEQ); nl();
     memset(&st, 0, sizeof st);
-    q = ws; memset(out, 'x', 8); pd(wcsnrtombs(out, &q, 4, 8, &st)); pd(q == 0); pm(out, 8);
-    q = ws; memset(out, 'x', 8); pd(wcsnrtombs(out, &q, 2, 8, &st)); pd(q - ws); pm(out, 4);
-    q = ws; memset(out, 'x', 8); pd(wcsnrtombs(out, &q, 4, 4, &st)); pd(q - ws); pm(out, 4);
+    q = ws; memset(out, 'x', 8); pd(wcsnrtombs(out, &q, 4, 8, &st)); pd(q == 0); pb(out, 8);
+    q = ws; memset(out, 'x', 8); pd(wcsnrtombs(out, &q, 2, 8, &st)); pd(q - ws); pb(out, 4);
+    q = ws; memset(out, 'x', 8); pd(wcsnrtombs(out, &q, 4, 4, &st)); pd(q - ws); pb(out, 4);
     q = ws; pd(wcsnrtombs(0, &q, 4, 0, &st)); pd(q - ws); pd(wcsnrtombs(0, &q, 1, 0, &st)); nl();
     q = ws; pd(wcsnrtombs(out, &q, 0, 8, &st)); pd(q - ws); nl();
     q = bad; errno = 0; pd(wcsnrtombs(out, &q, 3, 8, &st) == (size_t)-1); pd(q - bad); pd(errno == EILSEQ); nl();

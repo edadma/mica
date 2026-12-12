@@ -3,6 +3,7 @@
 // for the null wide character, 1 for a printable one and -1 for any other; `wcswidth` adds up at most
 // n of them and answers -1 where one is not printable (POSIX.1-2024 wcscasecmp, wcwidth, wcswidth).
 #include "test.h"
+#include "text_prelude.h"
 #include <wchar.h>
 int main(void) {
     sg(wcscasecmp(L"Hello", L"hELLO")); sg(wcscasecmp(L"abc", L"ABD")); sg(wcscasecmp(L"ABD", L"abc"));

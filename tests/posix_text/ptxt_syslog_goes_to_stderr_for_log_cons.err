@@ -2,7 +2,7 @@ prog: value 42 and text
 prog: ends with newline
 prog: open: No such file or directory (100%)
 prog: passes
-prog:
 prog: debug only
 prog: after closelog
 no ident
+

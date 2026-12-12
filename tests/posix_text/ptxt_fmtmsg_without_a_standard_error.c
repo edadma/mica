@@ -2,6 +2,7 @@
 // MM_PRINT, and MM_NOTOK (-1) where the console, which is never there, was asked for too
 // (POSIX.1-2024 fmtmsg).
 #include "test.h"
+#include "text_prelude.h"
 #include "posix_prelude.h"
 #include <fmtmsg.h>
 #include <unistd.h>

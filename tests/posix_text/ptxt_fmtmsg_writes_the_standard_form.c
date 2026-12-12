@@ -5,6 +5,7 @@
 // message is written and the answer is still MM_NOCON. MSGVERB chooses the components, and chooses
 // them all when it is empty or holds a word that is no keyword (POSIX.1-2024 fmtmsg).
 #include "test.h"
+#include "text_prelude.h"
 #include "posix_prelude.h"
 #include <fmtmsg.h>
 static int all(void) { return fmtmsg(MM_PRINT, "l", MM_ERROR, "t", "a", "g"); }

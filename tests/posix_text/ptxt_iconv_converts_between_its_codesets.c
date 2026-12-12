@@ -4,6 +4,7 @@
 // it was converted; no room is E2BIG (7); input ending within a character is EINVAL (22)
 // (POSIX.1-2024 iconv).
 #include "test.h"
+#include "text_prelude.h"
 #include "posix_prelude.h"
 #include <iconv.h>
 static void conv(const char *to, const char *from, const char *in, size_t n, size_t room) {
@@ -12,7 +13,7 @@ static void conv(const char *to, const char *from, const char *in, size_t n, siz
     size_t il = n, ol = room, r;
     iconv_t cd = iconv_open(to, from);
     errno = 0; r = iconv(cd, &ip, &il, &op, &ol);
-    pd(r == (size_t)-1 ? -1 : (int)r); pd(errno); pd(il); pd(ol); pm(out, room - ol);
+    pd(r == (size_t)-1 ? -1 : (int)r); pd(errno); pd(il); pd(ol); pb(out, room - ol);
     iconv_close(cd);
 }
 int main(void) {

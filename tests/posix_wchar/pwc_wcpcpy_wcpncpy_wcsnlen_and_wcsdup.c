@@ -3,6 +3,7 @@
 // the empty source); `wcsnlen` stops at maxlen; `wcsdup` copies into memory of its own
 // (POSIX.1-2024 wcpcpy, wcpncpy, wcsnlen, wcsdup).
 #include "test.h"
+#include "text_prelude.h"
 #include <wchar.h>
 static void pw(const wchar_t *s, uint16_t n) { uint16_t i; for (i = 0; i < n; i++) pu(s[i]); nl(); }
 int main(void) {

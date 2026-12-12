@@ -5,6 +5,7 @@
 // string, or the answer and errno: E2BIG (7) where the result and its NUL exceed maxsize, EINVAL (22)
 // for a conversion that is none (POSIX.1-2024 strfmon).
 #include "test.h"
+#include "text_prelude.h"
 #include "posix_prelude.h"
 #include <monetary.h>
 static char b[32];

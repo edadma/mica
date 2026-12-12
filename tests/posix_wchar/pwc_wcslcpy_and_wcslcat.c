@@ -4,6 +4,7 @@
 // that fits, exactly fits and is over, the empty one, and sizes 0, 1 and dst's own length
 // (POSIX.1-2024 wcslcpy, wcslcat).
 #include "test.h"
+#include "text_prelude.h"
 #include <wchar.h>
 static wchar_t b[6];
 static void pw(uint16_t n) { uint16_t i; for (i = 0; i < n; i++) pu(b[i]); nl(); }
