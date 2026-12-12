@@ -1,5 +1,5 @@
 /* erand48: the X at xsubi stepped once; answers 2^-48 X, a double in [0.0, 1.0) (POSIX.1-2024
-   erand48). Where double has fewer than 48 bits of mantissa (-mdouble=32) the value is X's top
+   erand48). Where double has fewer than 48 bits of mantissa (a binary32 `double`) the value is X's top
    DBL_MANT_DIG bits over 2^DBL_MANT_DIG, so that it never rounds up to 1.0. */
 #include <float.h>
 #include <stdlib.h>

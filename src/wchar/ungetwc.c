@@ -1,5 +1,5 @@
 /* ungetwc: c pushed back onto f to be the next wide character fgetwc reads, the end-of-file indicator
-   cleared (C99 §7.24.3.10, docs/libc.md § Streams). One wide character is pushed back at a time, kept
+   cleared (C99 §7.24.3.10). One wide character is pushed back at a time, kept
    in f's conversion state, which it leaves initial: answers c, or WEOF — nothing pushed, f unchanged —
    when c is WEOF, and when a character already waits, f cannot read or is byte-oriented. */
 #include "__stdio.h"

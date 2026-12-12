@@ -6,7 +6,7 @@
    "UTC". %Y, %G and %C write a year before 0 with its sign; %y and %g the last two digits of its
    magnitude. A conversion C99 does not define is written as it stands.
 
-   Compiled again with __YALIBC_WIDE_BUILD defined, it is wcsftime (C99 §7.24.5.1, docs/libc.md
+   Compiled again with __YALIBC_WIDE_BUILD defined, it is wcsftime (C99 §7.24.5.1, README.md
    § Porting): the format and the array are wide characters, the format's copied as they are, and
    every character a conversion writes is ASCII. */
 #include "__time.h"

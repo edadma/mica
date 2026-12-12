@@ -1,4 +1,4 @@
-/* realloc: the object at p resized to n bytes (C99 §7.20.3.4, docs/libc.md § Memory allocation).
+/* realloc: the object at p resized to n bytes (C99 §7.20.3.4).
    It shrinks in place, grows in place over the free blocks after it, and otherwise moves, copying
    what fits. realloc(NULL, n) is malloc(n); realloc(p, 0) keeps p with no room. On failure it
    answers NULL with errno ENOMEM and p is untouched. */

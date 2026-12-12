@@ -1,5 +1,5 @@
-/* write: up to nbyte bytes of buf to the file open at fd, through the _write stub (POSIX.1-2024 write,
-   docs/libc.md § Descriptors). Answers the bytes written, 0 for a count of 0 on an fd open for
+/* write: up to nbyte bytes of buf to the file open at fd, through the _write stub (POSIX.1-2024 write).
+Answers the bytes written, 0 for a count of 0 on an fd open for
    writing, or -1 with errno set: EBADF for an fd not open for writing, one past the stubs' word among
    them. A count past the word's largest positive value asks for that many, so the answer is never
    negative. */

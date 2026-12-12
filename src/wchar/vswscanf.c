@@ -1,5 +1,5 @@
 /* vswscanf: the directives of the wide format executed by __yalibc_wscan over the wide string s, its
-   null wide character the end of the input (C99 §7.24.2.8, docs/libc.md § Formatted input); answers
+   null wide character the end of the input (C99 §7.24.2.8); answers
    the input items assigned, or EOF for an input failure before the first conversion. */
 #include "__stdio.h"
 

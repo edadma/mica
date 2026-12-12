@@ -1,5 +1,5 @@
 /* open: the file at path opened through the _open stub with the access mode and flags of oflag
-   (POSIX.1-2024 open, docs/libc.md § Descriptors); the mode a file it creates is born with, a third
+   (POSIX.1-2024 open); the mode a file it creates is born with, a third
    argument of type mode_t, is read only when oflag holds O_CREAT. Answers the lowest free fd, or -1
    with errno set by the stub — EEXIST, ENOENT, EINVAL for an access mode of 3, a flag it has no bit
    for or O_TRUNC with O_RDONLY, EMFILE, the sandbox's refusals — or EINVAL here for a flag past the

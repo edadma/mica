@@ -1,6 +1,6 @@
 /* malloc: room for n bytes, first fit among the heap's free blocks, the heap grown through the _sbrk
-   stub when none fits; NULL with errno ENOMEM when the break cannot move (C99 §7.20.3.3,
-   docs/libc.md § Memory allocation). malloc(0) answers a block with no room, a pointer of its own. */
+   stub when none fits; NULL with errno ENOMEM when the break cannot move (C99 §7.20.3.3).
+malloc(0) answers a block with no room, a pointer of its own. */
 #include <stdlib.h>
 #include <errno.h>
 #include "__port.h"

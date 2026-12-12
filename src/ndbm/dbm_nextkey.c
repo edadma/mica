@@ -1,4 +1,4 @@
-/* dbm_nextkey: a database's next key (POSIX.1-2024 dbm_nextkey, docs/libc.md § Databases and
+/* dbm_nextkey: a database's next key (POSIX.1-2024 dbm_nextkey, README.md § Databases and
    loading). No database is ever open, so there is no key: a datum whose dptr is a null pointer and
    whose dsize is 0. */
 #include <ndbm.h>

@@ -1,7 +1,7 @@
 /* fwide: f's orientation (C99 §7.24.3.5): a stream with none is made wide-oriented when mode is
    positive and byte-oriented when it is negative, and a stream with one keeps it. Answers a positive
    value when f is then wide-oriented, a negative one when it is byte-oriented, and 0 when it has no
-   orientation (docs/libc.md § Streams). */
+   orientation. */
 #include "__stdio.h"
 
 int fwide(FILE *f, int mode)

@@ -1,5 +1,5 @@
 /* vfwscanf: the directives of the wide format executed by __yalibc_wscan over the wide characters
-   fgetwc reads from f (C99 §7.24.2.6, docs/libc.md § Formatted input); answers the input items
+   fgetwc reads from f (C99 §7.24.2.6); answers the input items
    assigned, or EOF for an input failure — an encoding error or f being byte-oriented among them —
    before the first conversion. A wide character read past an input item is pushed back onto f as
    ungetwc pushes it, to be read next. */

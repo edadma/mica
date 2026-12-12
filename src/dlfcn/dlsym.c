@@ -1,4 +1,4 @@
-/* dlsym: the address of a symbol (POSIX.1-2024 dlsym, docs/libc.md § Databases and loading). The
+/* dlsym: the address of a symbol (POSIX.1-2024 dlsym, README.md § Databases and loading). The
    image keeps no symbol table, so no name is found: a null pointer, with a message left for dlerror —
    one for the running image's handle, another for a handle dlopen never gave. */
 #include <dlfcn.h>

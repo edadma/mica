@@ -1,5 +1,5 @@
 /* fputwc: the wide character c written to f as its multibyte character, the UTF-8 of one to three
-   bytes wcrtomb makes it (C99 §7.24.3.3, docs/libc.md § Streams); answers c, or WEOF when a write
+   bytes wcrtomb makes it (C99 §7.24.3.3); answers c, or WEOF when a write
    fails or f is byte-oriented, or when c is a surrogate, which no character encodes: that encoding
    error sets EILSEQ and, as a failed write does, the error indicator. */
 #include <limits.h>

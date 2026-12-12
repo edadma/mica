@@ -1,4 +1,4 @@
-/* dbm_open: opens a database (POSIX.1-2024 dbm_open, docs/libc.md § Databases and loading). No port
+/* dbm_open: opens a database (POSIX.1-2024 dbm_open, README.md § Databases and loading). No port
    keeps database files: a null pointer with errno ENOSYS, whatever the file and flags. */
 #include <ndbm.h>
 #include <errno.h>

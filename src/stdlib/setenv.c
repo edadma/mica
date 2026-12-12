@@ -1,5 +1,5 @@
-/* setenv: the environment's variable envname set to envval (POSIX.1-2024 setenv, docs/libc.md § The
-   environment): a variable already there keeps its value when overwrite is 0, and is otherwise given a
+/* setenv: the environment's variable envname set to envval (POSIX.1-2024 setenv):
+a variable already there keeps its value when overwrite is 0, and is otherwise given a
    new "name=value" string from malloc, the old one freed, so a pointer getenv answered for it is no
    longer good; a new variable is added at the end of the array, grown with realloc. Both strings are
    copied. Answers 0, or -1 with errno set: EINVAL for a null or empty envname or one holding '=',

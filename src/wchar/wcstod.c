@@ -1,6 +1,6 @@
 /* wcstod: the double that the wide string s spells (C99 §7.24.4.1.1), read by __yalibc_strtod as strtod
    reads a string: rounded once, ties to even; ±HUGE_VAL and ERANGE past the largest double; ERANGE for
-   a subnormal or zero result that is not exact (docs/libc.md § strtod). */
+   a subnormal or zero result that is not exact. */
 #include <wchar.h>
 #include "__fp.h"
 

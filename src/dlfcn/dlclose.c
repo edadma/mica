@@ -1,4 +1,4 @@
-/* dlclose: gives a handle back (POSIX.1-2024 dlclose, docs/libc.md § Databases and loading). The
+/* dlclose: gives a handle back (POSIX.1-2024 dlclose, README.md § Databases and loading). The
    running image's handle answers 0 and stays good, the image never being unloaded; any other handle
    is not an open object's and answers -1 with a message left for dlerror. */
 #include <dlfcn.h>

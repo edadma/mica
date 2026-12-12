@@ -1,5 +1,5 @@
 /* wcstof: the float that the wide string s spells (C99 §7.24.4.1.1), rounded once from the decimal
-   itself by __yalibc_strtod, as strtof reads a string (docs/libc.md § strtod). */
+   itself by __yalibc_strtod, as strtof reads a string. */
 #include <wchar.h>
 #include "__fp.h"
 

@@ -1,4 +1,4 @@
-/* What regex.h's members share (docs/libc.md § Regular expressions): the program regcomp compiles and
+/* What regex.h's members share: the program regcomp compiles and
    regexec runs.
 
    A program is a run of instructions, each an opcode byte and its operands, 16-bit operands low byte

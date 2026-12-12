@@ -1,5 +1,5 @@
-/* __yalibc_pack: an exact binary value rounded once into binary64 or binary32 (docs/libc.md § Floating
-   point). Every member that computes a result exactly — strtod, fma, scalbn — ends here, so each
+/* __yalibc_pack: an exact binary value rounded once into binary64 or binary32.
+Every member that computes a result exactly — strtod, fma, scalbn — ends here, so each
    rounds once, to nearest with ties to even, the subnormals included. */
 #include <errno.h>
 #include "__fp.h"

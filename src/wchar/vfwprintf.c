@@ -1,5 +1,5 @@
-/* vfwprintf: the formatted wide characters written to f as fputwc writes each (C99 §7.24.2.5,
-   docs/libc.md § Formatted output); answers their number, or a negative value when one could not be
+/* vfwprintf: the formatted wide characters written to f as fputwc writes each (C99 §7.24.2.5);
+answers their number, or a negative value when one could not be
    written, a conversion met an encoding error or f is byte-oriented. */
 #include "__stdio.h"
 

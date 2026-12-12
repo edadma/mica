@@ -1,4 +1,4 @@
-/* dbm_store: stores a key and its content (POSIX.1-2024 dbm_store, docs/libc.md § Databases and
+/* dbm_store: stores a key and its content (POSIX.1-2024 dbm_store, README.md § Databases and
    loading). No database is ever open, so nothing is stored: -1, the failure the page gives, with errno
    as it was. */
 #include <ndbm.h>

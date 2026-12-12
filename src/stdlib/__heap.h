@@ -1,4 +1,4 @@
-/* The heap malloc, free, calloc and realloc share (docs/libc.md § Memory allocation): a run of
+/* The heap malloc, free, calloc and realloc share: a run of
    blocks from the first malloc's break to __yalibc_heap_end, each a size_t header and its payload. A
    header holds the block's whole size in bytes, itself included, which is always even, and bit 0
    set when the block is in use. */

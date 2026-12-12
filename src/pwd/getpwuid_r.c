@@ -1,5 +1,5 @@
 /* getpwuid_r: the user database's entry for a user id, written into the caller's structure and
-   buffer (POSIX.1-2024 getpwuid_r, docs/libc.md § Databases and loading). The database is empty, so no
+   buffer (POSIX.1-2024 getpwuid_r, README.md § Databases and loading). The database is empty, so no
    id is found: 0 with a null pointer in *result, the structure and the buffer left as they were. */
 #include <pwd.h>
 

@@ -1,6 +1,6 @@
 /* inet_pton: the text address src, as af says, stored at dst in network byte order — 4 bytes for
-   AF_INET, 16 for AF_INET6 — only when the whole of src is an address (POSIX.1-2024 inet_pton,
-   docs/libc.md § Internet addresses). AF_INET takes exactly ddd.ddd.ddd.ddd, each ddd one to three
+   AF_INET, 16 for AF_INET6 — only when the whole of src is an address (POSIX.1-2024 inet_pton).
+AF_INET takes exactly ddd.ddd.ddd.ddd, each ddd one to three
    decimal digits, leading zeros allowed, at most 255. AF_INET6 takes eight groups of one to four
    hexadecimal digits of either case, separated by colons; one "::" anywhere stands for one or more
    groups of zeros; and the last two groups may be written as an AF_INET address. Answers 1, 0 when

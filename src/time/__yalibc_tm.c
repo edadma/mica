@@ -1,5 +1,5 @@
 /* __yalibc_tm: the broken-down UTC time of t in the proleptic Gregorian calendar, which gmtime,
-   localtime and mktime answer (C99 §7.23.3.3, §7.23.2.3; docs/libc.md § Time). Days are counted
+   localtime and mktime answer (C99 §7.23.3.3, §7.23.2.3). Days are counted
    from 0000-03-01 in eras of 400 years, 146097 days each, so that a leap day is the last day of its
    year: the day of the era gives the year of the era, the day of that year the month and day. */
 #include <limits.h>

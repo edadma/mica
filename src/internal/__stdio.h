@@ -1,5 +1,4 @@
-/* What the stream functions and the printf and scanf families share, inside the C library
-   (docs/libc.md § Streams, § printf subset, § Formatted input). */
+/* What the stream functions and the printf and scanf families share, inside the C library. */
 #ifndef __YALIBC_STDIO_INTERNAL_H
 #define __YALIBC_STDIO_INTERNAL_H
 
@@ -7,8 +6,8 @@
 #include <wchar.h>
 #include "__port.h"
 
-/* The bytes of the library's own stream buffers, the sysroot's stream_buffer (docs/libc.md
-   § Buffering, § Configuration). */
+/* The bytes of the library's own stream buffers, the sysroot's stream_buffer
+   (README.md § Configuration). */
 #define __YALIBC_BUF __YALIBC_CONFIG_STREAM_BUFFER
 
 /* A stream's flags. R and W are what it was opened for; IN says its buffer holds input; EOF and ERR
@@ -36,7 +35,7 @@
 #define __YALIBC_WIDE 8192u
 
 /* The stream core reaches a stream's file through these four, which are the system stubs _write,
-   _read, _lseek and _close until the first memory stream is opened (docs/libc.md § Memory streams):
+   _read, _lseek and _close until the first memory stream is opened:
    it puts in their place the memory streams' own, which serve a negative fd, -1 - the stream's slot,
    from its memory and hand any other fd to the stub. So a program with no memory stream calls the
    stubs as before, through a pointer. __yalibc_flush.c, __yalibc_get.c, __yalibc_lseek.c and fclose.c hold
@@ -73,7 +72,7 @@ extern struct __yalibc_mem __yalibc_mems[FOPEN_MAX];
    slot is taken. */
 FILE *__yalibc_mem_open(unsigned flags);
 
-/* Begins a wide operation on f (docs/libc.md § Streams): answers EOF, setting the error indicator and
+/* Begins a wide operation on f: answers EOF, setting the error indicator and
    EBADF, when f is byte-oriented; else 0, with f's conversion state made initial when f was not yet
    wide-oriented and WIDE cleared, so that __yalibc_put, __yalibc_get and __yalibc_in serve the operation.
    __YALIBC_WIDE_END(f) ends it, f wide-oriented. */
@@ -139,16 +138,16 @@ typedef void __yalibc_put_n(const char *p, int n, int step);
 typedef int __yalibc_conv(int c, unsigned flags, int width, int prec, __yalibc_va_list *ap, int mode, __yalibc_put_n *put_n);
 
 /* Writes the floating conversion c (one of a A e E f F g G) of the next argument at *ap — a long
-   double when mode is 1, else a double — through put_n (docs/libc.md § Floating conversions);
+   double when mode is 1, else a double — through put_n;
    answers 0. */
 __yalibc_conv __yalibc_format_float;
 
 /* __yalibc_format_float's address, or a null pointer when the port's member of this name holds it
    through a weak import and the program links no unit importing the formatter, so __format never
-   pulls the formatter in (docs/libc.md § Porting; __yalibc_float_hook.c is the portable definition). */
+   pulls the formatter in (README.md § Porting;__yalibc_float_hook.c is the portable definition). */
 extern __yalibc_conv *const __yalibc_float_hook;
 
-/* What the scanf family reads (docs/libc.md § Formatted input): the stream `file`, or when it is null
+/* What the scanf family reads: the stream `file`, or when it is null
    the string at `s`, whose NUL is its end of file; `left`, the characters the directive being executed
    may still read; and `count`, the characters read so far, which %n stores. */
 struct __yalibc_scan {
@@ -169,7 +168,7 @@ void __yalibc_scan_unget(struct __yalibc_scan *in, int c);
 
 /* Reads a floating input item from `in`, its first character there and not white space, and stores
    it at p, unless p is null, as a float when mod is 0 and as a double (long double) for l (L);
-   answers 1, or 0 when the item read is not a matching sequence (docs/libc.md § Formatted input). */
+   answers 1, or 0 when the item read is not a matching sequence. */
 int __yalibc_scan_float(struct __yalibc_scan *in, int mod, void *p);
 
 /* __yalibc_scan_float's address, or a null pointer when the port's member of this name holds it through
@@ -178,7 +177,7 @@ int __yalibc_scan_float(struct __yalibc_scan *in, int mod, void *p);
 extern int (*const __yalibc_scan_hook)(struct __yalibc_scan *, int, void *);
 
 /* Writes the conversion c, 'c' or 's', of the next argument at *ap where it is or makes wide
-   characters (docs/libc.md § Formatted output) — %lc and %ls of the printf family, every c and s of
+   characters — %lc and %ls of the printf family, every c and s of
    the wprintf family: from an int or a multibyte string when `mode` has bit 0 (no l), else from a
    wint_t or a wide string, and into wide characters when it has bit 1 (__yalibc_wformat), else into
    bytes; through put_n, which takes a wide character at p for a step of 2. An encoding error sets
@@ -190,8 +189,8 @@ __yalibc_conv __yalibc_format_wide;
    and writes %lc and %ls as they stand (__yalibc_wide_hook.c is the portable definition). */
 extern __yalibc_conv *const __yalibc_wide_hook;
 
-/* Stores c, a character a %c, %s or %[ conversion read, as `mode` says (docs/libc.md § Formatted
-   input): with bit 1 clear c is a byte, gathered with those before it into a multibyte character
+/* Stores c, a character a %c, %s or %[ conversion read, as `mode` says:
+with bit 1 clear c is a byte, gathered with those before it into a multibyte character
    (mbrtowc) that is stored as a wide character at the element (wchar_t *)p + *k — %lc, %ls and %l[
    of the scanf family; with bit 1 set c is a wide character, stored as itself there with bit 0 (the
    l modifier) and else as its multibyte character at the bytes p + *k (wcrtomb) — the wscanf
@@ -207,7 +206,7 @@ __yalibc_scan_conv __yalibc_scan_wide;
 extern __yalibc_scan_conv *const __yalibc_scan_wide_hook;
 
 /* The wide formatted functions' cores are __format.c, __yalibc_scan.c and __yalibc_scan_float.c compiled
-   a second time with __YALIBC_WIDE_BUILD defined (docs/libc.md § Porting): the same text over wchar_t
+   a second time with __YALIBC_WIDE_BUILD defined (README.md § Porting): the same text over wchar_t
    in place of char, into members of their own, so a program of the narrow functions links what it
    would without them. Their sink and input, and their names: */
 

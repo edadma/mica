@@ -1,4 +1,4 @@
-/* __yalibc_assert: what a failing assert calls (C99 §7.2.1.1, docs/libc.md § Diagnostics). Writes
+/* __yalibc_assert: what a failing assert calls (C99 §7.2.1.1). Writes
    "file:line: func: assertion failed: expr" and a newline on stderr, then calls abort. The line is
    read as an unsigned int and written in decimal. */
 #include <stdio.h>

@@ -1,4 +1,4 @@
-/* getutxid: the next entry whose type and id match (POSIX.1-2024 getutxid, docs/libc.md § Databases
+/* getutxid: the next entry whose type and id match (POSIX.1-2024 getutxid, README.md § Databases
    and loading). The database has no entry, so none matches: a null pointer, errno as it was. */
 #include <utmpx.h>
 

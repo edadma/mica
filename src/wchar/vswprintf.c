@@ -1,5 +1,5 @@
 /* vswprintf: at most n - 1 formatted wide characters stored at s and a null wide character after them
-   when n > 0 (C99 §7.24.2.7, docs/libc.md § Formatted output); answers their number, or a negative
+   when n > 0 (C99 §7.24.2.7); answers their number, or a negative
    value when the whole output would have taken n or more — unlike vsnprintf — or a conversion met an
    encoding error. */
 #include "__stdio.h"

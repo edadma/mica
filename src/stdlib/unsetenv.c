@@ -1,5 +1,5 @@
 /* unsetenv: the environment's variable name taken out, its string freed and the entries after it moved
-   up; nothing when it is not there (POSIX.1-2024 unsetenv, docs/libc.md § The environment). Answers 0,
+   up; nothing when it is not there (POSIX.1-2024 unsetenv). Answers 0,
    or -1 with errno EINVAL for a null or empty name or one holding '='. */
 #include <errno.h>
 #include <stdlib.h>

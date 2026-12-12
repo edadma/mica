@@ -1,4 +1,4 @@
-/* getpwuid: the user database's entry for a user id (POSIX.1-2024 getpwuid, docs/libc.md § Databases
+/* getpwuid: the user database's entry for a user id (POSIX.1-2024 getpwuid, README.md § Databases
    and loading). The database is empty, so no id is found: a null pointer, errno as it was. */
 #include <pwd.h>
 

@@ -1,5 +1,5 @@
 /* __yalibc_clock: a clock's reading, what clock_gettime answers and clock_nanosleep starts a relative
-   wait from (docs/libc.md § Clocks and sleeping). CLOCK_REALTIME is the target's _time, whole seconds,
+   wait from. CLOCK_REALTIME is the target's _time, whole seconds,
    tv_nsec 0; CLOCK_MONOTONIC and CLOCK_PROCESS_CPUTIME_ID are its _clock's cycles since reset over
    __YALIBC_CYCLES_PER_SECOND, rounded down to the nanosecond. A stub answering -1 (all ones) has no such
    clock: EINVAL, the answer POSIX gives for a clock that is not known.
