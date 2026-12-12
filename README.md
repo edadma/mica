@@ -14,11 +14,11 @@ and its locale objects (`locale_t`, `newlocale` and the functions ending `_l`, `
 and the POSIX functions over a port's system stubs: `unistd.h`'s `read`, `write`, `close`, `lseek`,
 `isatty`, `unlink`, `_exit` and `sleep`, `fcntl.h`'s `open` and `creat`, `stdio.h`'s `fileno` and
 `fdopen`, `time.h`'s clocks and sleeps (`clock_gettime`, `clock_getres`, `clock_nanosleep`,
-`nanosleep`, C17's `timespec_get`), and `sys/stat.h`'s `fstat`, `stat` and `lstat` — written as a portable core and a port for each target. It is the C library of the
-[Bitty8](https://github.com/sysl-lang/bitty8) toolchain, which carries it as a submodule at `libc/`
-and builds it as `libc.b8a`; Bitty8's `docs/libc.md` describes it as Bitty8 builds it, and its
-§ Porting is the full account of what follows. Below, `docs/…`, `cc/…` and `libccheck/…` are paths
-in the Bitty8 repository.
+`nanosleep`, C17's `timespec_get`), and `sys/stat.h`'s `fstat`, `stat` and `lstat` — written as a portable core over a port, which each consumer keeps in its own repository (§ Porting).
+It serves targets with an operating system and without one: a function that needs what a target
+lacks fails with the `errno` POSIX prescribes, and each function is a member of the archive on its
+own, so a program links only what it calls. From this directory `sysl run tests/run.sysl` builds the
+whole library with the host's C compiler and runs its suite (`tests/README.md` § Running the suite).
 
 ## Layout
 
@@ -28,14 +28,14 @@ in the Bitty8 repository.
 | `include/sys/`, `include/netinet/`, `include/arpa/` | POSIX's `sys/socket.h`, `netinet/in.h` and `arpa/inet.h`, the parts that need no system, `sys/stat.h`, a file's status, and the types and constants of `sys/types.h`, `sys/un.h` and `netinet/tcp.h`; `cpio.h` and `tar.h` are in `include/` |
 | `src/dlfcn/`, `src/ndbm/`, `src/utmpx/`, `src/pwd/`, `src/grp/` | `dlfcn.h`'s, `ndbm.h`'s, `utmpx.h`'s, `pwd.h`'s and `grp.h`'s functions, one to a file (§ Databases and loading) |
 | `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/langinfo/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s), `src/threads/`, `src/fenv/` | each header's functions, one to a file, with the internals only that header uses |
-| `src/complex/` | `complex.h`'s functions, each × `f` and `l`, for a compiler with complex types (§ complex.h): not built where the compiler defines `__STDC_NO_COMPLEX__`, as Bitty8's b8cc does |
-| `src/stdatomic/` | `stdatomic.h`'s functions — the two fences and the four `atomic_flag` operations — for a compiler with atomic types (§ stdatomic.h): not built where the compiler defines `__STDC_NO_ATOMICS__`, as Bitty8's b8cc does |
+| `src/complex/` | `complex.h`'s functions, each × `f` and `l`, for a compiler with complex types (§ complex.h): not built where the compiler defines `__STDC_NO_COMPLEX__` |
+| `src/stdatomic/` | `stdatomic.h`'s functions — the two fences and the four `atomic_flag` operations — for a compiler with atomic types (§ stdatomic.h): not built where the compiler defines `__STDC_NO_ATOMICS__` |
 | `src/internal/` | what several headers share: `__fp.h`, `__stdio.h`, `__yalibc_pack.c`, `__yalibc_unpack.c`, `__yalibc_fpwork.c` |
-| `arch/bitty8/` | the Bitty8 port: `include/` (`errno.h`, `fcntl.h`, `setjmp.h`, `sys/b8stubs.h`), `src/__port.h`, `src/*.s` and `src/int32/`, and `tests/`, the port's own tests |
+| `src/manifest` | what the layout of `src/` does not say about which files make the library (§ The manifest) |
 | `tests/` | yalibc's own suite: `tests/<area>/<name>.c` and the exact output it must print, with the helpers' headers at the top, and `tests/gen/`, the sysl oracles that compute the expectations of the sweeps and vectors (`tests/README.md`) |
-| `tests/host/` | the host runner, `run.sysl`: the areas holding a `host-links` file, compiled with the host's clang against yalibc's headers and members and run natively (`tests/README.md` § The host runner) |
+| `tests/run.sysl`, `tests/host/` | yalibc's runner, which builds the whole library with the host's C compiler and runs the suite natively, and its support: `port/`, the stubs and values the suite needs on the host (test support, not a port the library ships), `toolchain`, the compiler's words, and `skip`, the programs whose expectations hold only for a target the host is not, each with its reason (`tests/README.md` § Running the suite) |
 | `tests/complex/` | `complex.h` on the host: every special value of Annex G.6 for `cexp`, `clog`, `csqrt`, what `cpow` = `cexp(y clog x)` implies, `cproj`, `carg`, `cabs` and `conj`, each with its conjugate and × `f`/`l`, the branch cuts with both signed zeros, and the header (`I`, `CMPLX` in static initializers); `ccosh`, `csinh` and `ctanh` at every line of G.6.2.4–G.6.2.6 with their even/odd and conjugate symmetries, and `ccos`, `csin` and `ctan` at the same lines through iz (`cx_hyperbolic`, `cx_trig`); `casinh`, `catanh`, `cacosh` and `cacos` at every line of G.6.2.1–G.6.2.3 and G.6.1.1 with their symmetries, `casin` and `catan` through iz, each cut crossed with both signed zeros, the poles, and z on an axis against the real functions (`cx_inverse`); `cx_acc_*`, the oracle's, hold each function × `f` to D11's bound over ordinary values, the axes, moduli near 1, huge and tiny moduli, `cexp` near overflow, `cpow` to |y log x| of 2^12, the six trigonometric and hyperbolic functions past cosh's overflow, at huge imaginary parts, near π/2 and with `ctanh`'s large real parts, and the six inverse functions near ±1 and ±i, on and just off each cut, at |z| from 2^-1074 to 2^1024 and around the 2^27 switch, and at |x| near 1 with tiny y |
-| `tests/mathhost/` | the float members on an LP64 host, each result's bits line for line what Bitty8 prints |
+| `tests/mathhost/` | the float members on an LP64 host, each result's bits line for line what a target with a 32-bit `long` prints |
 | `tests/fenv/`, `tests/fenvhost/` | `fenv.h` (§ fenv.h): the header alone and its macros in `#if`, every function's answer for 0, `FE_ALL_EXCEPT`, `FE_TONEAREST` and values naming nothing supported, and the environment round trips; `fenvhost/` runs the same programs on the host |
 | `tests/stdinthost/` | `stdint.h`'s 32-bit types on an LP64 host, where they are `int` and `unsigned int`: their sizes and types, their limits' and constants' types, `inttypes.h`'s 32-bit `PRI` and `SCN` macros through the host's `printf` and `sscanf`, `char32_t`, `wint_t`'s limits, and the 32-bit byte swaps; and the pointer-width types, `long` and `unsigned long` there: `INTPTR_MIN` to `SIZE_MAX` with their types and values, in `#if` too, the `PTR` `PRI` and `SCN` macros, `limits.h`'s `LONG_MIN`, `LONG_MAX` and `ULONG_MAX`, and `SSIZE_MAX` |
 | `tests/stdatomic/` | `stdatomic.h` on the host: every generic function, plain and explicit, on each of the 37 atomic types (`at_generics`); every order each operation takes, both fences as macro and function (`at_orders`); `atomic_flag`'s returns, both forms, each order, each argument evaluated once (`at_flag`); the lock-free macros in `#if`, each type's identity and `atomic_is_lock_free`, `kill_dependency`, `ATOMIC_VAR_INIT` (`at_header`); the header's namespace (`at_namespace`); pointers stepping by elements and structs and floats compared by representation (`at_pointer_struct`); and wraparound at both ends of each width, signed included (`at_wrap`). One thread only: the host runner links yalibc and the host's C library but no thread library a program could reach through yalibc's headers |
@@ -129,10 +129,9 @@ oracle `tests/gen/complex.sysl` checks every function against a 320-bit referenc
 | `double` | 1.49 | 1.49 | 1.42 | 1.25 | 1.33 | 0.89 |
 | `float` | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
 
-Bitty8 does not build it: b8cc has no complex types and defines `__STDC_NO_COMPLEX__`, which lets an
-implementation leave the header out (C11 §6.10.8.3), so neither the header nor `src/complex/`'s
-members are in Bitty8's sysroot or `libc.b8a` — all 66 functions are yalibc's on the host alone. Its tests run on the host (`tests/complex/`, through
-`tests/host/run.sysl`).
+A compiler with no complex types defines `__STDC_NO_COMPLEX__`, which lets an implementation leave
+the header out (C11 §6.10.8.3): a build for it holds neither the header nor `src/complex/`'s
+members. Its tests run on the host (`tests/complex/`, through `tests/run.sysl`).
 
 ## Configuration
 
@@ -195,7 +194,7 @@ functions over the object, `nl_langinfo` and each `_l` function it wants to read
 
 `fenv.h` (C17 §7.6) is the minimal one an implementation may give: its floating arithmetic rounds to
 nearest and records no exception. yalibc does not do the arithmetic — a port's compiler and runtime
-do (Bitty8's soft float rounds to nearest, ties to even, and has no flags) — so the header claims only
+do (a soft float that rounds to nearest, ties to even, and has no flags, say) — so the header claims only
 what yalibc's functions can keep:
 
 - **Supported:** `FE_TONEAREST` (0), the one rounding direction; `fenv_t` and `fexcept_t`;
@@ -213,9 +212,9 @@ what yalibc's functions can keep:
 - **`#pragma STDC FENV_ACCESS`** is the compiler's to read; with one mode and no flags it changes
   nothing.
 
-Rounding modes and the five flags would need the arithmetic itself to keep them (on Bitty8, the
-runtime's soft float, with the compiler honouring `FENV_ACCESS`); until a port does, this is the
-honest header. One portable member per function, in `src/fenv/`, and `__yalibc_fe_dfl_env`, the
+Rounding modes and the five flags need the arithmetic itself to keep them (a runtime's soft float or
+the processor's, with the compiler honouring `FENV_ACCESS`), which is outside the library; this is
+the header that is true of yalibc's functions on every target. One portable member per function, in `src/fenv/`, and `__yalibc_fe_dfl_env`, the
 object `FE_DFL_ENV` points at. On the host runner (`tests/fenvhost/`) the programs use this header
 and these members, which say nothing about the host FPU's real state — they describe yalibc, not the
 host.
@@ -239,9 +238,9 @@ members, beside macros doing the same in place. Each `atomic_flag` operation, an
 and so `atomic_flag_clear_explicit` takes `memory_order_consume`, which §7.17.8.2 allows and a store does
 not.
 
-Bitty8 does not build it: b8cc has no atomic types and defines `__STDC_NO_ATOMICS__`, which lets an
-implementation leave the header out (C17 §6.10.8.3), so neither the header nor `src/stdatomic/`'s
-members are in Bitty8's sysroot or `libc.b8a`. Its tests run on the host, one thread (`tests/stdatomic/`).
+A compiler with no atomic types defines `__STDC_NO_ATOMICS__`, which lets an implementation leave
+the header out (C17 §6.10.8.3): a build for it holds neither the header nor `src/stdatomic/`'s
+members. Its tests run on the host, one thread (`tests/stdatomic/`).
 
 ## tgmath.h
 
@@ -273,7 +272,7 @@ nothing of a compiler's own — no builtin, no `typeof`, no overloading — so a
 
 A compiler that defines `__STDC_NO_COMPLEX__` gets `math.h` alone and selections with the three real
 arms alone; the five complex-only macros are not defined and no name of `complex.h`'s is taken.
-Bitty8's b8cc is one, and installs the header so: `tests/tgmath/` runs there at both widths of `int`
+`tests/tgmath/` holds for such a compiler at both widths of `int`
 and of `double` (with a binary32 `double`, `double` and `long double` are still types of their own,
 so the choice is the same). The host runner runs the same programs with `complex.h` and with
 `__STDC_NO_COMPLEX__` defined, and the complex choices (`tests/tgmathhost/`).
@@ -285,7 +284,10 @@ format, an l function is told from the double one by its type alone.
 
 ## Porting
 
-A port supplies, as newlib's syscall layer does:
+A port is a directory its consumer keeps in the consumer's own repository; yalibc holds none. It
+has `include/`, the headers below; `src/`, with `__port.h`, the stubs and the members that take the
+core's place; the header templates' values; and the port's own tests. A build reads yalibc's layout
+and `src/manifest` (§ The manifest) over it. A port supplies, as newlib's syscall layer does:
 
 1. **`__port.h`**, the one header of the port's the core includes: the system stubs' declarations and
    `_open`'s `O_` flags, `__YALIBC_CONFIG_STREAM_BUFFER` and `__YALIBC_CONFIG_SINK_BUFFER`, the bytes
@@ -307,7 +309,7 @@ A port supplies, as newlib's syscall layer does:
    with Linux's numbers (EWOULDBLOCK is EAGAIN's, ENOTSUP EOPNOTSUPP's), and `strerror` has a message
    for each; and **`fcntl.h`**, with the `O_` flags `_open` takes — exactly those it has a bit for,
    spelled as `__port.h`'s headers spell them — `mode_t`, `off_t` and `open` and `creat`.
-4. **`setjmp.h`, `setjmp` and `longjmp`.**
+4. **`setjmp.h`, `setjmp` and `longjmp`**, which have no portable C form.
 5. **The header templates' values** and the configuration header.
 6. **The second names**: the `long double` forms of `math.h`'s functions and `strtold`, `nearbyint`,
    `ldexp` and `nexttoward` in each form — where `long double` is `double`, each the function it equals.
@@ -341,9 +343,7 @@ place:
   whose system keeps its files' status supplies its own. A program may define its own too.
 - **The inner loops** `__yalibc_halve12`, `__yalibc_quadruple` (printf's) and `__yalibc_big_mul10`,
   `__yalibc_big_mul125`, `__yalibc_big_sub`, `__yalibc_big_half` (strtod's), over the structs of
-  `src/internal/__fp.h`.
-
-Bitty8's port supplies all of these, the hooks through weak imports and the loops in assembly.
+  `src/internal/__fp.h`, which a port may write in its target's assembly.
 
 A port whose system loads objects or keeps the databases supplies the functions themselves, a
 **family** together, since each family shares its state (§ Databases and loading):
@@ -359,27 +359,36 @@ A port whose system loads objects or keeps the databases supplies the functions 
 `src/stdio/__format.c`, `__yalibc_scan.c` and `__yalibc_scan_float.c` and `src/time/strftime.c` are each
 **built twice**: as they stand, the narrow functions, and with `__YALIBC_WIDE_BUILD` defined, the wide
 ones (`__yalibc_wformat`, `__yalibc_wscan`, `__yalibc_wscan_float`, `wcsftime`), each a member of its own
-(`docs/libc.md` § Porting). The
+(`src/manifest`'s `twice` lines). The
 `portable` build is the library with none of the optional ones — the core's own C in their place — and
 printf's and strtod's hardest programs, and the port's inner loops, name it in a `.build` file and are
 held to the same output over it (`tests/README.md`).
 
-**A port runs `tests/` and its own `arch/<port>/tests/`** with a runner of its own (`tests/README.md`
+**A consumer runs `tests/` and its port's own tests** with a runner of its own (`tests/README.md`
 gives the format): it compiles each program under its own name with `tests/` on the include path,
 links it against yalibc, runs it at each configuration its toolchain builds — in a root directory of
 its own where the test gives files — and compares what it writes on stdout and stderr, the status it
 exits with and the files it leaves against the files beside it. The expectations of the sweeps and
 vectors are computed by the oracles in `tests/gen/` and committed, so a port needs no sysl to run
-them. Bitty8's runner, in `libccheck/` of the Bitty8 repository, runs each at `int` 16 and 32 bits
-with b8cc's peephole pass on and off, plus the binary32-`double` and signed-`char` runs and the
-`portable` and `math-small` builds where a test asks for them. What a port's toolchain alone can see —
-sizes, the members a program links, the library's text, what the compiler emits — stays in the port's
-suite.
+them. The configurations are the target's: `int` 16 or 32 bits, `double` binary64 or binary32, plain
+`char` signed or not, and the `portable` and `math-small` builds where a test asks for them. What a
+port's toolchain alone can see — sizes, the members a program links, the library's text, what the
+compiler emits — stays in the port's suite.
 
-The Bitty8 compiler carries every file of `include/`, `src/`, `arch/bitty8/include/` and `arch/bitty8/src/` (not the tests), read whole while it is compiled, and
-names each one it builds from by its path here, in member order (`cc/sh/sysl/bitty8/cc/libc_sources.sysl`).
-Its suite holds every file under them to being read by some configuration of the library, so a file
-added here is named there in the same change (`docs/libc.md` § Porting).
+yalibc's own runner, `tests/run.sysl`, builds over `tests/host/port/` with the toolchain whose words
+are in `tests/host/toolchain`; `YALIBC_TEST_TOOLCHAIN` names another file of the same kind. It covers
+the host's one configuration — `int` 32 bits, `double` binary64, the host's plain `char` — and the
+others are a consumer's runner's to exercise.
+
+## The manifest
+
+A build finds the library's files from the layout: every `.c` directly under a directory of `src/`
+is a member named by its file, every `.h` under `src/` an internal header, a file of a port's `src/`
+with a member's name takes that member's place, and a header under `include/` holding an `@NAME@` is
+a template. `src/manifest` says the rest, a kind and its words a line: the sources built a second
+time as another member with a macro defined (`twice`), the directories built only by a compiler that
+does not define a macro (`unless`), the small math tier's directory and the members only the exact
+tier reaches (`tier`, `exact`), and the members built only where `double` is binary64 (`binary64`).
 
 ## Provenance
 
@@ -390,7 +399,7 @@ contributors, released under [CC0 1.0](https://creativecommons.org/publicdomain/
 for no credit; each file gives it anyway, naming the upstream file and the commit. Nothing was taken
 from PDCLib's third-party parts (dlmalloc, the IANA tzcode). Each adapted function was checked against
 C99 and fitted to yalibc's conventions; where the upstream code was wrong for C99 or a poor fit for an
-8-bit target, yalibc's is its own (`docs/libc.md` § Signals says where `abort` departs from PDCLib's).
+8-bit target, which the library was first built for, yalibc's is its own.
 
 | yalibc file | from PDCLib |
 | --- | --- |
