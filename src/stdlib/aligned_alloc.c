@@ -12,7 +12,8 @@ void *aligned_alloc(size_t alignment, size_t size)
     void *p;
     int e;
 
-    if (alignment == 1)
+    /* Every block is at a multiple of sizeof(void *), so a power of two up to it is malloc's. */
+    if (alignment && !(alignment & (alignment - 1)) && alignment <= sizeof(void *))
         return malloc(size);
     e = posix_memalign(&p, alignment, size);
     if (e) {

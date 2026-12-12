@@ -1,0 +1,32 @@
+# Programs tests/run.sysl does not run on the host, one a line: `<area>/<name>` and why. Each expects
+# what a target of another shape gives — a 16-bit pointer and size_t, a 32-bit long, a 16-bit wchar_t,
+# a clock that counts instructions — so its expectation stays as it is and the gap is named here. The
+# runner prints each as skipped with its reason and refuses a line naming no program.
+c11/c11_the_small_headers asserts an alignment of 1 for long and long double
+c99small/lib_localeconv_gives_the_c_values prints sizeof(struct lconv) with 16-bit pointers
+math/mth_errno_and_the_implementations_answers prints lround's and lrint's range for a 32-bit long
+posix_regex/rgx_bounds_answer_reg_espace expects REG_ESPACE from a heap of under 64K
+posix_regex/rgx_without_memory prints sizes with a 16-bit size_t
+posix_stat/pstat_headers_together_1 prints the sizes of types for a 32-bit long and 16-bit pointers
+posix_stat/pstat_headers_together_2 prints the sizes of types for a 32-bit long and 16-bit pointers
+posix_stdio/pio_getline_past_ssize_max_1 expects SSIZE_MAX to be 32767
+posix_stdio/pio_getline_past_ssize_max_2 expects SSIZE_MAX to be 32767
+posix_stdio/pio_open_memstream_grows_and_refuses expects a 16-bit size_t to overflow
+posix_stdlib/pstd_mem_posix_memalign expects sizeof(void *) to be 2
+posix_stdlib/pstd_mem_reallocarray expects a product to pass a 16-bit size_t
+posix_string/pstr_ffs_ffsl_and_ffsll prints ffsl's answer for a 32-bit long
+posix_types/ptypes_headers_together_1 prints the sizes of types for a 32-bit long and 16-bit pointers
+posix_types/ptypes_headers_together_2 prints the sizes of types for a 32-bit long and 16-bit pointers
+posix_types/ptypes_limits_posix_values requires LONG_BIT to be 32
+posix_types/ptypes_stdint_then_unistd_intptr prints sizeof(intptr_t) for 16-bit pointers
+posix_types/ptypes_sys_types_alone prints the sizes of types for a 32-bit long and 16-bit pointers
+posix_types/ptypes_unistd_intptr_alone prints sizeof(intptr_t) for 16-bit pointers
+scanf/scn_a_pointer_reads_back prints %p into 8 bytes, room for a 16-bit pointer alone
+setjmp/jmp_a_jmp_buf_is_three_words_and_setjmp_a_function prints sizeof(jmp_buf), a port's own
+setjmp/jmp_longjmp_from_deep_recursion_restores_the_stack compares the addresses of locals across calls, which one compiler's frames fix
+stdio/stdio_p_is_four_hex_digits expects %p to print a 16-bit pointer
+stdlib/lib_strtol_out_of_range prints LONG_MAX and LONG_MIN for a 32-bit long
+stdlib/lib_strtoul_negation_and_out_of_range prints ULONG_MAX for a 32-bit long
+time/time_time_reads_the_fixed_clock expects a second to pass in 40000 turns of a loop, a clock that counts instructions
+wchar/wide_btowc_wctob_and_the_limits prints sizeof(wchar_t) as 2
+wchar/wide_wcstol_and_its_fellows prints wcstol's range for a 32-bit long

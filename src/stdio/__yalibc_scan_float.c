@@ -95,7 +95,7 @@ int __YALIBC_SCAN_FLOAT(__YALIBC_SCAN *in, int mod, void *p)
     if (p) {
         v = kind ? __yalibc_fpspecial(kind, neg, single) : __yalibc_fpend(eneg ? -k : k, neg, single);
         if (single)
-            *(unsigned long *)p = (unsigned long)v;
+            *(__yalibc_u32 *)p = (__yalibc_u32)v;
         else
             *(unsigned long long *)p = v;
     }
