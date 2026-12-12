@@ -1,0 +1,12 @@
+ceil fdld ok
+floor fdld ok
+trunc fdld ok
+round fdld ok
+rint fdld ok
+nearbyint fdld ok
+lrint nnnn ok
+lround nnnn ok
+llrint qqqq ok
+llround qqqq ok
+ilogb iiii ok
+an integer is a double ok

@@ -1,0 +1,5 @@
+log10 fdld ok
+log1p fdld ok
+log2 fdld ok
+logb fdld ok
+cbrt fdld ok
