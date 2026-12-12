@@ -8,7 +8,8 @@ OS-free parts of `netinet/in.h` and `sys/socket.h`, `libgen.h`, `search.h`, `fnm
 (basic and extended regular expressions), `unistd.h`'s `getopt` and its configuration (`sysconf`,
 `pathconf`, `fpathconf`, `confstr`; § Configuration), the types and constants of `sys/types.h`,
 `sys/un.h`, `netinet/tcp.h`, `cpio.h` and `tar.h`, and the additions to `string.h`, `stdlib.h` (the environment, `drand48`, `posix_memalign`),
-`stdio.h` (`getline`, `asprintf`, memory streams) and `time.h` (`gmtime_r`, `strptime`, `timegm`) —
+`stdio.h` (`getline`, `asprintf`, memory streams) and `time.h` (`gmtime_r`, `strptime`, `timegm`),
+and its locale objects (`locale_t`, `newlocale` and the functions ending `_l`, `langinfo.h`; § Locale objects) —
 and the POSIX functions over a port's system stubs: `unistd.h`'s `read`, `write`, `close`, `lseek`,
 `isatty`, `unlink`, `_exit` and `sleep`, `fcntl.h`'s `open` and `creat`, `stdio.h`'s `fileno` and
 `fdopen`, `time.h`'s clocks and sleeps (`clock_gettime`, `clock_getres`, `clock_nanosleep`,
@@ -24,7 +25,7 @@ in the Bitty8 repository.
 | --- | --- |
 | `include/` | the public headers, portable templates: a `@NAME@` is written in by the port's sysroot builder — `int`'s width, the types of `size_t`, `intptr_t`, `int16_t` and `int32_t`, the limits, constants and printf and scanf length modifiers that go with them, `BUFSIZ`, `FOPEN_MAX`, `FILENAME_MAX`, and `@CONFIG_HEADER@`, the port's configuration header |
 | `include/sys/`, `include/netinet/`, `include/arpa/` | POSIX's `sys/socket.h`, `netinet/in.h` and `arpa/inet.h`, the parts that need no system, `sys/stat.h`, a file's status, and the types and constants of `sys/types.h`, `sys/un.h` and `netinet/tcp.h`; `cpio.h` and `tar.h` are in `include/` |
-| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s), `src/threads/`, `src/fenv/` | each header's functions, one to a file, with the internals only that header uses |
+| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/langinfo/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s), `src/threads/`, `src/fenv/` | each header's functions, one to a file, with the internals only that header uses |
 | `src/complex/` | `complex.h`'s functions, each × `f` and `l`, for a compiler with complex types (§ complex.h): not built where the compiler defines `__STDC_NO_COMPLEX__`, as Bitty8's b8cc does |
 | `src/stdatomic/` | `stdatomic.h`'s functions — the two fences and the four `atomic_flag` operations — for a compiler with atomic types (§ stdatomic.h): not built where the compiler defines `__STDC_NO_ATOMICS__`, as Bitty8's b8cc does |
 | `src/internal/` | what several headers share: `__fp.h`, `__stdio.h`, `__yalibc_pack.c`, `__yalibc_unpack.c`, `__yalibc_fpwork.c` |
@@ -148,6 +149,30 @@ table), after `stat` or `fstat` finds it; `confstr`'s `_CS_PATH` is `/bin:/usr/b
 environment and the width-restricted environments are empty strings, and a programming environment's
 flags have no value (none is supported, `int` being narrower than ILP32's): 0, `errno` unchanged. The types of `sys/types.h` are re-homed under `__YALIBC_<TYPE>` guards in every header that
 must declare one too (`intptr_t` among them, in `stdint.h` and `unistd.h`).
+
+## Locale objects
+
+There is one locale, "C", which is the POSIX locale, and so one locale object. `locale.h` has
+POSIX.1-2024's `LC_MESSAGES` (6, the last category — `setlocale` takes it, and takes the name
+"POSIX" as it takes "C" and ""), the `LC_*_MASK` macros (each category's number as a bit;
+`LC_ALL_MASK` 126), `locale_t` (a pointer to an opaque structure, defined under `__YALIBC_LOCALE_T`
+in every header that must: `ctype.h`, `langinfo.h`, `locale.h`, `string.h`, `strings.h`, `time.h`,
+`wchar.h`, `wctype.h`) and `LC_GLOBAL_LOCALE`.
+
+| function | what it does |
+|---|---|
+| `newlocale` | the one locale object for "C", "POSIX" or "", whatever the mask and the base; a null `locale_t` and `ENOENT` for another name when the mask chooses a category, `EINVAL` for a mask with a bit that is no category's or a null name |
+| `duplocale` | the locale object again, for an object or for `LC_GLOBAL_LOCALE`; it needs no memory |
+| `freelocale` | nothing: the object has no resources, and stays usable |
+| `uselocale` | keeps which of the object and `LC_GLOBAL_LOCALE` (at first) is the program's current locale and answers the one before; a null locale only asks; anything else is a null `locale_t` and `EINVAL`. No function reads the choice, both being "C" |
+| `getlocalename_l` | "C" for every category (`LC_ALL` too) of the object or the global locale; a null pointer for a number that is no category |
+| `nl_langinfo`, `nl_langinfo_l` | the POSIX locale's string for each of `langinfo.h`'s 79 items: `CODESET` "UTF-8", the formats `%c`, `%x`, `%X` and `%r` stand for, "AM", "PM", the day and month names and their three-letter abbreviations (written into one static array, which the next abbreviation overwrites), the alternative month names the same as the months', `RADIXCHAR` ".", `YESEXPR` "^[yY]", `NOEXPR` "^[nN]", and "" for the era items, `ALT_DIGITS`, `THOUSEP` and `CRNCYSTR` and for a number that is no item |
+| the 14 `ctype.h` and 18 `wctype.h` functions ending `_l`, `strcoll_l`, `strxfrm_l`, `strerror_l`, `strcasecmp_l`, `strncasecmp_l`, `wcscoll_l`, `wcsxfrm_l`, `strftime_l` | the function without the `_l`, the locale object not read |
+| `wcscasecmp_l`, `wcsncasecmp_l` | compare what `towlower` maps each character to, as unsigned values: the ASCII letters lose their case and nothing else does |
+
+Each is its own member, and no member that existed refers to one. A port with more locales than
+one replaces the family together — the locale object (`__yalibc_c_locale`), `setlocale`, the five
+functions over the object, `nl_langinfo` and each `_l` function it wants to read the object.
 
 ## fenv.h
 

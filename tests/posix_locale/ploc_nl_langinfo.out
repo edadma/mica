@@ -1,0 +1,14 @@
+79 .
+UTF-8|%a %b %e %H:%M:%S %Y|%m/%d/%y|%H:%M:%S|%I:%M:%S %p|AM|PM|.
+Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|.
+Sun|Mon|Tue|Wed|Thu|Fri|Sat|.
+January|February|March|April|May|June|July|August|September|October|November|December|.
+Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|.
+January|February|March|April|May|June|July|August|September|October|November|December|.
+Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|.
+|||||||.|^[yY]|^[nN]|.
+0 .
+|||||.
+UTF-8|Tuesday|Tue|September|May|February|Dec|%I:%M:%S %p|^[yY]||||.
+Sun 1 Feb 1 Mar Sunday Mon 1 .
+1 1 1 1 Sat Feb  3 14:05:06 2001.
