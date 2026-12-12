@@ -1,7 +1,7 @@
 /* What POSIX.1-2024's netinet/in.h defines that needs no system (docs/libc.md § Internet addresses):
    the Internet address types and structures, the address constants and tests, the protocol numbers
    (IANA's), and the byte-order functions of arpa/inet.h. sys/socket.h comes with it, for its address
-   families. The IPV6_ socket options belong to the socket functions and are not provided. */
+   families and the socket functions the IPV6_ options (Linux's numbers) are passed to. */
 #ifndef _NETINET_IN_H
 #define _NETINET_IN_H
 
@@ -46,6 +46,15 @@ struct ipv6_mreq {
 #define IPPROTO_UDP 17
 #define IPPROTO_IPV6 41
 #define IPPROTO_RAW 255
+
+/* The socket options of level IPPROTO_IPV6. */
+#define IPV6_UNICAST_HOPS 16
+#define IPV6_MULTICAST_IF 17
+#define IPV6_MULTICAST_HOPS 18
+#define IPV6_MULTICAST_LOOP 19
+#define IPV6_JOIN_GROUP 20
+#define IPV6_LEAVE_GROUP 21
+#define IPV6_V6ONLY 26
 
 #define INADDR_ANY ((in_addr_t)0x00000000ul)
 #define INADDR_BROADCAST ((in_addr_t)0xFFFFFFFFul)

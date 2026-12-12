@@ -1,0 +1,19 @@
+EAI_AGAIN: Temporary failure in name resolution
+EAI_BADFLAGS: Invalid flags
+EAI_FAIL: Non-recoverable failure in name resolution
+EAI_FAMILY: Address family not recognized
+EAI_MEMORY: Out of memory
+EAI_NONAME: Name does not resolve
+EAI_OVERFLOW: Argument buffer overflow
+EAI_SERVICE: Service not recognized for socket type
+EAI_SOCKTYPE: Socket type not recognized
+EAI_SYSTEM: System error
+0: Unknown error
+-5: Unknown error
+-9: Unknown error
+-13: Unknown error
+1: Unknown error
+2: Unknown error
+INT_MAX: Unknown error
+INT_MIN: Unknown error
+7 1

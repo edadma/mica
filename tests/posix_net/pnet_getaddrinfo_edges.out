@@ -1,0 +1,101 @@
+port 0:
+ inet stream 6 0 1.2.3.4 -
+port 65535:
+ inet stream 6 65535 1.2.3.4 -
+port 00080:
+ inet stream 6 80 1.2.3.4 -
+port 65536: EAI_SERVICE
+port huge: EAI_SERVICE
+port 4294967376: EAI_SERVICE
+port empty: EAI_SERVICE
+port -1: EAI_SERVICE
+port +80: EAI_SERVICE
+port space: EAI_SERVICE
+port 80a: EAI_NONAME
+null node port 0:
+ inet dgram 17 0 127.0.0.1 -
+scope 3:
+ inet6 stream 6 80 fe80::1%3 -
+scope 0:
+ inet6 stream 6 0 fe80::1 -
+scope max:
+ inet6 stream 6 0 fe80::1%2147483647 -
+scope past max: EAI_NONAME
+scope empty: EAI_NONAME
+scope name: EAI_NONAME
+scope on inet: EAI_NONAME
+scope as inet: EAI_NONAME
+node empty: EAI_NONAME
+node long: EAI_NONAME
+node 45 bytes:
+ inet6 stream 6 0 ::ffff:255.255.255.255 -
+node 46 bytes: EAI_NONAME
+a.b:
+ inet stream 6 0 127.0.0.1 -
+a.b.c:
+ inet stream 6 0 1.2.255.255 -
+a:
+ inet stream 6 0 255.255.255.255 -
+a.b max:
+ inet stream 6 0 1.255.255.255 -
+hex:
+ inet stream 6 0 127.0.0.1 -
+hex and octal parts:
+ inet stream 6 0 10.8.0.0 -
+zero:
+ inet stream 6 0 0.0.0.0 -
+mapped a.b:
+ inet6 stream 6 0 ::ffff:127.0.0.1 -
+d 256: EAI_NONAME
+a 256: EAI_NONAME
+c 65536: EAI_NONAME
+b 16777216: EAI_NONAME
+a 4294967296: EAI_NONAME
+five parts: EAI_NONAME
+empty part: EAI_NONAME
+ending dot: EAI_NONAME
+0x alone: EAI_NONAME
+octal 8: EAI_NONAME
+hex digit in decimal: EAI_NONAME
+space: EAI_NONAME
+stream tcp:
+ inet stream 6 80 1.2.3.4 -
+stream udp: EAI_SOCKTYPE
+dgram tcp: EAI_SOCKTYPE
+any udp:
+ inet dgram 17 80 1.2.3.4 -
+any tcp:
+ inet6 stream 6 80 ::1 -
+any icmp:
+ inet raw 1 0 1.2.3.4 -
+any icmp service: EAI_SERVICE
+raw 0:
+ inet raw 0 0 1.2.3.4 -
+raw service: EAI_SERVICE
+raw service name: EAI_NONAME
+seqpacket:
+ inet6 seqpacket 132 80 ::1 -
+v4mapped unspec:
+ inet stream 6 0 1.2.3.4 -
+v4mapped inet:
+ inet stream 6 0 1.2.3.4 -
+v4mapped v6:
+ inet6 stream 6 0 ::1 -
+v4mapped all:
+ inet6 stream 6 0 ::ffff:1.2.3.4 -
+all alone: EAI_NONAME
+v4mapped null node:
+ inet6 stream 6 5 ::1 -
+canonname null node:
+ inet stream 6 5 127.0.0.1 -
+canonname scope:
+ inet6 dgram 17 0 fe80::1%4 fe80::1%4
+zero hints:
+ inet stream 6 0 1.2.3.4 -
+ inet dgram 17 0 1.2.3.4 -
+every flag but addrconfig:
+ inet stream 6 1 1.2.3.4 1.2.3.4
+0 1
+ inet stream 6 9 127.0.0.1 -
+ inet dgram 17 9 127.0.0.1 -
+7
