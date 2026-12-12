@@ -22,10 +22,10 @@ int main(void) {
     printf("%d %d %d %d %d %d %d %d %d %d %d %d\n", _POSIX2_BC_BASE_MAX, _POSIX2_BC_DIM_MAX, _POSIX2_BC_SCALE_MAX,
            _POSIX2_BC_STRING_MAX, _POSIX2_CHARCLASS_NAME_MAX, _POSIX2_COLL_WEIGHTS_MAX, _POSIX2_EXPR_NEST_MAX,
            _POSIX2_LINE_MAX, _POSIX2_RE_DUP_MAX, _XOPEN_IOV_MAX, _XOPEN_NAME_MAX, _XOPEN_PATH_MAX);
-    printf("%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d\n", AIO_LISTIO_MAX, AIO_MAX, AIO_PRIO_DELTA_MAX,
+    printf("%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d\n", AIO_LISTIO_MAX, AIO_MAX, AIO_PRIO_DELTA_MAX,
            ATEXIT_MAX, DELAYTIMER_MAX, HOST_NAME_MAX, IOV_MAX, LOGIN_NAME_MAX, PTHREAD_DESTRUCTOR_ITERATIONS,
            PTHREAD_KEYS_MAX, PTHREAD_STACK_MIN, RTSIG_MAX, SEM_NSEMS_MAX, SEM_VALUE_MAX, SIGQUEUE_MAX, SYMLOOP_MAX,
-           TTY_NAME_MAX, TZNAME_MAX);
+           TIMER_MAX, TTY_NAME_MAX, TZNAME_MAX);
     printf("%d %d %d %d %d %d %d %d %d %d\n", FILESIZEBITS, LINK_MAX, MAX_CANON, MAX_INPUT, NAME_MAX, PATH_MAX,
            PIPE_BUF, SYMLINK_MAX, TEXTDOMAIN_MAX, TEXTDOMAIN_MAX == NAME_MAX - 3);
     printf("%d %d %d %d %d %d %d %d %d %d\n", BC_BASE_MAX, BC_DIM_MAX, BC_SCALE_MAX, BC_STRING_MAX,

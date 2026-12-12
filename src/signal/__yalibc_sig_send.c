@@ -24,6 +24,7 @@ sigset_t __yalibc_sig_mask;
 sigset_t __yalibc_sig_pending;
 unsigned __yalibc_sig_caught;
 int (*__yalibc_sig_dequeue)(int sig, int *code, union sigval *value);
+int (*__yalibc_sig_timer_take)(int sig, int take, int *code, union sigval *value);
 
 static const union sigval no_value;
 
@@ -127,6 +128,12 @@ void __yalibc_sig_take(int sig, siginfo_t *info)
 
     if (__yalibc_sig_dequeue)
         queued = __yalibc_sig_dequeue(sig, &code, &value);
+    if (__yalibc_sig_timer_take) {
+        if (!queued)
+            queued = __yalibc_sig_timer_take(sig, 1, &code, &value);
+        else if (queued == 1 && __yalibc_sig_timer_take(sig, 0, 0, 0))
+            queued = 2;
+    }
     if (queued < 2)
         __yalibc_sig_pending &= ~__YALIBC_SIGBIT(sig);
     fill(info, sig, code, value);

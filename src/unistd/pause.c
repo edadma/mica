@@ -1,7 +1,7 @@
 /* pause: waits until a signal's handler has run, then answers -1 with errno EINTR (POSIX.1-2024).
-   Only alarm's SIGALRM can arrive while it waits (README.md § Porting): with a handler it ends
-   the wait, at SIG_DFL it ends the program, and ignored, blocked or never set it leaves pause
-   waiting for ever. */
+   Only alarm's SIGALRM and the timers' signals can arrive while it waits (README.md § Porting):
+   with a handler one ends the wait, at SIG_DFL it ends the program, and ignored, blocked or never
+   set they leave pause waiting for ever. */
 #include <unistd.h>
 #include <errno.h>
 #include "__signal.h"

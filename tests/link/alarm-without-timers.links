@@ -1,0 +1,10 @@
+# alarm, pause and the wait they share, and none of the timer functions or their table.
+with src/unistd/alarm.c
+with src/unistd/pause.c
+with src/signal/__yalibc_sig_wait.c
+without src/time/__yalibc_timers.c
+without src/time/timer_create.c
+without src/time/timer_settime.c
+without src/time/timer_gettime.c
+without src/time/timer_getoverrun.c
+without src/time/timer_delete.c

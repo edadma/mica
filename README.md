@@ -237,7 +237,7 @@ work here — `_POSIX_ADVISORY_INFO`, `_POSIX_CPUTIME`, `_POSIX_FSYNC` and `_POS
 among them — and `_POSIX_ASYNC_IO` is 1; one whose functions can only fail here is 0, supported for
 compilation, and `sysconf` answers -1 for it. `limits.h` holds the minimum-or-more values a small
 system has: `PATH_MAX` 256, `NAME_MAX` 255, `NGROUPS_MAX` 8 (`sysconf`'s `_SC_STREAM_MAX` is `FOPEN_MAX`); there is no
-`PTHREAD_THREADS_MAX` or `TIMER_MAX` (indeterminate) and `sysconf` answers -1 for them. `sysconf`
+`PTHREAD_THREADS_MAX` (indeterminate) and `sysconf` answers -1 for it; `TIMER_MAX` is 32. `sysconf`
 answers `_SC_CLK_TCK` 100, `_SC_PAGESIZE` 256 and `_SC_NSIG` 40, and -1 with `EINVAL` for a name of no
 variable. `pathconf` and `fpathconf` answer the same values for every file (`__yalibc_pathconf`'s
 table), after `stat` or `fstat` finds it; `confstr`'s `_CS_PATH` is `/bin:/usr/bin`, the threads flags, the
@@ -336,10 +336,26 @@ A port with terminals supplies its own members (§ Porting).
   [0, 1e9), else EPERM. `clock_getcpuclockid` gives `CLOCK_PROCESS_CPUTIME_ID` for pid 0 or the
   process's own and answers ESRCH for any other. `CLOCK_THREAD_CPUTIME_ID` is named and read by
   nothing.
-- No event arrives while a program computes, so a timer could not tell its expiry: `timer_create`
-  makes none (EAGAIN, or EINVAL for an unknown clock), and `timer_delete`, `timer_gettime`,
-  `timer_settime` and `timer_getoverrun` answer EINVAL, no id being a timer's. `alarm` is the one
-  timed signal, sent where the library waits (§ Porting).
+- The timers work, `TIMER_MAX` (32, `limits.h`) of them at once, on `CLOCK_REALTIME`,
+  `CLOCK_MONOTONIC` and `CLOCK_PROCESS_CPUTIME_ID`, each function its own member and their table and
+  wait one more (`src/time/__yalibc_timers.c`), which a program that makes no timer never links.
+  `timer_settime` takes a relative or an absolute (`TIMER_ABSTIME`) time and a period; a time
+  already passed expires at once. `SIGEV_SIGNAL` sends `sigev_signo` with `si_code` `SI_TIMER` and
+  `sigev_value` (a null `sigevent` is `SIGALRM` with the timer's id); `SIGEV_NONE` only keeps time;
+  `SIGEV_THREAD` is EAGAIN, as `pthread_create` is, the one thread being unable to start another.
+  EINVAL answers an unknown clock, `sigev_notify` or signal, an id no timer has, a flag but
+  `TIMER_ABSTIME`, and a time with a negative `tv_sec` or a `tv_nsec` outside [0, 1e9); EAGAIN a
+  `TIMER_MAX` + 1st timer.
+- No event arrives while a program computes, so a timer's expiry is told where `alarm`'s `SIGALRM`
+  is sent, in the waits (`pause`, `sigsuspend`, `sigwait`, `sigwaitinfo`, `sigtimedwait`, and `poll`,
+  `ppoll`, `select` and `pselect`; not `sleep` or `nanosleep`, § Porting): they wait for the first of
+  alarm's time, each timer's expiry and their own deadline. The expiries a clock passed meanwhile
+  are counted, and told with one signal, the rest being overruns; while a timer's signal is pending
+  each expiry is an overrun too, and `timer_getoverrun` answers the count latched when the signal was
+  delivered or accepted, at most `DELAYTIMER_MAX`. `timer_gettime` counts a passed expiry as passed.
+  `CLOCK_REALTIME` reads whole seconds, so its timers expire when it reads their time, and the wait
+  sleeps on `CLOCK_MONOTONIC` until the last second, which it waits on `CLOCK_REALTIME`. The
+  obsolescent `getitimer` and `setitimer`, which POSIX.1-2024 removed, are not given.
 
 ## fenv.h
 
@@ -514,8 +530,10 @@ place:
   mask, the waits, `kill` and its kin, `alarm`, `pause`, the names) have no hook: no system source of
   signals exists, so their state is the core's (`src/signal/__signal.h`; `raise` reaches POSIX's
   half through a pointer, so a program of `raise` and `signal` links none of it). `alarm`'s
-  `SIGALRM` is sent only where the library waits (`pause`, `sigsuspend`, `sigwait`, `sigwaitinfo`,
-  `sigtimedwait`). **`sigsetjmp`** is the port's, beside `setjmp`: it fills the `jmp_buf` at the head
+  `SIGALRM` and the timers' signals are sent only where the library waits (`pause`, `sigsuspend`,
+  `sigwait`, `sigwaitinfo`, `sigtimedwait`, and `ppoll` and `pselect` through
+  `__yalibc_poll_wait`), which sleeps through `__yalibc_wait_until`; the timers need no hook of
+  their own. **`sigsetjmp`** is the port's, beside `setjmp`: it fills the `jmp_buf` at the head
   of the `sigjmp_buf` its `setjmp.h` defines and jumps to the core's
   `int __yalibc_sigsetjmp(sigjmp_buf env, int savemask)`, which keeps the mask; `siglongjmp` is the
   core's, over `longjmp`. `sigaltstack` fails with ENOSYS until a port supplies it. A port with
@@ -537,7 +555,7 @@ place:
   | `gethostname`, `uname` (`nodename`), `gethostid` | "localhost", id 0; `uname`'s system is "yalibc", its release and version empty, its machine `__YALIBC_MACHINE` |
   | `getlogin`, `getlogin_r` | no controlling terminal: ENXIO |
 
-- **Terminals, polling and timers** have no hook; a port replaces the functions by name, each family
+- **Terminals, polling and setting the time** have no hook; a port replaces the functions by name, each family
   together. *Terminals*: `tcgetattr`, `tcsetattr`, `tcdrain`, `tcflow`, `tcflush`, `tcsendbreak`,
   `tcgetwinsize`, `tcsetwinsize`, `tcgetsid`, `tcgetpgrp`, `tcsetpgrp`, `ttyname`, `ttyname_r` and
   `ctermid` — the core's fail (ENOTTY for a file, ENOSYS for a terminal, the empty path), there being
@@ -545,10 +563,9 @@ place:
   `cfsetospeed` only read and write `struct termios` and stay. *Polling*: the core's `ppoll` and
   `pselect` (`poll` and `select` call them) report every open descriptor ready, a terminal too, and
   wait through `__yalibc_poll_wait` only for their timeout or a signal's handler; a port that can
-  ask whether input waits supplies its own `ppoll` and `pselect`. *Timers*: `timer_create` (EAGAIN:
-  none may be made) with `timer_delete`, `timer_gettime`, `timer_settime`, `timer_getoverrun`
-  (EINVAL); `clock_settime` (EPERM) alone. The one zone is UTC: `tzset` and its variables say so,
-  and `getdate` fills in from that time.
+  ask whether input waits supplies its own `ppoll` and `pselect`. *Time*: `clock_settime` (EPERM)
+  alone; the timers are the core's, over the clocks and `__yalibc_wait_until`. The one zone is UTC:
+  `tzset` and its variables say so, and `getdate` fills in from that time.
 - **Spawning** (`spawn.h`): the attributes and the file actions are the core's objects, laid out in
   the header — `posix_spawnattr_t`'s six members, and `posix_spawn_file_actions_t`'s list of `struct
   __yalibc_spawn_action` in the order added, each with its path's copy. A port with processes
@@ -798,7 +815,7 @@ members from `__yalibc_sig_send` to `getpid` (`src/signal/` but for `signal.c` a
 functions: the 48 members from `fork` to `pclose` (36 in `src/unistd/`, 10 in `src/sys/`, `popen` and
 `pclose`) and the headers `sys/wait.h`, `sys/resource.h`, `sys/times.h` and `sys/utsname.h`; and `spawn.h` with `src/spawn/`'s 24
 members, `swab`, `getentropy`, `crypt`, `encrypt`, `setkey`, `posix_openpt`, `grantpt`, `unlockpt`,
-`ptsname` and `ptsname_r`; and the 32 members of the time
+`ptsname` and `ptsname_r`; and the 33 members of the time
 zone, `getdate`, the timers, `poll.h`, `sys/select.h`, `termios.h` and the terminal functions
 (`tzset` to `ctermid`). Nothing is taken from PDCLib or
 any other library.

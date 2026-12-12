@@ -74,10 +74,22 @@ void __yalibc_sig_flush(void);
 int __yalibc_sig_lowest(sigset_t set);
 
 /* What sigsuspend, pause, sigwait, sigwaitinfo and sigtimedwait wait for (__yalibc_sig_wait's
-   member): returns 1 once alarm's time has come, having sent SIGALRM, or 0 once CLOCK_MONOTONIC
-   reads *until; with no alarm set and until null it never returns, nothing else being able to send
-   a signal. */
+   member): returns 1 once alarm's time or a timer's expiry has come, having told it (SIGALRM sent,
+   or the timer's notification made), or 0 once CLOCK_MONOTONIC reads *until; with nothing to come
+   and until null it never returns, nothing else being able to send a signal. */
 int __yalibc_sig_wait(const struct timespec *until);
+
+/* Null until a program makes a timer, then the timers' wait (__yalibc_timers' member), to which
+   __yalibc_sig_wait hands its whole wait: it answers as __yalibc_sig_wait does, telling alarm's
+   time and each timer's expiry in the order they come. __yalibc_sig_wait's member defines it. */
+extern int (*__yalibc_sig_timer_wait)(const struct timespec *until);
+
+/* Null until a program makes a timer, then the timers' part in __yalibc_sig_take (__yalibc_timers'
+   member): with take 0 it answers whether a timer's signal sig is pending; otherwise it takes the
+   first, its si_code SI_TIMER into *code and its sigev_value into *value, latches the timer's
+   overrun count, and answers 1, or 2 when another timer's sig is still pending, or 0 where none
+   is. __yalibc_sig_send's member defines it. */
+extern int (*__yalibc_sig_timer_take)(int sig, int take, int *code, union sigval *value);
 
 /* What sigwait, sigwaitinfo and sigtimedwait share (its own member): takes the lowest pending signal
    of *set into *info and answers its number; with none pending it waits, for ever where timeout is

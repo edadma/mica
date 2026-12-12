@@ -1,0 +1,7 @@
+# timer_getoverrun and the table it reads; each other timer function is a member of its own.
+with src/time/timer_getoverrun.c
+with src/time/__yalibc_timers.c
+without src/time/timer_create.c
+without src/time/timer_settime.c
+without src/time/timer_gettime.c
+without src/time/timer_delete.c

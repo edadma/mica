@@ -108,10 +108,11 @@
 #define _XOPEN_PATH_MAX 1024
 
 /* The limits that never change at run time, each the least POSIX allows unless yalibc holds more:
-   atexit's 32 registrations (stdlib.h). A limit the system stubs cannot bound — ARG_MAX, CHILD_MAX,
-   OPEN_MAX, STREAM_MAX, PAGESIZE — is left out, as are those of options yalibc does not support
-   (MQ_OPEN_MAX, MQ_PRIO_MAX, SS_REPL_MAX) and TIMER_MAX and PTHREAD_THREADS_MAX, whose least values
-   are more than the one process's one thread could use; sysconf answers each. */
+   atexit's 32 registrations (stdlib.h), and the 32 timers timer_create's table holds (time.h). A
+   limit the system stubs cannot bound — ARG_MAX, CHILD_MAX, OPEN_MAX, STREAM_MAX, PAGESIZE — is left
+   out, as are those of options yalibc does not support (MQ_OPEN_MAX, MQ_PRIO_MAX, SS_REPL_MAX) and
+   PTHREAD_THREADS_MAX, whose least value is more than the one process's one thread could use;
+   sysconf answers each. */
 #define AIO_LISTIO_MAX 2
 #define AIO_MAX 1
 #define AIO_PRIO_DELTA_MAX 0
@@ -128,6 +129,7 @@
 #define SEM_VALUE_MAX 32767
 #define SIGQUEUE_MAX 32
 #define SYMLOOP_MAX 8
+#define TIMER_MAX 32
 #define TTY_NAME_MAX 9
 #define TZNAME_MAX 6
 

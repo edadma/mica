@@ -2,8 +2,8 @@
    set before, or with seconds 0 sets none; it answers the whole seconds that were left of the one
    set before, rounded up and at least 1, or 0 when none was (POSIX.1-2024). Nothing interrupts a
    program that computes, so the signal is sent where the library waits and nowhere else: in pause,
-   sigsuspend, sigwait, sigwaitinfo and sigtimedwait (README.md § Porting). sleep and nanosleep
-   do not look at it. With a clock that cannot be read the time is taken as 0. */
+   sigsuspend, sigwait, sigwaitinfo and sigtimedwait (README.md § Porting), and ppoll and pselect,
+   beside the timers' expiries. sleep and nanosleep do not look at it. With a clock that cannot be read the time is taken as 0. */
 #include <unistd.h>
 #include <time.h>
 #include "__signal.h"

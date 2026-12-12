@@ -3,7 +3,8 @@
    and contributors, CC0 1.0, https://github.com/DevSolar/pdclib at commit
    38b588d2f97ca5346ebebfd01f05f318ef116692): the signal numbers are Linux's, as PDCLib's are, and
    SIG_DFL, SIG_ERR and SIG_IGN are pointers no function has. No signal arrives but by raise, kill
-   and their kin, and by alarm where the library waits; each function is its own member. POSIX lets
+   and their kin, and by alarm and the timers where the library waits; each function is its own
+   member. POSIX lets
    this header show time.h's names, and every name of sys/types.h ends in _t, which any POSIX header
    may define. */
 #ifndef _SIGNAL_H
