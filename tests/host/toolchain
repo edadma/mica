@@ -18,6 +18,12 @@ member=clang -std=c17 -nostdinc -fno-builtin -ffp-contract=off -O1 -Wall -Werror
 internal=-I {dir}
 define=-D{name}=1
 
+# tests/host/va_list.c checked, not compiled, for the target {target} against the installed headers,
+# {define} one macro as `define` spells it; `targets` is each target it is checked for — va_list is a
+# pointer on some, a structure on some and an array on others. No words for `targets` is no check.
+targets=armv7-none-eabi armebv7-none-eabi x86_64-linux aarch64-linux i386-linux msp430-none-elf
+elsewhere=clang --target={target} -std=c17 -nostdinc -ffreestanding -fsyntax-only -Wall -Werror -isystem {include} {define} tests/host/va_list.c
+
 # The objects {objects} to the archive {archive}.
 archive=ar rcs {archive} {objects}
 

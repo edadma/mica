@@ -101,7 +101,7 @@ typedef long fpos_t;
 /* stdarg.h's va_list, which stdio.h may not define under that name (C99 §7.19.1p1). */
 #ifndef __YALIBC_VA_LIST
 #define __YALIBC_VA_LIST
-typedef char *__yalibc_va_list;
+typedef @VA_LIST_TYPE@ __yalibc_va_list;
 #endif
 
 int remove(const char *filename);

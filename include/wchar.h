@@ -61,11 +61,11 @@ typedef struct __yalibc_file FILE;
    the prototypes use. */
 #ifndef __YALIBC_VA_LIST_NAME
 #define __YALIBC_VA_LIST_NAME
-typedef char *va_list;
+typedef @VA_LIST_TYPE@ va_list;
 #endif
 #ifndef __YALIBC_VA_LIST
 #define __YALIBC_VA_LIST
-typedef char *__yalibc_va_list;
+typedef @VA_LIST_TYPE@ __yalibc_va_list;
 #endif
 
 #define NULL ((void *)0)
