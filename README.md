@@ -752,8 +752,8 @@ family, `posix_memalign`, `reallocarray`, `qsort_r`, `getline` and `getdelim`, `
 `sys/socket.h`, `libgen.h`, `search.h`, `fnmatch.h`, `regex.h` (its compiler, both its matchers and
 the comparison of matches they share), `unistd.h`'s `getopt`, `read`, `write`, `close`, `lseek`,
 `isatty`, `unlink` and `sleep`, `fcntl.h` with `open` and `creat`, `stdio.h`'s `fileno` and
-`fdopen`, and `time.h`'s `gmtime_r`, `localtime_r`, `strptime`, C23's `timegm`, the clocks and
-sleeps with their wait, `__yalibc_wait_until`, C17's `timespec_get`, and `sys/stat.h` with `fstat`,
+`fdopen`, and `time.h`'s `gmtime_r`, `localtime_r`, `asctime_r`, `ctime_r` (with the text
+`asctime` shares, `__yalibc_asctime`), `strptime`, C23's `timegm`, the clocks and sleeps with their wait, `__yalibc_wait_until`, C17's `timespec_get`, and `sys/stat.h` with `fstat`,
 `stat`, `lstat` and the status they share, `__yalibc_fstat`, and the paths and file status
 (`sys/statvfs.h`, `sys/time.h`, `access` to `unlinkat`, `sys/stat.h`'s `chmod` to `futimens`,
 `renameat`, `realpath`, `mkstemp`, `mkostemp`, `mkdtemp`), and the rest of the descriptor

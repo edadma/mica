@@ -13,6 +13,10 @@ int __yalibc_tm(time_t t, struct tm *tm);
 /* "Sunday" to "Saturday" by tm_wday, then "January" to "December" by 7 + tm_mon. */
 extern const char *const __yalibc_time_names[19];
 
+/* asctime's text of *timeptr at buf, which it answers: 26 bytes for a time whose fields are in range
+   and whose year is 1000 to 9999, and never more than 7 + 4 * 3 * sizeof(int) + 3 * sizeof(long) + 6. */
+char *__yalibc_asctime(const struct tm *timeptr, char *buf);
+
 /* Reads clock_id into *tp and answers 0, or answers EINVAL, *tp untouched, for a clock id none of
    time.h's three or a clock the target's stub cannot read (errno then as the stub left it). */
 int __yalibc_clock(clockid_t clock_id, struct timespec *tp);
