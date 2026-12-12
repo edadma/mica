@@ -425,4 +425,12 @@ void sync(void);
 int posix_close(int fildes, int flag);
 int lockf(int fildes, int function, off_t size);
 
+/* swab, which exchanges adjacent bytes, and three with nothing beneath them (README.md
+   § Porting): getentropy fails with ENOSYS (EINVAL past GETENTROPY_MAX), crypt
+   answers a null pointer with ENOSYS and encrypt sets errno to ENOSYS. */
+void swab(const void *restrict src, void *restrict dest, ssize_t nbytes);
+int getentropy(void *buffer, size_t length);
+char *crypt(const char *key, const char *salt);
+void encrypt(char block[64], int edflag);
+
 #endif

@@ -152,4 +152,14 @@ int mkstemp(char *template);
 int mkostemp(char *template, int flags);
 char *mkdtemp(char *template);
 
+/* The pseudo-terminal functions and setkey (README.md § Porting): no port's stub
+   opens a pseudo-terminal, so posix_openpt fails with ENOSYS, grantpt and unlockpt with EINVAL,
+   ptsname and ptsname_r with ENOTTY; setkey sets errno to ENOSYS. */
+int posix_openpt(int oflag);
+int grantpt(int fildes);
+int unlockpt(int fildes);
+char *ptsname(int fildes);
+int ptsname_r(int fildes, char *name, size_t namesize);
+void setkey(const char *key);
+
 #endif
