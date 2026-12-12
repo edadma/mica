@@ -2,10 +2,12 @@
 
 **yalibc** is a small C library, a C99 core with C17's headers — `string.h`, `ctype.h`, `stdlib.h` (with C11's `aligned_alloc`, `quick_exit` and `at_quick_exit`), `inttypes.h`, `stdio.h` (streams,
 files, temporary files and the `printf` and `scanf` families with exact floating conversions), `math.h` (the exact functions and
-the transcendental ones, each within 1 ulp, the float forms in float arithmetic of their own), `setjmp.h`, `assert.h`, `signal.h`, `locale.h` (the "C" locale), `time.h` (UTC, with a 64-bit `time_t`), `wchar.h` (its wide input and output and the wprintf and wscanf families among it) and `wctype.h` (UTF-8 multibyte characters of the Basic Multilingual Plane, ASCII classified), C11's `uchar.h` (UTF-16 and UTF-32 over the same UTF-8) and the freestanding headers, C11's `stdalign.h` and `stdnoreturn.h` among them, C11's `threads.h` (one thread: a second cannot be started, and the mutexes, condition variables, `call_once` and thread-specific storage serve the one there is),
+the transcendental ones, each within 1 ulp, the float forms in float arithmetic of their own), `setjmp.h`, `assert.h`, `signal.h`, `locale.h` (the "C" locale), `time.h` (UTC, with a 64-bit `time_t`), `wchar.h` (its wide input and output and the wprintf and wscanf families among it) and `wctype.h` (UTF-8 multibyte characters of the Basic Multilingual Plane, ASCII classified), C11's `uchar.h` (UTF-16 and UTF-32 over the same UTF-8) and the freestanding headers, C11's `stdalign.h` and `stdnoreturn.h` among them, C11's `threads.h` (one thread: a second cannot be started, and the mutexes, condition variables, `call_once` and thread-specific storage serve the one there is), C17's `fenv.h` (one rounding direction and no exception flag, § fenv.h),
 with POSIX.1-2024's functions that need no system — `strings.h`, `endian.h`, `arpa/inet.h` with the
 OS-free parts of `netinet/in.h` and `sys/socket.h`, `libgen.h`, `search.h`, `fnmatch.h`, `regex.h`
-(basic and extended regular expressions), `unistd.h`'s `getopt`, and the additions to `string.h`, `stdlib.h` (the environment, `drand48`, `posix_memalign`),
+(basic and extended regular expressions), `unistd.h`'s `getopt` and its configuration (`sysconf`,
+`pathconf`, `fpathconf`, `confstr`; § Configuration), the types and constants of `sys/types.h`,
+`sys/un.h`, `netinet/tcp.h`, `cpio.h` and `tar.h`, and the additions to `string.h`, `stdlib.h` (the environment, `drand48`, `posix_memalign`),
 `stdio.h` (`getline`, `asprintf`, memory streams) and `time.h` (`gmtime_r`, `strptime`, `timegm`) —
 and the POSIX functions over a port's system stubs: `unistd.h`'s `read`, `write`, `close`, `lseek`,
 `isatty`, `unlink`, `_exit` and `sleep`, `fcntl.h`'s `open` and `creat`, `stdio.h`'s `fileno` and
@@ -20,16 +22,20 @@ in the Bitty8 repository.
 
 | Directory | What is in it |
 | --- | --- |
-| `include/` | the public headers, portable templates: a `@NAME@` is written in by the port's sysroot builder — `int`'s width, the types of `size_t`, `intptr_t` and `int16_t`, the limits and scanf length modifiers that go with them, `BUFSIZ`, `FOPEN_MAX`, `FILENAME_MAX`, and `@CONFIG_HEADER@`, the port's configuration header |
-| `include/sys/`, `include/netinet/`, `include/arpa/` | POSIX's `sys/socket.h`, `netinet/in.h` and `arpa/inet.h`, the parts that need no system, and `sys/stat.h`, a file's status |
-| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s), `src/threads/` | each header's functions, one to a file, with the internals only that header uses |
+| `include/` | the public headers, portable templates: a `@NAME@` is written in by the port's sysroot builder — `int`'s width, the types of `size_t`, `intptr_t`, `int16_t` and `int32_t`, the limits, constants and printf and scanf length modifiers that go with them, `BUFSIZ`, `FOPEN_MAX`, `FILENAME_MAX`, and `@CONFIG_HEADER@`, the port's configuration header |
+| `include/sys/`, `include/netinet/`, `include/arpa/` | POSIX's `sys/socket.h`, `netinet/in.h` and `arpa/inet.h`, the parts that need no system, `sys/stat.h`, a file's status, and the types and constants of `sys/types.h`, `sys/un.h` and `netinet/tcp.h`; `cpio.h` and `tar.h` are in `include/` |
+| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s), `src/threads/`, `src/fenv/` | each header's functions, one to a file, with the internals only that header uses |
 | `src/complex/` | `complex.h`'s functions, each × `f` and `l`, for a compiler with complex types (§ complex.h): not built where the compiler defines `__STDC_NO_COMPLEX__`, as Bitty8's b8cc does |
+| `src/stdatomic/` | `stdatomic.h`'s functions — the two fences and the four `atomic_flag` operations — for a compiler with atomic types (§ stdatomic.h): not built where the compiler defines `__STDC_NO_ATOMICS__`, as Bitty8's b8cc does |
 | `src/internal/` | what several headers share: `__fp.h`, `__stdio.h`, `__yalibc_pack.c`, `__yalibc_unpack.c`, `__yalibc_fpwork.c` |
 | `arch/bitty8/` | the Bitty8 port: `include/` (`errno.h`, `fcntl.h`, `setjmp.h`, `sys/b8stubs.h`), `src/__port.h`, `src/*.s` and `src/int32/`, and `tests/`, the port's own tests |
 | `tests/` | yalibc's own suite: `tests/<area>/<name>.c` and the exact output it must print, with the helpers' headers at the top, and `tests/gen/`, the sysl oracles that compute the expectations of the sweeps and vectors (`tests/README.md`) |
 | `tests/host/` | the host runner, `run.sysl`: the areas holding a `host-links` file, compiled with the host's clang against yalibc's headers and members and run natively (`tests/README.md` § The host runner) |
 | `tests/complex/` | `complex.h` on the host: every special value of Annex G.6 for `cexp`, `clog`, `csqrt`, what `cpow` = `cexp(y clog x)` implies, `cproj`, `carg`, `cabs` and `conj`, each with its conjugate and × `f`/`l`, the branch cuts with both signed zeros, and the header (`I`, `CMPLX` in static initializers); `ccosh`, `csinh` and `ctanh` at every line of G.6.2.4–G.6.2.6 with their even/odd and conjugate symmetries, and `ccos`, `csin` and `ctan` at the same lines through iz (`cx_hyperbolic`, `cx_trig`); `casinh`, `catanh`, `cacosh` and `cacos` at every line of G.6.2.1–G.6.2.3 and G.6.1.1 with their symmetries, `casin` and `catan` through iz, each cut crossed with both signed zeros, the poles, and z on an axis against the real functions (`cx_inverse`); `cx_acc_*`, the oracle's, hold each function × `f` to D11's bound over ordinary values, the axes, moduli near 1, huge and tiny moduli, `cexp` near overflow, `cpow` to |y log x| of 2^12, the six trigonometric and hyperbolic functions past cosh's overflow, at huge imaginary parts, near π/2 and with `ctanh`'s large real parts, and the six inverse functions near ±1 and ±i, on and just off each cut, at |z| from 2^-1074 to 2^1024 and around the 2^27 switch, and at |x| near 1 with tiny y |
 | `tests/mathhost/` | the float members on an LP64 host, each result's bits line for line what Bitty8 prints |
+| `tests/fenv/`, `tests/fenvhost/` | `fenv.h` (§ fenv.h): the header alone and its macros in `#if`, every function's answer for 0, `FE_ALL_EXCEPT`, `FE_TONEAREST` and values naming nothing supported, and the environment round trips; `fenvhost/` runs the same programs on the host |
+| `tests/stdinthost/` | `stdint.h`'s 32-bit types on an LP64 host, where they are `int` and `unsigned int`: their sizes and types, their limits' and constants' types, `inttypes.h`'s 32-bit `PRI` and `SCN` macros through the host's `printf` and `sscanf`, `char32_t`, `wint_t`'s limits, and the 32-bit byte swaps; and the pointer-width types, `long` and `unsigned long` there: `INTPTR_MIN` to `SIZE_MAX` with their types and values, in `#if` too, the `PTR` `PRI` and `SCN` macros, `limits.h`'s `LONG_MIN`, `LONG_MAX` and `ULONG_MAX`, and `SSIZE_MAX` |
+| `tests/stdatomic/` | `stdatomic.h` on the host: every generic function, plain and explicit, on each of the 37 atomic types (`at_generics`); every order each operation takes, both fences as macro and function (`at_orders`); `atomic_flag`'s returns, both forms, each order, each argument evaluated once (`at_flag`); the lock-free macros in `#if`, each type's identity and `atomic_is_lock_free`, `kill_dependency`, `ATOMIC_VAR_INIT` (`at_header`); the header's namespace (`at_namespace`); pointers stepping by elements and structs and floats compared by representation (`at_pointer_struct`); and wraparound at both ends of each width, signed included (`at_wrap`). One thread only: the host runner links yalibc and the host's C library but no thread library a program could reach through yalibc's headers |
 
 The core is plain C99, its headers C17: what C11 added (`_Noreturn` on the functions that do not
 return, `static_assert`, `max_align_t`, `float.h`'s new macros, `aligned_alloc` and the quick exit) is
@@ -122,6 +128,76 @@ Bitty8 does not build it: b8cc has no complex types and defines `__STDC_NO_COMPL
 implementation leave the header out (C11 §6.10.8.3), so neither the header nor `src/complex/`'s
 members are in Bitty8's sysroot or `libc.b8a` — all 66 functions are yalibc's on the host alone. Its tests run on the host (`tests/complex/`, through
 `tests/host/run.sysl`).
+
+## Configuration
+
+`unistd.h` claims POSIX.1-2024 (`_POSIX_VERSION` and `_POSIX2_VERSION` 202405L) and not the XSI
+option: XSI's least `PATH_MAX` is 1024 and yalibc's is 256, so `_XOPEN_VERSION` and the `_XOPEN_`
+options are left out and `sysconf` answers -1 for them. Each option POSIX makes mandatory is 202405L
+(or greater than zero where its page asks only that); an optional one is 202405L where its functions
+work here — `_POSIX_ADVISORY_INFO`, `_POSIX_CPUTIME`, `_POSIX_FSYNC` and `_POSIX_SYNCHRONIZED_IO`
+among them — and `_POSIX_ASYNC_IO` is 1; one whose functions can only fail here is 0, supported for
+compilation, and `sysconf` answers -1 for it. `limits.h` holds the minimum-or-more values a small
+system has: `PATH_MAX` 256, `NAME_MAX` 255, `NGROUPS_MAX` 8 (`sysconf`'s `_SC_STREAM_MAX` is `FOPEN_MAX`); there is no
+`PTHREAD_THREADS_MAX` or `TIMER_MAX` (indeterminate) and `sysconf` answers -1 for them. `sysconf`
+answers `_SC_CLK_TCK` 100, `_SC_PAGESIZE` 256 and `_SC_NSIG` 40, and -1 with `EINVAL` for a name of no
+variable. `pathconf` and `fpathconf` answer the same values for every file (`__yalibc_pathconf`'s
+table), after `stat` or `fstat` finds it; `confstr`'s `_CS_PATH` is `/bin:/usr/bin`, the threads flags, the
+environment and the width-restricted environments are empty strings, and a programming environment's
+flags have no value (none is supported, `int` being narrower than ILP32's): 0, `errno` unchanged. The types of `sys/types.h` are re-homed under `__YALIBC_<TYPE>` guards in every header that
+must declare one too (`intptr_t` among them, in `stdint.h` and `unistd.h`).
+
+## fenv.h
+
+`fenv.h` (C17 §7.6) is the minimal one an implementation may give: its floating arithmetic rounds to
+nearest and records no exception. yalibc does not do the arithmetic — a port's compiler and runtime
+do (Bitty8's soft float rounds to nearest, ties to even, and has no flags) — so the header claims only
+what yalibc's functions can keep:
+
+- **Supported:** `FE_TONEAREST` (0), the one rounding direction; `fenv_t` and `fexcept_t`;
+  `FE_DFL_ENV`, the environment a program starts in; `FE_ALL_EXCEPT`, 0; the 11 functions.
+- **Not supported, so not defined:** `FE_DOWNWARD`, `FE_UPWARD`, `FE_TOWARDZERO`, and every
+  exception macro — §7.6p6 defines `FE_DIVBYZERO`, `FE_INEXACT`, `FE_INVALID`, `FE_OVERFLOW` and
+  `FE_UNDERFLOW` each only where the functions support it, so `#if defined(FE_INEXACT)` answers.
+- **The answers** are what §7.6.2–7.6.4 require of such an implementation: `feclearexcept`,
+  `feraiseexcept`, `fesetexceptflag` and `fegetexceptflag` succeed (0) for an argument of 0 and
+  refuse (1) any other, which names no supported exception, `fegetexceptflag` storing nothing when
+  it refuses; `fetestexcept` answers 0; `fegetround` answers `FE_TONEAREST` and `fesetround`
+  establishes it alone (0), refusing every other value (1); `fegetenv`, `feholdexcept` (non-stop
+  mode is the only mode), `fesetenv` and `feupdateenv` succeed. `FLT_ROUNDS` stays 1 and
+  `math_errhandling` `MATH_ERRNO`.
+- **`#pragma STDC FENV_ACCESS`** is the compiler's to read; with one mode and no flags it changes
+  nothing.
+
+Rounding modes and the five flags would need the arithmetic itself to keep them (on Bitty8, the
+runtime's soft float, with the compiler honouring `FENV_ACCESS`); until a port does, this is the
+honest header. One portable member per function, in `src/fenv/`, and `__yalibc_fe_dfl_env`, the
+object `FE_DFL_ENV` points at. On the host runner (`tests/fenvhost/`) the programs use this header
+and these members, which say nothing about the host FPU's real state — they describe yalibc, not the
+host.
+
+## stdatomic.h
+
+`stdatomic.h` (C17 §7.17) is written for a compiler that has atomic types and clang's `__c11_atomic_*`
+builtins: each generic function is a macro over its builtin, which takes an `_Atomic` object of any
+type — integer, pointer, float or struct — steps an atomic pointer by elements (DR 486), and compares
+by representation (DR 431), so a compare-exchange on a struct or a float tells −0 from +0 and
+matches a NaN with the same bits. `memory_order`'s six values are the builtins' 0–5. The 37 atomic
+types are `_Atomic` of the types written in from the target, as `stdint.h`'s are, so the header
+declares none of `stddef.h`'s, `stdint.h`'s or `uchar.h`'s names. Every `ATOMIC_*_LOCK_FREE` is `2`, a
+plain number `#if` reads (DR 458): every atomic integer and pointer type is always lock-free, and
+`atomic_is_lock_free` answers true of each. `ATOMIC_VAR_INIT` is kept, obsolescent (DR 485), and
+`kill_dependency(y)` is `(y)`.
+
+The fences and the four `atomic_flag` operations are functions (§7.1.4p1), `src/stdatomic/`'s
+members, beside macros doing the same in place. Each `atomic_flag` operation, and each fence not
+`memory_order_relaxed`, is sequentially consistent whatever order it is given — never weaker than asked,
+and so `atomic_flag_clear_explicit` takes `memory_order_consume`, which §7.17.8.2 allows and a store does
+not.
+
+Bitty8 does not build it: b8cc has no atomic types and defines `__STDC_NO_ATOMICS__`, which lets an
+implementation leave the header out (C17 §6.10.8.3), so neither the header nor `src/stdatomic/`'s
+members are in Bitty8's sysroot or `libc.b8a`. Its tests run on the host, one thread (`tests/stdatomic/`).
 
 ## Porting
 
@@ -280,7 +356,8 @@ nine new macros, `fopen`'s and `freopen`'s exclusive `x` modes, `aligned_alloc`,
 `quick_exit`, the `_Noreturn` on the functions that do not return, `uchar.h` — `mbrtoc16`,
 `c16rtomb`, `mbrtoc32` and `c32rtomb` over `wchar.h`'s `mbrtowc` and `wcrtomb`, `c16rtomb` holding a
 high surrogate as DR 488 reads §7.28.1.2 — and `threads.h`, its 25 functions over the one thread a
-program has and the table of thread-specific storage they share, `__yalibc_tss`.
+program has and the table of thread-specific storage they share, `__yalibc_tss`. `fenv.h`, its 11
+functions and `__yalibc_fe_dfl_env`, is written from C17 §7.6 alone.
 
 ## License
 

@@ -16,6 +16,12 @@ typedef @SIZE_TYPE@ size_t;
 typedef @PTRDIFF_TYPE@ ssize_t;
 #endif
 
+/* POSIX's file offset, as sys/types.h has it: long, the type of fseek's offset. */
+#ifndef __YALIBC_OFF_T
+#define __YALIBC_OFF_T
+typedef long off_t;
+#endif
+
 #define NULL ((void *)0)
 
 #define EOF (-1)

@@ -123,6 +123,11 @@ struct stat {
 #define S_ISGID 02000
 #define S_ISVTX 01000
 
+/* The tv_nsec values that tell futimens and utimensat to set a time to now, or to leave it: Linux's,
+   neither a count of nanoseconds a time can hold. */
+#define UTIME_NOW 1073741823L
+#define UTIME_OMIT 1073741822L
+
 int fstat(int fildes, struct stat *buf);
 int stat(const char *restrict path, struct stat *restrict buf);
 int lstat(const char *restrict path, struct stat *restrict buf);

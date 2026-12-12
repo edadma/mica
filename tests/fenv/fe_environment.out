@@ -1,0 +1,4 @@
+fegetenv 0 fesetenv 0 feupdateenv 0 the default 1
+feholdexcept 0 test 0 as fegetenv 1 fesetround(1) 1 feupdateenv 0 to nearest 1
+feholdexcept 0 fesetenv 0 test 0
+fesetenv(FE_DFL_ENV) 0 feupdateenv(FE_DFL_ENV) 0 to nearest 1 fegetenv 0 the default 1

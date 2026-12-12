@@ -23,15 +23,23 @@ import sysl.fs.{entries, exists, is_dir, make_dir_all, make_temp_dir, read_text,
 import sysl.process.{Status, Stdio, capture}
 
 // The `@NAME@`s of yalibc's header templates for a host where `int` is 32 bits and `long` and pointers
-// 64 (LP64). `@CONFIG_HEADER@` is `yalibc_host.h`, empty: no header of yalibc's reads a port's
-// configuration.
+// 64 (LP64): `int32_t` is `int`, so its limits and `INT32_C` take no suffix and `PRId32` no length
+// modifier (`@LEN32@`); `long`'s limits are 64-bit; `intptr_t`, `ptrdiff_t` and `ssize_t` are `long`,
+// so their limits are `long` constants
+// and `PRIdPTR` takes `l` (`@PRIPTR@`); `wint_t` is `unsigned int`, so its limits are `unsigned int` constants.
+// `@CONFIG_HEADER@` is `yalibc_host.h`, empty: no header of yalibc's reads a port's configuration.
 val HOST_VALUES = [("CONFIG_HEADER", "yalibc_host.h"), ("INT_BITS", "32"), ("INT16_TYPE", "short"),
     ("UINT16_TYPE", "unsigned short"), ("INTPTR_TYPE", "long"), ("UINTPTR_TYPE", "unsigned long"), ("SCN16", "h"),
     ("SCNPTR", "l"), ("SIZE_TYPE", "unsigned long"), ("PTRDIFF_TYPE", "long"), ("USHRT_MAX", "65535"),
     ("INT_MIN", "(-2147483647 - 1)"), ("INT_MAX", "2147483647"), ("UINT_MAX", "0xFFFFFFFFu"), ("UINT16_MAX", "65535"),
-    ("UINT16_C", "c"), ("UINTPTR_MAX", "0xFFFFFFFFFFFFFFFFuL"), ("SIZE_MAX", "0xFFFFFFFFFFFFFFFFuL"), ("WCHAR_TYPE", "int"),
-    ("WCHAR_MIN", "(-2147483647 - 1)"), ("WCHAR_MAX", "2147483647"), ("WINT_MIN", "(-2147483647 - 1)"),
-    ("WINT_MAX", "2147483647"), ("BUFSIZ", "1024"), ("FOPEN_MAX", "8"), ("FILENAME_MAX", "1024")]
+    ("UINT16_C", "c"), ("INT32_TYPE", "int"), ("UINT32_TYPE", "unsigned int"), ("INT32_MIN", "(-2147483647 - 1)"),
+    ("INT32_MAX", "2147483647"), ("UINT32_MAX", "0xFFFFFFFFu"), ("INT32_C", "c"), ("UINT32_C", "c ## U"), ("LEN32", ""),
+    ("LONG_MIN", "(-9223372036854775807L - 1)"), ("LONG_MAX", "9223372036854775807L"),
+    ("ULONG_MAX", "0xFFFFFFFFFFFFFFFFuL"), ("INTPTR_MIN", "(-9223372036854775807L - 1)"), ("INTPTR_MAX", "9223372036854775807L"),
+    ("PTRDIFF_MIN", "(-9223372036854775807L - 1)"), ("PTRDIFF_MAX", "9223372036854775807L"), ("PRIPTR", "l"),
+    ("UINTPTR_MAX", "0xFFFFFFFFFFFFFFFFuL"), ("SIZE_MAX", "0xFFFFFFFFFFFFFFFFuL"), ("WCHAR_TYPE", "int"),
+    ("WCHAR_MIN", "(-2147483647 - 1)"), ("WCHAR_MAX", "2147483647"), ("WINT_MIN", "0u"),
+    ("WINT_MAX", "0xFFFFFFFFu"), ("BUFSIZ", "1024"), ("FOPEN_MAX", "8"), ("FILENAME_MAX", "1024")]
 
 // The flags every compilation takes; a program's own, and yalibc's members, take the include paths too.
 val CLANG_FLAGS = ["-std=c17", "-Wall", "-Werror", "-nostdinc", "-fno-builtin", "-ffp-contract=off", "-O1"]

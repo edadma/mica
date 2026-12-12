@@ -15,11 +15,18 @@ typedef @SIZE_TYPE@ size_t;
 /* clock's ticks a second: milliseconds, 300 of Bitty8's nominal cycles each. */
 #define CLOCKS_PER_SEC 1000
 
-/* Processor time in CLOCKS_PER_SEC ticks, wrapping after about 49.7 days. */
+/* Processor time in CLOCKS_PER_SEC ticks, wrapping after about 49.7 days. This type, time_t and
+   clockid_t are sys/types.h's too, under the same guards. */
+#ifndef __YALIBC_CLOCK_T
+#define __YALIBC_CLOCK_T
 typedef unsigned long clock_t;
+#endif
 
 /* Seconds since 1970-01-01 00:00:00 UTC, leap seconds not counted. */
+#ifndef __YALIBC_TIME_T
+#define __YALIBC_TIME_T
 typedef long long time_t;
+#endif
 
 struct tm {
     int tm_sec;
@@ -60,7 +67,10 @@ struct timespec {
 
 /* A clock: the calendar time, in whole seconds from the target's _time; the cycles since reset, from
    its _clock, which never go back; and the processor time of the one process, the same cycles. */
+#ifndef __YALIBC_CLOCKID_T
+#define __YALIBC_CLOCKID_T
 typedef int clockid_t;
+#endif
 #define CLOCK_REALTIME 0
 #define CLOCK_MONOTONIC 1
 #define CLOCK_PROCESS_CPUTIME_ID 2

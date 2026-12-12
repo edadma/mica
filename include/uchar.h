@@ -31,7 +31,7 @@ typedef struct __yalibc_mbstate mbstate_t;
 #endif
 
 typedef @UINT16_TYPE@ char16_t;
-typedef unsigned long char32_t;
+typedef @UINT32_TYPE@ char32_t;
 
 size_t mbrtoc16(char16_t *restrict pc16, const char *restrict s, size_t n, mbstate_t *restrict ps);
 size_t c16rtomb(char *restrict s, char16_t c16, mbstate_t *restrict ps);

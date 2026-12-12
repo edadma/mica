@@ -37,6 +37,19 @@ typedef @WCHAR_TYPE@ wchar_t;
 #define RAND_MAX 32767
 #define MB_CUR_MAX ((size_t)3)
 
+/* POSIX's: waitpid's options, and what a status from wait, waitpid or system says, encoded as Linux
+   does — an exit's status in bits 8–15 over zeros, a terminating signal in bits 0–6 with bit 7 for a
+   core dump, a stop as 0x7F with the signal in bits 8–15. */
+#define WNOHANG 1
+#define WUNTRACED 2
+#define WEXITSTATUS(stat_val) (((stat_val) >> 8) & 0xFF)
+#define WTERMSIG(stat_val) ((stat_val) & 0x7F)
+#define WSTOPSIG(stat_val) WEXITSTATUS(stat_val)
+#define WIFEXITED(stat_val) (WTERMSIG(stat_val) == 0)
+#define WIFSIGNALED(stat_val) (WTERMSIG(stat_val) != 0 && WTERMSIG(stat_val) != 0x7F)
+#define WIFSTOPPED(stat_val) (((stat_val) & 0xFF) == 0x7F)
+#define WCOREDUMP(stat_val) (((stat_val) & 0x80) != 0)
+
 typedef struct {
     int quot;
     int rem;
