@@ -144,4 +144,12 @@ char *initstate(unsigned seed, char *state, size_t size);
 char *setstate(char *state);
 int getsubopt(char **optionp, char *const *keylistp, char **valuep);
 
+/* Paths and temporary files (docs/libc.md § Paths): a path made absolute and plain; a file made and
+   opened under a name written over a template's XXXXXX; mkdtemp, no stub making a directory, answers
+   a null pointer with errno ENOSYS. */
+char *realpath(const char *restrict file_name, char *restrict resolved_name);
+int mkstemp(char *template);
+int mkostemp(char *template, int flags);
+char *mkdtemp(char *template);
+
 #endif

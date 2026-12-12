@@ -97,6 +97,7 @@ typedef char *__yalibc_va_list;
 
 int remove(const char *filename);
 int rename(const char *old, const char *new);
+int renameat(int oldfd, const char *old, int newfd, const char *new);
 FILE *tmpfile(void);
 char *tmpnam(char *s);
 FILE *fopen(const char *filename, const char *mode);

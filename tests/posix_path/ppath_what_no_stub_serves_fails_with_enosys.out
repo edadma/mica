@@ -1,0 +1,34 @@
+chdir -1 38 .
+chdir -1 38 .
+fchdir -1 38 .
+fchdir -1 38 .
+getcwd 0 38 1 .
+getcwd 0 38 1 .
+link -1 38 .
+linkat -1 38 .
+symlink -1 38 .
+symlinkat -1 38 .
+rmdir -1 38 .
+rmdir -1 38 .
+chown -1 38 .
+fchown -1 38 .
+lchown -1 38 .
+fchownat -1 38 .
+chmod -1 38 .
+fchmod -1 38 .
+fchmodat -1 38 .
+mkdir -1 38 .
+mkdirat -1 38 .
+mkfifo -1 38 .
+mkfifoat -1 38 .
+mknod -1 38 .
+mknodat -1 38 .
+utimensat -1 38 .
+utimensat -1 38 .
+futimens -1 38 .
+futimens -1 38 .
+utimes -1 38 .
+utimes -1 38 .
+statvfs -1 38 1 .
+fstatvfs -1 38 1 .
+mkdtemp 0 38 tXXXXXX.
