@@ -1,4 +1,4 @@
-/* Threads (POSIX.1-2024 <pthread.h>; docs/libc.md § POSIX threads). yalibc runs one thread, the
+/* Threads (POSIX.1-2024 <pthread.h>). yalibc runs one thread, the
    program's, whose id is 1, and has no way to start another: pthread_create answers EAGAIN, and
    every other function does what POSIX asks of it where the calling thread is the only one there
    will ever be. A mutex is its attributes, an owner and a lock count; thread-specific data is a table

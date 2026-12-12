@@ -4,7 +4,7 @@
 // Mutexes: a default one, from a null attributes pointer, the initializer or default attributes, and
 // an error-checking one answer EDEADLK to a relock and EBUSY to pthread_mutex_trylock, still held
 // once; a recursive one counts its locks and is unlocked by as many unlocks, EAGAIN once the count is
-// at UINT_MAX; a normal one a relock would wait on for ever answers EBUSY to a try. Unlocking an
+// at UINT_MAX; a normal one its thread holds answers EBUSY to a try. Unlocking an
 // unlocked mutex is EPERM for every type; destroying a locked one EBUSY. pthread_mutex_consistent is
 // EINVAL, robust or not, held or not. The priority ceiling of a mutex with no protocol is EINVAL to get
 // or set, nothing stored; with one, pthread_mutex_setprioceiling locks the mutex, stores the old

@@ -15,7 +15,8 @@ addresses and ports, the databases are empty and there is no interface), `libgen
 `math.h` (`signgam` and the Bessel functions `j0` … `yn`, § Bessel functions),
 `dlfcn.h`, `ndbm.h`, `utmpx.h`, `pwd.h` and `grp.h` (no object to load and empty databases, § Databases and loading),
 its locale objects (`locale_t`, `newlocale` and the functions ending `_l`, `langinfo.h`; § Locale objects),
-and `signal.h`'s signals within the one process (`sigaction`, the mask and the pending set, `kill`, `sigqueue`, the waits, `alarm` and `pause`, `sig2str` and `str2sig`, `psiginfo`, `sigsetjmp`; § Porting) —
+and `signal.h`'s signals within the one process (`sigaction`, the mask and the pending set, `kill`, `sigqueue`, the waits, `alarm` and `pause`, `sig2str` and `str2sig`, `psiginfo`, `sigsetjmp`; § Porting),
+`pthread.h`'s threads, cancellation, `pthread_once`, thread-specific data, thread attributes and mutexes over the one thread (`pthread_create` answers EAGAIN; relocking a held mutex that is not recursive answers EDEADLK and a timed lock of one ETIMEDOUT, never an endless wait; error numbers are returned and `errno` left alone; `tests/posix_pthread/`) —
 and the POSIX functions over a port's system stubs: `unistd.h`'s `read`, `write`, `close`, `lseek`,
 `isatty`, `unlink`, `_exit` and `sleep`, `fcntl.h`'s `open` and `creat`, `stdio.h`'s `fileno` and
 `fdopen`, `time.h`'s clocks and sleeps (`clock_gettime`, `clock_getres`, `clock_nanosleep`,

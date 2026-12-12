@@ -1,4 +1,4 @@
-/* What pthread.h's members share (docs/libc.md § POSIX threads): the one thread's cancelability, its
+/* What pthread.h's members share: the one thread's cancelability, its
    stack of cleanup handlers, the table of thread-specific data and pthread_exit's hook into it, and
    the wait of a lock that cannot come. */
 #ifndef __YALIBC_PTHREAD_H

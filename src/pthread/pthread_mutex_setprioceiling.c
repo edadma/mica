@@ -2,8 +2,8 @@
    to prioceiling, unlocks it and answers 0, the ceiling it had stored in *old_ceiling where
    old_ceiling is not null (POSIX.1-2024). A mutex whose protocol is PTHREAD_PRIO_NONE, or a ceiling
    that is not one of SCHED_FIFO's priorities, 1 to 32, answers EINVAL; a mutex the lock fails on
-   answers what the lock answered (EDEADLK for one the thread holds that is not recursive nor
-   normal). Nothing is set or stored then. */
+   answers what the lock answered (EDEADLK for one the thread holds that is not recursive).
+   Nothing is set or stored then. */
 #include <errno.h>
 #include "__pthread.h"
 
