@@ -611,10 +611,72 @@ build(tmp: string, root: string) -> Result[Built, string]
     libraries.push(("math-small", archive(tools, tmp, inc, "yalibc_small", members(m, true, true, probe)?)?))
     Ok(Built(tools, tmp, inc, services, libraries, undefined(probe, "__CHAR_UNSIGNED__"), root))
 
+// The programs of the suite, each `<area>/<name>`, whatever `YALIBC_TEST_ONLY` narrows the run to.
+programs() -> Buf[string]
+    var b: Buf[string] = buf()
+
+    for top in ["tests", s"${PORT}/tests"]
+        if !is_dir(top) then continue
+
+        for area in sorted_entries(top)
+            val dir = s"${top}/${area}"
+
+            if !is_dir(dir) || (top == "tests" && (area == "gen" || area == "host")) then continue
+
+            for f in sorted_entries(dir)
+                if !f.ends_with(".c") then continue
+
+                val name = f[0..<f.len - 2]
+
+                b.push(s"${area}/${name}")
+    b
+
+// The skip list's programs, each with its reason, or what is wrong with the list, a line for each
+// fault: a line naming no program of the suite, and one giving no reason.
+skip_list() -> Result[Buf[(string, string)], string]
+    var listed: Buf[(string, string)] = buf()
+
+    if !exists(SKIP_LIST) then return Ok(listed)
+
+    val suite = programs()
+    var wrong = ""
+    var n: usize = 0
+
+    for line in read_text(SKIP_LIST).unwrap().split("\n")
+        val l = line.trim()
+
+        n += 1
+        if l.len == 0 || l.starts_with("#") then continue
+
+        val sp = l.index_of(" ").unwrap_or(l.len)
+        val p = l[0..<sp]
+        val why = l[sp..].trim()
+
+        if !holds(suite, p) then
+            wrong = wrong + s"${SKIP_LIST}:${n}: ${p} is no program of the suite\n"
+        else
+            if why.len == 0 then
+                wrong = wrong + s"${SKIP_LIST}:${n}: ${p} has no reason after it\n"
+            else
+                listed.push((p, why))
+
+    if wrong.len > 0 then return Err(wrong.trim())
+    Ok(listed)
+
 main(args: []string)
     if !exists("tests/README.md") || !exists("src/manifest") then
         println("run this from yalibc's root: sysl run tests/run.sysl")
         exit(1)
+
+    var listed: Buf[(string, string)] = buf()
+
+    skip_list() match
+        Err(e) ->
+            println(e)
+            println("yalibc tests: refused, the skip list is wrong; nothing was built or run")
+            flush()
+            exit(1)
+        Ok(l) -> listed = l
 
     val tmp = make_temp_dir("yalibc-tests").unwrap()
     var failed: usize = 0
@@ -627,17 +689,8 @@ main(args: []string)
             println(e)
             refused = true
         Ok(b) ->
-            var listed: Buf[(string, string)] = buf()
-
-            if exists(SKIP_LIST) then
-                for line in data_lines(SKIP_LIST)
-                    val sp = line.index_of(" ").unwrap_or(line.len)
-
-                    listed.push((line[0..<sp], line[sp..].trim()))
-
             val only = words(env_get_or("YALIBC_TEST_ONLY", ""))
             var serial: usize = 0
-            var seen: Buf[string] = buf()
 
             for top in ["tests", s"${PORT}/tests"]
                 if !is_dir(top) then continue
@@ -668,7 +721,6 @@ main(args: []string)
                         var outcome = Outcome.Passed
                         var is_listed = false
 
-                        seen.push(id)
                         for (p, why) in listed
                             if p == id then
                                 is_listed = true
@@ -685,12 +737,6 @@ main(args: []string)
                             Outcome.Skipped(why) ->
                                 println(s"skipped ${dir}/${f}: ${why}")
                                 skipped.push(if is_listed then s"listed in ${SKIP_LIST}" else why)
-
-            if only.is_empty() then
-                for (p, _) in listed
-                    if !holds(seen, p) then
-                        println(s"${SKIP_LIST} names ${p}, no program of the suite")
-                        refused = true
 
     if env_get("YALIBC_TEST_KEEP") != None then println(s"kept ${tmp}") else remove_dir_all(tmp).unwrap()
 

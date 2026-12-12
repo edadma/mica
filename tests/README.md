@@ -138,8 +138,10 @@ place) and `math-small`.
 (`.double32.out`): a program with a `.double32.out` alone is skipped and counted. `long` is 64 bits
 and pointers, `size_t` and `wchar_t` are wider than the expectations were first written for, so the
 programs that print such a size or range are named in `tests/host/skip`, one a line with the reason;
-their expectations stay as they are, the runner prints each as skipped, and a line naming no program
-is refused. Those configurations and programs are a port's runner's to hold.
+their expectations stay as they are and the runner prints each as skipped. A line whose first word
+names no program of the suite, or one with no reason after the name, is refused before anything is
+built, whatever `YALIBC_TEST_ONLY` narrows the run to: the runner names the file, the line and the
+word, and exits 1. Those configurations and programs are a port's runner's to hold.
 
 The pieces, each in a file of its own so that another target or compiler supplies another:
 
