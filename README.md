@@ -13,7 +13,8 @@ addresses and ports, the databases are empty and there is no interface), `libgen
 `nl_types.h`, `monetary.h`, `fmtmsg.h` and `syslog.h` (no catalogs and no logger: § Porting), and the additions to `wchar.h` (`wcsdup`, `wcslcpy`, `wcwidth`, `mbsnrtowcs` and the rest), to `string.h`, `stdlib.h` (the environment with `putenv` and `unistd.h`'s `environ`, `drand48`, `random`, `posix_memalign`, `getsubopt`, `a64l`),
 `stdio.h` (`getline`, `asprintf`, memory streams, the stream locks and the `_unlocked` functions) and `time.h` (`gmtime_r`, `strptime`, `timegm`),
 `dlfcn.h`, `ndbm.h`, `utmpx.h`, `pwd.h` and `grp.h` (no object to load and empty databases, § Databases and loading),
-and its locale objects (`locale_t`, `newlocale` and the functions ending `_l`, `langinfo.h`; § Locale objects) —
+its locale objects (`locale_t`, `newlocale` and the functions ending `_l`, `langinfo.h`; § Locale objects),
+and `signal.h`'s signals within the one process (`sigaction`, the mask and the pending set, `kill`, `sigqueue`, the waits, `alarm` and `pause`, `sig2str` and `str2sig`, `psiginfo`, `sigsetjmp`; § Porting) —
 and the POSIX functions over a port's system stubs: `unistd.h`'s `read`, `write`, `close`, `lseek`,
 `isatty`, `unlink`, `_exit` and `sleep`, `fcntl.h`'s `open` and `creat`, `stdio.h`'s `fileno` and
 `fdopen`, `time.h`'s clocks and sleeps (`clock_gettime`, `clock_getres`, `clock_nanosleep`,
@@ -318,7 +319,12 @@ and `src/manifest` (§ The manifest) over it. A port supplies, as newlib's sysca
    with Linux's numbers (EWOULDBLOCK is EAGAIN's, ENOTSUP EOPNOTSUPP's), and `strerror` has a message
    for each; and **`fcntl.h`**, with the `O_` flags `_open` takes — exactly those it has a bit for,
    spelled as `__port.h`'s headers spell them — `mode_t`, `off_t` and `open` and `creat`.
-4. **`setjmp.h`, `setjmp` and `longjmp`**, which have no portable C form.
+4. **`setjmp.h`, `setjmp` and `longjmp`**, which have no portable C form, and with them
+   **`sigjmp_buf` and `sigsetjmp`**: `setjmp.h` defines `sigset_t` as `signal.h` does (under the
+   guard `__YALIBC_SIGSET_T`), a `sigjmp_buf` that is an array of one structure with the members
+   `jmp_buf __jmp` first, `int __saved` and `sigset_t __mask`, and declares `sigsetjmp` and
+   `siglongjmp`; `sigsetjmp` saves into `__jmp` what `setjmp` saves and then jumps, its arguments
+   and return address as they came, to the core's `__yalibc_sigsetjmp` (Signals, below).
 5. **The header templates' values** and the configuration header.
 6. **The second names**: the `long double` forms of `math.h`'s functions and `strtold`, `nearbyint`,
    `ldexp` and `nexttoward` in each form — where `long double` is `double`, each the function it equals.
@@ -342,6 +348,17 @@ place:
   cannot be read). The core's reads `_time` or `_clock` until then, costing the processor the whole
   wait; a port's may be a sleep of its system's or a low-power wait. A program may define its own
   too.
+- **Signals** (`signal.h` with POSIX.1-2024's 27 signals and eight realtime ones, `sigaction`, the
+  mask, the waits, `kill` and its kin, `alarm`, `pause`, the names) have no hook: no system source of
+  signals exists, so their state is the core's (`src/signal/__signal.h`; `raise` reaches POSIX's
+  half through a pointer, so a program of `raise` and `signal` links none of it). `alarm`'s
+  `SIGALRM` is sent only where the library waits (`pause`, `sigsuspend`, `sigwait`, `sigwaitinfo`,
+  `sigtimedwait`). **`sigsetjmp`** is the port's, beside `setjmp`: it fills the `jmp_buf` at the head
+  of the `sigjmp_buf` its `setjmp.h` defines and jumps to the core's
+  `int __yalibc_sigsetjmp(sigjmp_buf env, int savemask)`, which keeps the mask; `siglongjmp` is the
+  core's, over `longjmp`. `sigaltstack` fails with ENOSYS until a port supplies it. A port with
+  processes replaces **together** `getpid` (1 here), `kill`, `killpg` and `sigqueue`, with the other
+  process-id functions.
 - **`__yalibc_fstat`**, the status `fstat`, `stat` and `lstat` give: `int __yalibc_fstat(int fd, struct
   stat *st)` writes `*st` with the status of the file open at `fd` and answers 0, or answers an error
   number (EBADF for an fd that is not open) with `*st` untouched; it may change `errno`, which `fstat`
@@ -480,9 +497,9 @@ C99 and fitted to yalibc's conventions; where the upstream code was wrong for C9
 | `src/string/strxfrm.c` | `functions/string/strxfrm.c` |
 | `src/stdlib/div.c` | `functions/stdlib/div.c` |
 | `src/stdlib/atexit.c` | `functions/stdlib/atexit.c` and the loop of `functions/stdlib/exit.c` |
-| `include/signal.h` | `platform/example/include/signal.h` |
-| `src/signal/signal.c` | `platform/example/functions/signal/signal.c` |
-| `src/signal/raise.c` | `platform/example/functions/signal/raise.c` |
+| `include/signal.h` | `platform/example/include/signal.h` (C99's part of it; what POSIX.1-2024 adds is yalibc's own) |
+| `src/signal/signal.c` | `platform/example/functions/signal/signal.c` (the table it sets is POSIX's `struct sigaction`, yalibc's own) |
+| `src/signal/raise.c` | `platform/example/functions/signal/raise.c` (the same, and its way into POSIX's sending, `__yalibc_sig_hook`) |
 | `include/locale.h` | `struct lconv` of `include/locale.h` |
 | `tests/c99small/` | the TEST sections of the files above |
 
@@ -528,7 +545,9 @@ functions (`dup` … `lockf`, `fcntl`, `openat`, `posix_fadvise`, `posix_falloca
 `inet_addr` and `inet_ntoa`, and `random`, `srandom`, `initstate` and `setstate`, whose generator —
 an additive feedback one over the primitive trinomials of degrees 7, 15, 31 and 63, seeded by the
 minimal standard generator — is the arrangement published for BSD's `random`, written here from
-that description alone, so from seed 1 it starts 1804289383, 846930886, as other systems' do. Nothing is taken from PDCLib or
+that description alone, so from seed 1 it starts 1804289383, 846930886, as other systems' do; and POSIX's signals: the 32
+members from `__yalibc_sig_send` to `getpid` (`src/signal/` but for `signal.c` and `raise.c`,
+`strsignal`, `alarm`, `pause`, `getpid`). Nothing is taken from PDCLib or
 any other library.
 
 C11's additions are yalibc's own, written from C11 (N1570) and C17's defect resolutions alone:

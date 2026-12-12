@@ -47,6 +47,7 @@ size_t strlcat(char *restrict dst, const char *restrict src, size_t dstsize);
 size_t strlcpy(char *restrict dst, const char *restrict src, size_t dstsize);
 size_t strnlen(const char *s, size_t maxlen);
 char *strtok_r(char *restrict s, const char *restrict sep, char **restrict state);
+char *strsignal(int signum);
 
 /* POSIX.1-2024's functions of a locale object (README.md § Locale objects): every locale object is
    the "C" locale, so each is strcoll, strxfrm or strerror. */
