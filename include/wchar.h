@@ -136,6 +136,7 @@ int wcscoll_l(const wchar_t *ws1, const wchar_t *ws2, locale_t locale);
 size_t wcsxfrm_l(wchar_t *restrict ws1, const wchar_t *restrict ws2, size_t n, locale_t locale);
 
 /* POSIX.1-2024's additions that take no locale_t. */
+struct __yalibc_file *open_wmemstream(wchar_t **bufp, size_t *sizep);
 wchar_t *wcpcpy(wchar_t *restrict s1, const wchar_t *restrict s2);
 wchar_t *wcpncpy(wchar_t *restrict s1, const wchar_t *restrict s2, size_t n);
 wchar_t *wcsdup(const wchar_t *s);
