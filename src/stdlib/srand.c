@@ -2,9 +2,9 @@
    bits. */
 #include <stdlib.h>
 
-extern unsigned short __rand_next;
+extern unsigned short __yalibc_rand_next;
 
 void srand(unsigned int seed)
 {
-    __rand_next = seed;
+    __yalibc_rand_next = seed;
 }

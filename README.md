@@ -62,7 +62,12 @@ whole library with the host's C compiler and runs its suite (`tests/README.md` �
 The core is plain C99, its headers C17: what C11 added (`_Noreturn` on the functions that do not
 return, `static_assert`, `max_align_t`, `float.h`'s new macros, `aligned_alloc` and the quick exit) is
 declared only to a program read as C11 or later (`__STDC_VERSION__ >= 201112L`), and `gets`, which C11
-removed, only to one read as C99. Every internal name of it begins `__yalibc_` (`__YALIBC_` for a macro); a port's
+removed, only to one read as C99. `max_align_t` is a union of `long long`, `long double`, an object
+pointer and a function pointer, as aligned as the most aligned of them, and the heap's unit is the
+larger of that alignment and `sizeof(size_t)`, both taken from the compiler: every block is a header
+of one unit — a `size_t`, padded where the alignment is greater — and a payload at a multiple of the
+unit, so `malloc`'s result is aligned for any object type on every target and costs a target whose
+alignments are all 1 or 2 nothing more than its `size_t` header. Every internal name of it begins `__yalibc_` (`__YALIBC_` for a macro); a port's
 own names keep its target's prefix. It assumes an 8-bit `char`, two's complement, a 64-bit `long
 long`, IEEE binary64 `double` and binary32 `float` with their bytes least significant first, and works
 with `int` 16 or 32 bits and plain `char` either way.
@@ -138,6 +143,8 @@ symmetries and every error above, for the exact tier, the small tier and a binar
 **Porting.** The Bessel functions and `signgam` are portable C over `math.h`'s other functions: a
 port supplies nothing for them, and a library built without the transcendental functions is built
 without them.
+
+## complex.h
 
 `complex.h` is written for a compiler that has complex types: `complex`, `_Complex_I` and `I` (a
 `float complex` constant, there being no imaginary type — Annex G is not claimed, so neither
@@ -318,8 +325,10 @@ A port with terminals supplies its own members (§ Porting).
   `daylight` 0, and `tzset` sets them so again. `struct tm` has POSIX.1-2024's `tm_gmtoff` and
   `tm_zone`: `gmtime`, `localtime`, their `_r` forms, `mktime`, `timegm`, `getdate` and `strptime`'s
   `%s` and `%Z` set them to 0 and to "UTC", a constant string of the library's own (not `tzname[0]`,
-  so reading a time links nothing of `tzset`'s); `strftime`'s `%z` and `%Z` write "+0000" and "UTC"
-  without reading them.
+  so reading a time links nothing of `tzset`'s); `strftime`'s and `wcsftime`'s `%z` and `%Z` read them,
+  so they write "+0000" and "UTC" for those and, for a structure a program set itself, its
+  `tm_gmtoff` as `+hhmm` or `-hhmm` and its `tm_zone`'s string; each writes nothing where
+  `tm_isdst` is negative, and `%Z` nothing for a null `tm_zone`.
 - `getdate` reads its string by the first line of the file `DATEMSK` names that takes all of it, each
   line a `strptime` format, and fills in what the string leaves out from the time now as POSIX
   describes; `getdate_err` is 1 to 8 as POSIX numbers them.
