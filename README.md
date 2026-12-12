@@ -18,7 +18,7 @@ addresses and ports, the databases are empty and there is no interface), `libgen
 its locale objects (`locale_t`, `newlocale` and the functions ending `_l`, `langinfo.h`; § Locale objects),
 and `signal.h`'s signals within the one process (`sigaction`, the mask and the pending set, `kill`, `sigqueue`, the waits, `alarm` and `pause`, `sig2str` and `str2sig`, `psiginfo`, `sigsetjmp`; § Porting),
 the one process as POSIX sees it (`unistd.h`'s `fork`, `_Fork` and exec functions, which fail, the process, user and group ids, `getgroups`, `getlogin`, `gethostname`, `gethostid` and `nice`, `sys/wait.h`, `sys/resource.h`, `sys/times.h`, `sys/utsname.h`, and `stdio.h`'s `popen` and `pclose`; § Porting's families),
-`spawn.h` (its attributes and file actions objects, real; `posix_spawn` and `posix_spawnp` answer EAGAIN, no second process existing; § Porting), `swab`, the functions with nothing beneath them, which fail as POSIX says (`getentropy`, `crypt`, `encrypt`, `setkey`: ENOSYS; `posix_openpt`: ENOSYS, `grantpt`, `unlockpt`: EINVAL, `ptsname`, `ptsname_r`: ENOTTY),
+`spawn.h` (its attributes and file actions objects, real; `posix_spawn` and `posix_spawnp` answer EAGAIN, no second process existing; § Porting), `swab`, the functions with nothing beneath them, which fail as POSIX says (`getentropy`, `crypt`, `encrypt`, `setkey`: ENOSYS; `posix_openpt`: ENOSYS, `grantpt`, `unlockpt`: EINVAL, `ptsname`, `ptsname_r`: ENOTTY, each of the four EBADF for a descriptor that is not open),
 `pthread.h`'s threads, cancellation, `pthread_once`, thread-specific data, thread attributes, mutexes, condition variables, read-write locks, barriers and spin locks over the one thread (`pthread_create` answers EAGAIN; relocking a held mutex that is not recursive answers EDEADLK and a timed lock of one ETIMEDOUT, never an endless wait, and so do a read-write lock or a spin lock the thread holds, `pthread_cond_wait` (EDEADLK) and its timed forms (ETIMEDOUT) and a barrier for more than one thread (EDEADLK; one for one thread lets it through as the serial thread); the thread runs under `SCHED_OTHER` at priority 0 and its processor-time clock is the process's; `pthread_atfork` keeps no handler, `fork` making no process — a port with processes replaces it together with `fork`; error numbers are returned and `errno` left alone; `tests/posix_pthread/`),
 `semaphore.h` (an unnamed semaphore is its value: `sem_wait` at 0 answers EDEADLK and a timed wait ETIMEDOUT; named ones have no name space, § Porting; `tests/posix_semaphore/`) and `sched.h` (the one process under `SCHED_OTHER` at priority 0, which no call changes: `SCHED_FIFO` and `SCHED_RR` are EPERM; `tests/posix_sched/`), both setting `errno` —
 and the POSIX functions over a port's system stubs: `unistd.h`'s `read`, `write`, `close`, `lseek`,
@@ -497,7 +497,7 @@ place:
   |---|---|
   | `getpid`, `getppid`, `getpgrp`, `getpgid`, `getsid`, `setpgid`, `setsid` (with `kill`, `killpg`, `sigqueue`) | process 1, parent 0, leader of group and session 1; `setsid` EPERM, and `setpgid` of the process EPERM, as for a session leader. `getpgrp`, `getpgid`, `getsid`, `setpgid`, `getpriority` and `setpriority` call `getpid` for the process's own id, so a port's `getpid` alone moves them |
   | `getuid`, `geteuid`, `getgid`, `getegid`, `getresuid`, `getresgid`, `setuid`, `seteuid`, `setgid`, `setegid`, `setreuid`, `setregid`, `setresuid`, `setresgid`, `getgroups` | every id 0 and no supplementary group; setting an id to 0 (or −1, "as it is", where the call takes it) is 0, to another EPERM |
-  | `fork`, `_Fork`, `execl`, `execle`, `execlp`, `execv`, `execve`, `execvp`, `fexecve`, `wait`, `waitpid`, `waitid`, `popen`, `pclose`, `system` | `fork`, `_Fork` and `popen` EAGAIN, `system` of a command −1 with EAGAIN, the exec functions ENOSYS, the waits and `pclose` ECHILD |
+  | `fork`, `_Fork`, `execl`, `execle`, `execlp`, `execv`, `execve`, `execvp`, `fexecve`, `wait`, `waitpid`, `waitid`, `popen`, `pclose`, `system` | `fork`, `_Fork` and `popen` EAGAIN, `system` of a command −1 with EAGAIN, the exec functions (through `__yalibc_exec`, `src/unistd/__exec.h`) ENOENT for a file that is not there or an empty path, EACCES for a directory and ENOEXEC for a file that is there, `fexecve` EBADF for a descriptor that is not open; the `p` forms search no directory, the file being the path; the waits and `pclose` ECHILD |
   | `nice`, `getpriority`, `setpriority` | one nice value, `__yalibc_nice` (`src/unistd/__nice.h`), from 0 up to `NZERO` − 1; lowering it is EPERM (`nice`) or EACCES (`setpriority`) |
   | `getrlimit`, `setrlimit` | no limit: `RLIM_INFINITY`; setting a lower one ENOSYS |
   | `getrusage`, `times` | the processor time of `CLOCK_PROCESS_CPUTIME_ID` (through `__yalibc_clock`), in microseconds and in 100ths of a second; system and children's times 0 |
@@ -524,7 +524,8 @@ place:
   `__YALIBC_STRUCT_SCHED_PARAM`, which `sched.h` shares.
 - **Families that fail until a port has what they need**, each replaced by name: `getentropy` (ENOSYS:
   no source of entropy); `posix_openpt` (ENOSYS) **together** with `grantpt`, `unlockpt` (EINVAL),
-  `ptsname` and `ptsname_r` (ENOTTY); `crypt`, `encrypt` and `setkey` (ENOSYS) **together**.
+  `ptsname` and `ptsname_r` (ENOTTY) — each of the four EBADF first for a descriptor that is not
+  open, and `ptsname_r` EINVAL for a null name; `crypt`, `encrypt` and `setkey` (ENOSYS) **together**.
 - **`__yalibc_fstat`**, the status `fstat`, `stat` and `lstat` give: `int __yalibc_fstat(int fd, struct
   stat *st)` writes `*st` with the status of the file open at `fd` and answers 0, or answers an error
   number (EBADF for an fd that is not open) with `*st` untouched; it may change `errno`, which `fstat`
@@ -618,14 +619,18 @@ substitution or an arithmetic expansion, whether or not `WRDE_NOCMD` is set.
 `sys/sem.h`, `sys/msg.h`, `mqueue.h`, `aio.h`, `devctl.h`; `src/sys/`, `src/mqueue/`, `src/aio/`,
 `src/devctl/`) ask nothing new of a port: the core is written for one process in one address space,
 over the heap, `fstat`, `stat`, `pread`, `pwrite` and the core's signals. `mmap` gives anonymous
-private memory that can be read and written — whole pages of `sysconf(_SC_PAGESIZE)` bytes, zeroed,
-from the heap — and refuses the rest (ENOTSUP for `MAP_FIXED`, shared anonymous memory and any
-other protection; ENODEV for an open file); `munmap` gives a whole mapping back, `mprotect` and
-`msync` answer for pages of one mapping, and the lock and advice functions succeed, memory never
+memory that can be read and written — whole pages of `sysconf(_SC_PAGESIZE)` bytes, zeroed, from the
+heap, `MAP_PRIVATE` or `MAP_SHARED` alike, since one process that never forks cannot tell them apart
+— and refuses the rest (ENOTSUP for `MAP_FIXED` and for a protection it cannot honour; ENODEV for an
+open file). The protections `mmap` and `mprotect` take are `PROT_READ | PROT_WRITE` and `PROT_WRITE`
+alone, which allows reading too; `PROT_READ` alone and `PROT_NONE`, which POSIX also asks an
+implementation to support, are ENOTSUP with every other, there being no memory protection to stop
+the write or the access they forbid — a port with one replaces the family. `munmap` gives a whole
+mapping back, `mprotect` and `msync` answer for pages of one mapping, and the lock and advice functions succeed, memory never
 being paged. The `aio` functions do the operation before they return, as `pread`, `pwrite` and
 `fsync` do it, leave its statuses for `aio_error` and `aio_return`, and tell its end as
 `aio_sigevent` asks: `SIGEV_SIGNAL`'s signal is sent as the process's own, with `si_code`
-`SI_ASYNCIO`, or queued where it is blocked; `SIGEV_THREAD` is EAGAIN. `ftok` makes its key from
+`SI_ASYNCIO` and the value, which a signal queued where it is blocked keeps until it is delivered; `SIGEV_THREAD` is EAGAIN. `ftok` makes its key from
 `stat`. The families a port with the facility replaces together:
 
 | family | the core's answer |

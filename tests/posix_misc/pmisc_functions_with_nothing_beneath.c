@@ -1,8 +1,11 @@
 // The functions no port's stub serves, each with the return value and errno POSIX.1-2024 gives it:
 // getentropy -1 ENOSYS with the buffer untouched, for 0 bytes and GETENTROPY_MAX too, and EINVAL
 // past GETENTROPY_MAX; crypt a null pointer with ENOSYS; encrypt and setkey errno ENOSYS, the block
-// as it was; posix_openpt -1 ENOSYS; grantpt and unlockpt -1 EINVAL whatever the descriptor;
-// ptsname a null pointer with ENOTTY; ptsname_r ENOTTY returned, errno and the buffer left alone.
+// as it was; posix_openpt -1 ENOSYS; grantpt and unlockpt -1, EINVAL (22) for an open descriptor,
+// none being a pseudo-terminal's, and EBADF (9) for one that is not open (-1, 99); ptsname a null
+// pointer, ENOTTY (25) for an open descriptor and EBADF otherwise; ptsname_r returns EBADF for a
+// descriptor not open whatever the name, then EINVAL for a null name, then ENOTTY, errno and the
+// buffer left alone.
 #include "test.h"
 #include "posix_prelude.h"
 #include "fd_prelude.h"
@@ -36,6 +39,8 @@ int main(void) {
 
     errno = 0; pt(ptsname(0)); pd(errno);
     errno = 0; pt(ptsname(-1)); pd(errno);
-    errno = 0; pd(ptsname_r(0, name, sizeof name)); pd(errno); pt(name); pd(ptsname_r(-1, 0, 0)); pd(errno); eol();
+    errno = 0; pt(ptsname(99)); pd(errno); eol();
+    errno = 0; pd(ptsname_r(0, name, sizeof name)); pd(errno); pt(name); pd(ptsname_r(-1, 0, 0)); pd(errno);
+    pd(ptsname_r(99, name, sizeof name)); pd(ptsname_r(1, 0, 0)); pd(ptsname_r(1, name, 0)); pd(errno); pt(name); eol();
     return 0;
 }

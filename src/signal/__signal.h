@@ -49,10 +49,15 @@ extern sigset_t __yalibc_sig_pending;
 /* How many handlers have been called: a wait that ends when one has run reads it before and after. */
 extern unsigned __yalibc_sig_caught;
 
-/* sigqueue's queue, when a program has it: takes the oldest value queued for sig into *value and
-   answers 1, or 2 when another is still queued for sig; answers 0 when none is. Null in a program
-   that never calls sigqueue. */
-extern int (*__yalibc_sig_dequeue)(int sig, union sigval *value);
+/* sigqueue's queue, when a program has it: takes the oldest sending queued for sig, its si_code
+   into *code and its value into *value, and answers 1, or 2 when another is still queued for sig;
+   answers 0 when none is. Null in a program that links no member of sigqueue's. */
+extern int (*__yalibc_sig_dequeue)(int sig, int *code, union sigval *value);
+
+/* Sends sig, a signal's number, with si_code code and value as sigqueue sends (sigqueue's member):
+   delivered at once where sig is not blocked, and queued with both where it is, to be delivered or
+   taken with them later. Answers 0, or -1 with errno EAGAIN where the queue is full. */
+int __yalibc_sig_queue(int sig, int code, union sigval value);
 
 /* Generates the signal sig, a signal's number, sent with si_code code and value: left pending when
    sig is blocked, delivered at once otherwise. */

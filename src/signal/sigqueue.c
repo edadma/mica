@@ -4,7 +4,8 @@
    delivered at once, a handler set with SA_SIGINFO seeing si_code SI_QUEUE and value. A blocked one
    is queued, each sending with its own value, and they are delivered or taken by sigwaitinfo the
    oldest first for a signal; SIGQUEUE_MAX (32) sendings may be queued at once, over all signals,
-   and one more answers -1 with EAGAIN. */
+   and one more answers -1 with EAGAIN. __yalibc_sig_queue is the same sending with the si_code
+   given, kept with the value while the signal waits. */
 #include <signal.h>
 #include <errno.h>
 #include <limits.h>
@@ -13,11 +14,12 @@
 
 static struct {
     unsigned char sig;
+    signed char code;
     union sigval value;
 } queue[SIGQUEUE_MAX];
 static int queued;
 
-static int dequeue(int sig, union sigval *value)
+static int dequeue(int sig, int *code, union sigval *value)
 {
     int i, found = 0;
 
@@ -26,6 +28,7 @@ static int dequeue(int sig, union sigval *value)
             if (found)
                 return 2;
             found = 1;
+            *code = queue[i].code;
             *value = queue[i].value;
             queued--;
             for (; i < queued; i++)
@@ -33,6 +36,24 @@ static int dequeue(int sig, union sigval *value)
             i = -1;
         }
     return found;
+}
+
+int __yalibc_sig_queue(int sig, int code, union sigval value)
+{
+    if (__yalibc_sig_mask & __YALIBC_SIGBIT(sig)) {
+        if (queued == SIGQUEUE_MAX) {
+            errno = EAGAIN;
+            return -1;
+        }
+        queue[queued].sig = (unsigned char)sig;
+        queue[queued].code = (signed char)code;
+        queue[queued].value = value;
+        queued++;
+        __yalibc_sig_dequeue = dequeue;
+        __yalibc_sig_pending |= __YALIBC_SIGBIT(sig);
+    } else
+        __yalibc_sig_send(sig, code, value);
+    return 0;
 }
 
 int sigqueue(pid_t pid, int signo, union sigval value)
@@ -47,17 +68,5 @@ int sigqueue(pid_t pid, int signo, union sigval value)
     }
     if (signo == 0)
         return 0;
-    if (__yalibc_sig_mask & __YALIBC_SIGBIT(signo)) {
-        if (queued == SIGQUEUE_MAX) {
-            errno = EAGAIN;
-            return -1;
-        }
-        queue[queued].sig = (unsigned char)signo;
-        queue[queued].value = value;
-        queued++;
-        __yalibc_sig_dequeue = dequeue;
-        __yalibc_sig_pending |= __YALIBC_SIGBIT(signo);
-    } else
-        __yalibc_sig_send(signo, SI_QUEUE, value);
-    return 0;
+    return __yalibc_sig_queue(signo, SI_QUEUE, value);
 }

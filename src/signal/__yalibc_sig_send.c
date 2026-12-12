@@ -23,7 +23,7 @@
 sigset_t __yalibc_sig_mask;
 sigset_t __yalibc_sig_pending;
 unsigned __yalibc_sig_caught;
-int (*__yalibc_sig_dequeue)(int sig, union sigval *value);
+int (*__yalibc_sig_dequeue)(int sig, int *code, union sigval *value);
 
 static const union sigval no_value;
 
@@ -123,13 +123,13 @@ int __yalibc_sig_lowest(sigset_t set)
 void __yalibc_sig_take(int sig, siginfo_t *info)
 {
     union sigval value = no_value;
-    int queued = 0;
+    int queued = 0, code = SI_USER;
 
     if (__yalibc_sig_dequeue)
-        queued = __yalibc_sig_dequeue(sig, &value);
+        queued = __yalibc_sig_dequeue(sig, &code, &value);
     if (queued < 2)
         __yalibc_sig_pending &= ~__YALIBC_SIGBIT(sig);
-    fill(info, sig, queued ? SI_QUEUE : SI_USER, value);
+    fill(info, sig, code, value);
 }
 
 void __yalibc_sig_flush(void)

@@ -6,7 +6,9 @@
 // accepted request: a negative offset's EINVAL (22) and a closed descriptor's EBADF (9) are
 // aio_error's, with aio_return -1. SIGEV_SIGNAL's signal reaches its SA_SIGINFO handler before the
 // function returns, with si_code SI_ASYNCIO (-4) and the value; blocked, it is queued and
-// sigwaitinfo takes it with the value (si_code SI_QUEUE, -1). SIGEV_THREAD is refused, -1 with
+// sigwaitinfo takes it with the same si_code and the value, or the handler is given them once the
+// signal is unblocked — after a sigqueue sent before it, which keeps its own SI_QUEUE (-1) and
+// value (111). SIGEV_THREAD is refused, -1 with
 // EAGAIN (11), and a notification or signal number that is none with EINVAL, the statuses left as
 // they were. aio_fsync of O_SYNC or O_DSYNC is done at once, 0 and 0, EBADF and -1 for a descriptor
 // not open; any other op is -1 with EINVAL. aio_suspend returns 0 at once, with a timeout or
@@ -21,6 +23,7 @@ int main(void) {
     struct aiocb cb;
     sigset_t m;
     siginfo_t si;
+    union sigval sv;
     char buf[8];
     const struct aiocb *list[1];
     struct timespec t = {5, 0};
@@ -43,7 +46,9 @@ int main(void) {
     sigemptyset(&m); sigaddset(&m, SIGUSR1); sigprocmask(SIG_BLOCK, &m, NULL);
     cb.aio_sigevent.sigev_value.sival_int = 654;
     E(aio_write(&cb)); st(&cb); pd(sigwaitinfo(&m, &si)); pd(si.si_code); pd(si.si_value.sival_int); eol();
-    sigprocmask(SIG_UNBLOCK, &m, NULL);
+    sv.sival_int = 111; E(sigqueue(getpid(), SIGUSR1, sv));
+    cb.aio_sigevent.sigev_value.sival_int = 987;
+    E(aio_read(&cb)); st(&cb); sigprocmask(SIG_UNBLOCK, &m, NULL); eol();
 
     cb.aio_sigevent.sigev_notify = SIGEV_THREAD;
     E(aio_read(&cb)); E(aio_write(&cb)); E(aio_fsync(O_DSYNC, &cb)); st(&cb); eol();

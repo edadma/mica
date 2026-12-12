@@ -1,6 +1,6 @@
 /* __yalibc_sig_timedwait: what sigwait, sigwaitinfo and sigtimedwait share (README.md § Porting).
    The lowest pending signal of *set is taken out of the pending set, *info filled with what it was
-   sent with (si_code SI_QUEUE and sigqueue's value, or SI_USER), and its number answered. With none
+   sent with (a queued sending's si_code and value, or SI_USER), and its number answered. With none
    pending it waits: alarm's SIGALRM is all that can arrive, so with no alarm set and timeout null
    the wait has no end. It answers -EAGAIN once timeout has passed on CLOCK_MONOTONIC with none
    pending, -EINVAL for a timeout whose tv_nsec is outside [0, 1e9) or whose tv_sec is negative

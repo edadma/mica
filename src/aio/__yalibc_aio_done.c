@@ -1,10 +1,9 @@
 /* __yalibc_aio_check, __yalibc_aio_notify, __yalibc_aio_done: how the end of an asynchronous
    operation is recorded and told (__aio.h). The signal of a SIGEV_SIGNAL is sent as the process's
-   own: delivered at once with si_code SI_ASYNCIO and the value where it is not blocked, and queued
-   as sigqueue queues it (si_code SI_QUEUE, the value kept) where it is. */
+   own, with si_code SI_ASYNCIO and the value: delivered at once where it is not blocked, and queued
+   in sigqueue's queue where it is, both kept for its later delivery or sigwaitinfo. */
 #include <errno.h>
 #include <signal.h>
-#include <unistd.h>
 #include "__aio.h"
 #include "__signal.h"
 
@@ -25,12 +24,8 @@ void __yalibc_aio_notify(const struct sigevent *sig)
 {
     int e = errno;
 
-    if (sig->sigev_notify == SIGEV_SIGNAL) {
-        if (__yalibc_sig_mask & __YALIBC_SIGBIT(sig->sigev_signo))
-            sigqueue(getpid(), sig->sigev_signo, sig->sigev_value);
-        else
-            __yalibc_sig_send(sig->sigev_signo, SI_ASYNCIO, sig->sigev_value);
-    }
+    if (sig->sigev_notify == SIGEV_SIGNAL)
+        __yalibc_sig_queue(sig->sigev_signo, SI_ASYNCIO, sig->sigev_value);
     errno = e;
 }
 
