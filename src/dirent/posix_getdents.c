@@ -1,5 +1,5 @@
 /* posix_getdents: the next entries of the directory open at fildes, written at buf as struct
-   posix_dent, as many as nbyte bytes hold (POSIX.1-2024 posix_getdents, docs/libc.md § Directories).
+   posix_dent, as many as nbyte bytes hold (POSIX.1-2024 posix_getdents).
    It is the port's hook for the whole of dirent.h, glob, nftw and wordexp's patterns: a port whose
    system has directories supplies its own member of this name, answering the bytes written, 0 at the
    end of the directory, or -1 with errno set, and starting again from the first entry after

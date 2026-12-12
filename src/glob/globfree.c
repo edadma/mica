@@ -1,5 +1,4 @@
-/* globfree: the memory glob left at pglob freed — each name and the array (POSIX.1-2024 globfree,
-   docs/libc.md § Directories) — and pglob left holding no names, so freeing it again does nothing. */
+/* globfree: the memory glob left at pglob freed — each name and the array (POSIX.1-2024 globfree) — and pglob left holding no names, so freeing it again does nothing. */
 #include <glob.h>
 #include <stdlib.h>
 

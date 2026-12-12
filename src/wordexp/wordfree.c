@@ -1,5 +1,5 @@
 /* wordfree: the memory wordexp left at pwordexp freed — each word and the array (POSIX.1-2024
-   wordfree, docs/libc.md § Directories) — and pwordexp left holding no words, so freeing it again
+   wordfree) — and pwordexp left holding no words, so freeing it again
    does nothing. */
 #include <wordexp.h>
 #include <stdlib.h>

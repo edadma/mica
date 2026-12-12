@@ -1,5 +1,5 @@
 /* alphasort: two directory entries ordered by their names as strcoll orders them, for scandir
-   (POSIX.1-2024 alphasort, docs/libc.md § Directories). */
+   (POSIX.1-2024 alphasort). */
 #include <dirent.h>
 #include <string.h>
 

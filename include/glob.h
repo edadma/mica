@@ -1,4 +1,4 @@
-/* POSIX.1-2024's glob.h (docs/libc.md § Directories): the path names a shell pattern matches. The
+/* POSIX.1-2024's glob.h: the path names a shell pattern matches. The
    flags and the failures have Linux's values. glob and globfree are each a member of the library. */
 #ifndef _GLOB_H
 #define _GLOB_H

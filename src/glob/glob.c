@@ -1,5 +1,5 @@
 /* glob: the path names of the files that match pattern, a shell pattern taken a component at a time
-   (POSIX.1-2024 glob, docs/libc.md § Directories). A component with none of * ? [ is taken as
+   (POSIX.1-2024 glob). A component with none of * ? [ is taken as
    written, its backslashes removed, and only the whole path is asked for (lstat); one with any is
    matched by fnmatch against every entry of the directory before it, read with opendir and readdir, a
    leading period matched only by a period. A slash is matched by a slash alone; a pattern ending in

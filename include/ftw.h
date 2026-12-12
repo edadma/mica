@@ -1,4 +1,4 @@
-/* POSIX.1-2024's ftw.h (docs/libc.md § Directories): a walk of a file tree. It brings sys/stat.h
+/* POSIX.1-2024's ftw.h: a walk of a file tree. It brings sys/stat.h
    with it, as the page allows, for struct stat and the file types of a mode. nftw is a member of the
    library. */
 #ifndef _FTW_H

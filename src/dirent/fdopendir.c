@@ -1,5 +1,5 @@
 /* fdopendir: a directory stream over the descriptor fd, which is the stream's from then on: closedir
-   closes it (POSIX.1-2024 fdopendir, docs/libc.md § Directories). The stream reads from where the
+   closes it (POSIX.1-2024 fdopendir). The stream reads from where the
    descriptor stands. Answers the stream, or a null pointer with errno set: fstat's error (EBADF) for
    a descriptor that is not open, ENOTDIR for one that is no directory's — every one the core's stubs
    give — and ENOMEM. The descriptor is left open where it fails. */

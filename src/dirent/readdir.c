@@ -1,5 +1,4 @@
-/* readdir: the next entry of the directory stream (POSIX.1-2024 readdir, docs/libc.md
-   § Directories): entries are read through posix_getdents a buffer at a time and answered one by one,
+/* readdir: the next entry of the directory stream (POSIX.1-2024 readdir): entries are read through posix_getdents a buffer at a time and answered one by one,
    in the stream's own struct dirent, which the next readdir of the stream writes over. Answers the
    entry; or a null pointer at the end of the directory, errno as it was; or a null pointer with errno
    set by posix_getdents. A name is cut at NAME_MAX characters, which none exceeds. */

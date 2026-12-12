@@ -1,5 +1,5 @@
 /* readdir_r: the next entry of the directory stream copied to *entry, the caller's (POSIX.1-2024
-   readdir_r, obsolescent; docs/libc.md § Directories). Answers 0 with *result pointing at entry, or 0
+   readdir_r, obsolescent). Answers 0 with *result pointing at entry, or 0
    with *result null at the end of the directory, or the error number readdir would have set, *result
    null; errno is left as it was. */
 #include <dirent.h>

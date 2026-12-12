@@ -1,5 +1,4 @@
-/* opendir: a directory stream over the directory at dirname (POSIX.1-2024 opendir, docs/libc.md
-   § Directories): the directory opened with open — O_RDONLY, O_DIRECTORY and O_CLOEXEC — and the
+/* opendir: a directory stream over the directory at dirname (POSIX.1-2024 opendir): the directory opened with open — O_RDONLY, O_DIRECTORY and O_CLOEXEC — and the
    descriptor handed to fdopendir. Answers the stream, or a null pointer with errno set by whichever
    failed, the descriptor closed again: open's error (ENOENT for a missing name, ENOTDIR for a file
    that is no directory), or fdopendir's. */

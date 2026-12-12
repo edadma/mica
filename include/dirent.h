@@ -1,4 +1,4 @@
-/* POSIX.1-2024's dirent.h (docs/libc.md § Directories): a directory stream and its entries. One
+/* POSIX.1-2024's dirent.h: a directory stream and its entries. One
    function reads a directory, posix_getdents, and it is the port's to supply: the core's answers that
    no descriptor is a directory's. Everything else here is C over it and over open, fstat, lseek and
    close, so a port whose posix_getdents reads (and whose open takes O_DIRECTORY) has all of it. Each

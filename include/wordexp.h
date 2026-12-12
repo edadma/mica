@@ -1,4 +1,4 @@
-/* POSIX.1-2024's wordexp.h (docs/libc.md § Directories): a string's words expanded as a shell
+/* POSIX.1-2024's wordexp.h: a string's words expanded as a shell
    expands them. The flags and the failures have Linux's values. wordexp and wordfree are each a
    member of the library. */
 #ifndef _WORDEXP_H

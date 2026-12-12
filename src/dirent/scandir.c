@@ -1,6 +1,6 @@
 /* scandir: the entries of the directory at dir that sel answers non-zero for — all of them with a
    null sel — each copied to memory from malloc, sorted by compar where that is not null, in an array
-   from malloc left at *namelist (POSIX.1-2024 scandir, docs/libc.md § Directories). An entry is
+   from malloc left at *namelist (POSIX.1-2024 scandir). An entry is
    allocated to its name's length. Answers how many there are, errno as it was — with none, *namelist
    is a null pointer — or -1 with errno set by opendir, by readdir or to ENOMEM, everything freed and
    *namelist untouched. The caller frees each entry and the array. */

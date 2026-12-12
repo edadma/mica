@@ -1,5 +1,4 @@
-/* wordexp: the words of a string expanded as a shell expands a command's words (POSIX.1-2024 wordexp,
-   docs/libc.md § Directories), left at pwordexp->we_wordv, a null pointer after the last, we_wordc
+/* wordexp: the words of a string expanded as a shell expands a command's words (POSIX.1-2024 wordexp), left at pwordexp->we_wordv, a null pointer after the last, we_wordc
    counting them, each and the array from malloc, for wordfree. There is no shell here; the expansions
    are this function's own:
 

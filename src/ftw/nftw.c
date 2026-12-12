@@ -1,5 +1,5 @@
 /* nftw: the file tree at path walked, fn called for each file with its path, its status, what it is
-   and where the walk stands (POSIX.1-2024 nftw, docs/libc.md § Directories). A directory is reported
+   and where the walk stands (POSIX.1-2024 nftw). A directory is reported
    before its files (FTW_D), or after them with FTW_DEPTH (FTW_DP); one that cannot be opened is
    reported FTW_DNR and not entered. A file whose status is refused (EACCES) is FTW_NS, its status not
    given; a symbolic link is FTW_SL with FTW_PHYS, which asks lstat, and without it the file it names,
