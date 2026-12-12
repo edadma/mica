@@ -12,4 +12,24 @@ _Noreturn
 #endif
 void longjmp(jmp_buf env, int val);
 
+/* POSIX.1-2024's jumps that keep the mask of blocked signals: a sigjmp_buf is a jmp_buf, then
+   whether sigsetjmp's savemask was not 0, then the mask it saved. sigsetjmp is assembly as setjmp
+   is (src/sigsetjmp.S), and a function. */
+#ifndef __YALIBC_SIGSET_T
+#define __YALIBC_SIGSET_T
+typedef unsigned long long sigset_t;
+#endif
+
+typedef struct {
+    jmp_buf __jmp;
+    int __saved;
+    sigset_t __mask;
+} sigjmp_buf[1];
+
+__attribute__((returns_twice)) int sigsetjmp(sigjmp_buf env, int savemask);
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Noreturn
+#endif
+void siglongjmp(sigjmp_buf env, int val);
+
 #endif

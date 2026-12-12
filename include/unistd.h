@@ -360,6 +360,12 @@ void _exit(int status);
 
 unsigned sleep(unsigned seconds);
 
+/* The process's id, and the two calls that go with signal.h (README.md § Porting): alarm's time
+   for SIGALRM, and pause's wait for a handler to have run. */
+pid_t getpid(void);
+unsigned alarm(unsigned seconds);
+int pause(void);
+
 /* The configuration (README.md § Configuration): a limit or option by name, for the system, for a
    file named or open, and a string by name. */
 long sysconf(int name);

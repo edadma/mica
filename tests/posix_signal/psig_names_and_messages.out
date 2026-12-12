@@ -1,0 +1,88 @@
+-1 -1 -
+0 -1 -
+1 0 HUP
+2 0 INT
+3 0 QUIT
+4 0 ILL
+5 0 TRAP
+6 0 ABRT
+7 0 BUS
+8 0 FPE
+9 0 KILL
+10 0 USR1
+11 0 SEGV
+12 0 USR2
+13 0 PIPE
+14 0 ALRM
+15 0 TERM
+16 -1 -
+17 0 CHLD
+18 0 CONT
+19 0 STOP
+20 0 TSTP
+21 0 TTIN
+22 0 TTOU
+23 0 URG
+24 0 XCPU
+25 0 XFSZ
+26 0 VTALRM
+27 -1 -
+28 0 WINCH
+29 -1 -
+30 -1 -
+31 0 SYS
+32 0 RTMIN
+33 0 RTMIN+1
+34 0 RTMIN+2
+35 0 RTMIN+3
+36 0 RTMAX-3
+37 0 RTMAX-2
+38 0 RTMAX-1
+39 0 RTMAX
+40 -1 -
+35 .
+0 1 0 9 0 26 0 31 0 32 0 39 0 33 0 38 0 38 0 33 0 1 0 15 0 31 0 32 0 39 0 15 .
+-1 -7 -1 -7 -1 -7 -1 -7 -1 -7 -1 -7 -1 -7 -1 -7 -1 -7 -1 -7 -1 -7 -1 -7 -1 -7 -1 -7 -1 -7 -1 -7 -1 -7 -1 -7 -1 -7 -1 -7 -1 -7 -1 -7 -1 -7 -1 -7 -1 -7 .
+0 Unknown signal
+1 Hangup
+2 Interrupt
+3 Quit
+4 Illegal instruction
+5 Trace/breakpoint trap
+6 Aborted
+7 Bus error
+8 Floating-point exception
+9 Killed
+10 User defined signal 1
+11 Segmentation fault
+12 User defined signal 2
+13 Broken pipe
+14 Alarm clock
+15 Terminated
+16 Unknown signal
+17 Child exited
+18 Continued
+19 Stopped (signal)
+20 Stopped
+21 Stopped (tty input)
+22 Stopped (tty output)
+23 Urgent I/O condition
+24 CPU time limit exceeded
+25 File size limit exceeded
+26 Virtual timer expired
+27 Unknown signal
+28 Window changed
+29 Unknown signal
+30 Unknown signal
+31 Bad system call
+32 Real-time signal 0
+33 Real-time signal 1
+34 Real-time signal 2
+35 Real-time signal 3
+36 Real-time signal 4
+37 Real-time signal 5
+38 Real-time signal 6
+39 Real-time signal 7
+40 Unknown signal
+Unknown signal
+Unknown signal
