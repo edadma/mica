@@ -70,7 +70,7 @@ static void put_n(const char *p, int n, int step)
 {
     while (n-- > 0) {
         put(step == 2 ? *(const wchar_t *)p : (unsigned char)*p);
-        p += step;
+        p += step == 2 ? (int)sizeof(wchar_t) : step;
     }
 }
 #else
