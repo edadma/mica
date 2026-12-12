@@ -4,7 +4,8 @@
    the heap through the port's _sbrk. There is no command processor, and the environment is what
    setenv puts in it. A
    multibyte character is the "C" locale's UTF-8 of at most MB_CUR_MAX bytes, a wide character one
-   wchar_t of the Basic Multilingual Plane. */
+   wchar_t: of the Basic Multilingual Plane and three bytes at most where wchar_t is of 16 bits, any
+   character up to U+10FFFF and four where it is wider (wchar.h). */
 #ifndef _STDLIB_H
 #define _STDLIB_H
 
@@ -35,7 +36,11 @@ typedef @WCHAR_TYPE@ wchar_t;
 #define EXIT_SUCCESS 0
 #define EXIT_FAILURE 1
 #define RAND_MAX 32767
+#if @WCHAR_MAX@ > 0xFFFF
+#define MB_CUR_MAX ((size_t)4)
+#else
 #define MB_CUR_MAX ((size_t)3)
+#endif
 
 /* POSIX's: waitpid's options, and what a status from wait, waitpid or system says, encoded as Linux
    does — an exit's status in bits 8–15 over zeros, a terminating signal in bits 0–6 with bit 7 for a

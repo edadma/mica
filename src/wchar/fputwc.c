@@ -1,6 +1,7 @@
-/* fputwc: the wide character c written to f as its multibyte character, the UTF-8 of one to three
+/* fputwc: the wide character c written to f as its multibyte character, the UTF-8 of one to MB_LEN_MAX
    bytes wcrtomb makes it (C99 §7.24.3.3); answers c, or WEOF when a write
-   fails or f is byte-oriented, or when c is a surrogate, which no character encodes: that encoding
+   fails or f is byte-oriented, or when c is one wcrtomb refuses, a surrogate or a value past the last
+   character, which nothing encodes: that encoding
    error sets EILSEQ and, as a failed write does, the error indicator. */
 #include <limits.h>
 #include "__stdio.h"

@@ -2,7 +2,7 @@
 
 **yalibc** is a small C library, a C99 core with C17's headers — `string.h`, `ctype.h`, `stdlib.h` (with C11's `aligned_alloc`, `quick_exit` and `at_quick_exit`), `inttypes.h`, `stdio.h` (streams,
 files, temporary files and the `printf` and `scanf` families with exact floating conversions), `math.h` (the exact functions and
-the transcendental ones, each within 1 ulp, the float forms in float arithmetic of their own), `setjmp.h`, `assert.h`, `signal.h`, `locale.h` (the "C" locale), `time.h` (UTC, with a 64-bit `time_t`), `wchar.h` (its wide input and output and the wprintf and wscanf families among it) and `wctype.h` (UTF-8 multibyte characters of the Basic Multilingual Plane, ASCII classified), C11's `uchar.h` (UTF-16 and UTF-32 over the same UTF-8) and the freestanding headers, C11's `stdalign.h` and `stdnoreturn.h` among them, C11's `threads.h` (one thread: a second cannot be started, and the mutexes, condition variables, `call_once` and thread-specific storage serve the one there is), C17's `fenv.h` (one rounding direction and no exception flag, § fenv.h), `tgmath.h` (generic selections alone, § tgmath.h),
+the transcendental ones, each within 1 ulp, the float forms in float arithmetic of their own), `setjmp.h`, `assert.h`, `signal.h`, `locale.h` (the "C" locale), `time.h` (UTC, with a 64-bit `time_t`), `wchar.h` (its wide input and output and the wprintf and wscanf families among it) and `wctype.h` (UTF-8 multibyte characters, ASCII classified: where the port's `wchar_t` is of 16 bits, those of the Basic Multilingual Plane, at most three bytes, `MB_LEN_MAX` and `MB_CUR_MAX` 3; where it is wider — `WCHAR_MAX` above `0xFFFF`, read at compile time from the port's value — every character up to U+10FFFF, at most four bytes, the two limits 4; `WEOF` is `0xFFFF`, a noncharacter, at either width), C11's `uchar.h` (UTF-16 and UTF-32 over the same UTF-8 and the same characters: surrogate pairs and a `char32_t` past U+FFFF convert where `wchar_t` is wider than 16 bits and are encoding errors where it is not) and the freestanding headers, C11's `stdalign.h` and `stdnoreturn.h` among them, C11's `threads.h` (one thread: a second cannot be started, and the mutexes, condition variables, `call_once` and thread-specific storage serve the one there is), C17's `fenv.h` (one rounding direction and no exception flag, § fenv.h), `tgmath.h` (generic selections alone, § tgmath.h),
 with POSIX.1-2024's functions that need no system — `strings.h`, `endian.h`, `arpa/inet.h` with
 `netinet/in.h`, `sys/socket.h`, `netdb.h` and `net/if.h` (every interface, answering as a system
 with no network does: no socket can be made, `getaddrinfo` and `getnameinfo` translate numeric
@@ -798,7 +798,8 @@ C11's additions are yalibc's own, written from C11 (N1570) and C17's defect reso
 nine new macros, `fopen`'s and `freopen`'s exclusive `x` modes, `aligned_alloc`, `at_quick_exit` and
 `quick_exit`, the `_Noreturn` on the functions that do not return, `uchar.h` — `mbrtoc16`,
 `c16rtomb`, `mbrtoc32` and `c32rtomb` over `wchar.h`'s `mbrtowc` and `wcrtomb`, `c16rtomb` holding a
-high surrogate as DR 488 reads §7.28.1.2 — and `threads.h`, its 25 functions over the one thread a
+high surrogate as DR 488 reads §7.28.1.2 and, where `wchar_t` is wider than 16 bits, completing it
+with its low one, as `mbrtoc16` gives a character past U+FFFF in two calls — and `threads.h`, its 25 functions over the one thread a
 program has and the table of thread-specific storage they share, `__yalibc_tss`. `fenv.h`, its 11
 functions and `__yalibc_fe_dfl_env`, is written from C17 §7.6 alone, and `tgmath.h`, its 60 macros,
 from §7.25 and §6.5.1.1 alone. POSIX.1-2024's text and message

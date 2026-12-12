@@ -1,8 +1,11 @@
 /* Extended multibyte and wide character utilities (C99 §7.24).
-   wchar_t is the port's @WCHAR_TYPE@, unsigned and of 16 bits, and holds one character of the Basic
-   Multilingual Plane, U+0000 to U+FFFF, the surrogates D800-DFFF aside; wint_t is unsigned int, and
-   WEOF 0xFFFF, a noncharacter. The "C" locale's multibyte encoding is UTF-8 of one to three bytes,
-   MB_CUR_MAX; it has no shift states, so mbstate_t only holds a character mbrtowc has read part of. A
+   wchar_t is the port's @WCHAR_TYPE@, and its width, read from WCHAR_MAX, decides the characters. Of
+   16 bits it holds one character of the Basic Multilingual Plane, U+0000 to U+FFFF, the surrogates
+   D800-DFFF aside, and the "C" locale's multibyte encoding is UTF-8 of one to three bytes; wider
+   (WCHAR_MAX above 0xFFFF) it holds any character, U+0000 to U+10FFFF but the surrogates, and the
+   encoding is UTF-8 of one to four bytes. That length is MB_CUR_MAX and MB_LEN_MAX. wint_t is
+   unsigned int, and WEOF 0xFFFF, a noncharacter at either width. The encoding
+   has no shift states, so mbstate_t only holds a character mbrtowc has read part of. A
    wide-oriented stream reads and writes that encoding. The stream functions
    take stdio.h's FILE, which this header names as POSIX.1-2024 asks. Each function is its own
    member of the library. */
@@ -27,11 +30,16 @@ typedef unsigned int wint_t;
 #endif
 
 /* The bits of a character read so far and the continuation bytes it still needs, none in the initial
-   state, which a zeroed mbstate_t describes. */
+   state, which a zeroed mbstate_t describes. __wc is wide enough for the one wide character ungetwc
+   keeps in a stream's. */
 #ifndef __YALIBC_MBSTATE
 #define __YALIBC_MBSTATE
 struct __yalibc_mbstate {
+#if @WCHAR_MAX@ > 0xFFFF
+    @UINT32_TYPE@ __wc;
+#else
     unsigned short __wc;
+#endif
     unsigned char __need;
 };
 #endif

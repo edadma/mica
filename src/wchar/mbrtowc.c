@@ -1,8 +1,10 @@
 /* mbrtowc: the wide character that the next bytes of s complete, from the state *ps (C99 §7.24.6.3.2),
    in the "C" locale's UTF-8. A character is one byte 00-7F, a lead C2-DF and one continuation byte
    80-BF, or a lead E0-EF and two, the first A0-BF after E0 and 80-9F after ED, so that no character
-   has two spellings and no surrogate D800-DFFF is one: a wchar_t holds U+0000 to U+FFFF, and a
-   character past it, which F0-F4 would begin, is refused as F5-FF and 80-C1 are.
+   has two spellings and no surrogate D800-DFFF is one. Where wchar_t is wider than 16 bits (WCHAR_MAX
+   above 0xFFFF) a lead F0-F4 and three continuation bytes are a character too, U+10000 to U+10FFFF,
+   the first 90-BF after F0 and 80-8F after F4; where it is not, a wchar_t holds U+0000 to U+FFFF and
+   F0-F4 are refused. F5-FF and 80-C1 begin nothing.
 
    Of at most n bytes, the answer is 0 for a null character, the bytes that completed any other, which
    is stored in *pwc where pwc is not null; (size_t)-2 when all n were read and the character is not
@@ -38,6 +40,13 @@ size_t mbrtowc(wchar_t *restrict pwc, const char *restrict s, size_t n, mbstate_
             wc = wc << 6 | (c & 0x3F);
             if (need == 2 && (wc < 0x20 || (wc >= 0x360 && wc < 0x380)))
                 goto bad;
+#if WCHAR_MAX > 0xFFFF
+            /* The first continuation of a four-byte character rules out F0's overlongs (below
+               U+10000) and what F4 would put past U+10FFFF; the bits of such a character are from
+               0x400 up at its second continuation, which the test above therefore passes. */
+            if (need == 3 && (wc < 0x10 || wc > 0x10F))
+                goto bad;
+#endif
             if (--need)
                 continue;
         } else if (c < 0x80)
@@ -50,6 +59,12 @@ size_t mbrtowc(wchar_t *restrict pwc, const char *restrict s, size_t n, mbstate_
             wc = c & 0x0F;
             need = 2;
             continue;
+#if WCHAR_MAX > 0xFFFF
+        } else if (c >= 0xF0 && c <= 0xF4) {
+            wc = c & 0x07;
+            need = 3;
+            continue;
+#endif
         } else
             goto bad;
         ps->__need = 0;
@@ -57,6 +72,7 @@ size_t mbrtowc(wchar_t *restrict pwc, const char *restrict s, size_t n, mbstate_
             *pwc = (wchar_t)wc;
         return wc ? i : 0;
     }
+    /* At most a lead's bits and two continuations', 15 bits. */
     ps->__wc = (unsigned short)wc;
     ps->__need = (unsigned char)need;
     return (size_t)-2;

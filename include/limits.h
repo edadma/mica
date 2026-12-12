@@ -3,15 +3,20 @@
    the library is built for; the port's configuration header refuses a unit compiled for another.
    Plain char is signed or unsigned as the compiler has it, and the library works with either;
    the compiler predefines __CHAR_UNSIGNED__ when it is unsigned, as gcc and clang do. A limit of
-   a type that promotes to int is an int constant (C99 §5.2.4.2.1). A multibyte character is UTF-8 of
-   at most three bytes, the "C" locale's and the only one. */
+   a type that promotes to int is an int constant (C99 §5.2.4.2.1). A multibyte character is UTF-8,
+   the "C" locale's and the only one, of at most three bytes where the port's wchar_t is of 16 bits
+   and four where it is wider (its WCHAR_MAX above 0xFFFF). */
 #ifndef _LIMITS_H
 #define _LIMITS_H
 
 #include <@CONFIG_HEADER@>
 
 #define CHAR_BIT 8
+#if @WCHAR_MAX@ > 0xFFFF
+#define MB_LEN_MAX 4
+#else
 #define MB_LEN_MAX 3
+#endif
 
 #define SCHAR_MIN (-128)
 #define SCHAR_MAX 127

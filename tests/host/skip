@@ -34,5 +34,12 @@ stdlib/lib_strtoul_negation_and_out_of_range prints ULONG_MAX for a 32-bit long
 time/time_clock_divides_the_cycles_1 prints sizeof(clock_t) and clock's wrap for a 32-bit long
 time/time_clock_divides_the_cycles_2 expects a clock tick to pass in 1000 turns of a loop, a clock that counts instructions
 time/time_time_reads_the_fixed_clock expects a second to pass in 40000 turns of a loop, a clock that counts instructions
+uchar/uchar_c16rtomb_writes_each_length_and_holds_a_high_surrogate expects a surrogate pair to be refused, a 16-bit wchar_t's three-byte encoding; uchar32_four_byte_characters_and_surrogate_pairs holds the wider one
+uchar/uchar_c32rtomb_writes_each_length_and_refuses_past_the_bmp expects a char32_t past U+FFFF to be refused, a 16-bit wchar_t's three-byte encoding
+uchar/uchar_every_character_round_trips expects every character past U+FFFF to be refused, a 16-bit wchar_t's three-byte encoding
+uchar/uchar_mbrtoc16_and_mbrtoc32_read_each_length_and_refuse_the_ill_formed expects four-byte characters to be refused, a 16-bit wchar_t's three-byte encoding
+uchar/uchar_partial_characters_and_the_functions_own_states expects a surrogate pair to be refused, a 16-bit wchar_t's three-byte encoding
 wchar/wide_btowc_wctob_and_the_limits prints sizeof(wchar_t) as 2
+wchar/wide_mbrtowc_reads_each_length_and_refuses_the_ill_formed expects four-byte characters to be refused, a 16-bit wchar_t's three-byte encoding; wide32_four_byte_characters_convert holds the wider one
+wchar/wide_the_single_character_conversions prints MB_CUR_MAX and MB_LEN_MAX as 3 and expects a four-byte character to be refused, a 16-bit wchar_t's
 wchar/wide_wcstol_and_its_fellows prints wcstol's range for a 32-bit long

@@ -53,11 +53,16 @@ typedef long off_t;
 #define SEEK_END 2
 
 /* wchar.h's mbstate_t: the bits of a character mbrtowc has read part of and the continuation bytes it
-   still needs, none in the initial state. */
+   still needs, none in the initial state; __wc is wide enough for the one wide character ungetwc
+   keeps in a stream's. */
 #ifndef __YALIBC_MBSTATE
 #define __YALIBC_MBSTATE
 struct __yalibc_mbstate {
+#if @WCHAR_MAX@ > 0xFFFF
+    @UINT32_TYPE@ __wc;
+#else
     unsigned short __wc;
+#endif
     unsigned char __need;
 };
 #endif
