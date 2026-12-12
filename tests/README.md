@@ -145,7 +145,13 @@ the host, where `long` is 64 bits: each result prints as its bits, read a byte a
 (`fb_prelude.h`), so its `.out` is line for line what Bitty8 prints at either `int`, holding yalibc's
 32-bit words (`__yalibc_u32` in `src/internal/__fp.h`) to wrapping at 2^32 whatever `long` is. A
 port's second names (`ldexpf`, `nearbyintf`, … — Bitty8's `docs/libc.md` § Porting) are not yalibc's,
-so on the host they bind to the host's library and an area leaves them out. Bitty8's gate runs the host runner too
+so on the host they bind to the host's library and an area leaves them out. `tgmathhost/` is
+`tgmath.h`'s: each program of `tgmath/` (which any port runs, on real arguments) included as it is,
+once with `complex.h` (`tgh_<name>.c`) and, all but `tg_alone`, once after
+`#define __STDC_NO_COMPLEX__ 1` (`tgh_nc_<name>.c`), as a compiler without complex types has the
+header, and the macros on complex arguments (`tgh_complex.c`); `tg_prelude.h` is both areas' helper.
+(These programs ask which function a macro chooses, not what it computes, so a second name bound to
+the host's library serves.) Bitty8's gate runs the host runner too
 (`tests_yalibc.sysl`'s `yalibc_the_host_runner_passes_every_program`) and pins its count of programs.
 
 Bitty8's runner is `libccheck/sh/sysl/bitty8/libccheck/yalibc_tests.sysl` in its repository: it runs

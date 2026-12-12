@@ -2,7 +2,7 @@
 
 **yalibc** is a small C library, a C99 core with C17's headers — `string.h`, `ctype.h`, `stdlib.h` (with C11's `aligned_alloc`, `quick_exit` and `at_quick_exit`), `inttypes.h`, `stdio.h` (streams,
 files, temporary files and the `printf` and `scanf` families with exact floating conversions), `math.h` (the exact functions and
-the transcendental ones, each within 1 ulp, the float forms in float arithmetic of their own), `setjmp.h`, `assert.h`, `signal.h`, `locale.h` (the "C" locale), `time.h` (UTC, with a 64-bit `time_t`), `wchar.h` (its wide input and output and the wprintf and wscanf families among it) and `wctype.h` (UTF-8 multibyte characters of the Basic Multilingual Plane, ASCII classified), C11's `uchar.h` (UTF-16 and UTF-32 over the same UTF-8) and the freestanding headers, C11's `stdalign.h` and `stdnoreturn.h` among them, C11's `threads.h` (one thread: a second cannot be started, and the mutexes, condition variables, `call_once` and thread-specific storage serve the one there is), C17's `fenv.h` (one rounding direction and no exception flag, § fenv.h),
+the transcendental ones, each within 1 ulp, the float forms in float arithmetic of their own), `setjmp.h`, `assert.h`, `signal.h`, `locale.h` (the "C" locale), `time.h` (UTC, with a 64-bit `time_t`), `wchar.h` (its wide input and output and the wprintf and wscanf families among it) and `wctype.h` (UTF-8 multibyte characters of the Basic Multilingual Plane, ASCII classified), C11's `uchar.h` (UTF-16 and UTF-32 over the same UTF-8) and the freestanding headers, C11's `stdalign.h` and `stdnoreturn.h` among them, C11's `threads.h` (one thread: a second cannot be started, and the mutexes, condition variables, `call_once` and thread-specific storage serve the one there is), C17's `fenv.h` (one rounding direction and no exception flag, § fenv.h), `tgmath.h` (generic selections alone, § tgmath.h),
 with POSIX.1-2024's functions that need no system — `strings.h`, `endian.h`, `arpa/inet.h` with the
 OS-free parts of `netinet/in.h` and `sys/socket.h`, `libgen.h`, `search.h`, `fnmatch.h`, `regex.h`
 (basic and extended regular expressions), `unistd.h`'s `getopt` and its configuration (`sysconf`,
@@ -36,6 +36,8 @@ in the Bitty8 repository.
 | `tests/fenv/`, `tests/fenvhost/` | `fenv.h` (§ fenv.h): the header alone and its macros in `#if`, every function's answer for 0, `FE_ALL_EXCEPT`, `FE_TONEAREST` and values naming nothing supported, and the environment round trips; `fenvhost/` runs the same programs on the host |
 | `tests/stdinthost/` | `stdint.h`'s 32-bit types on an LP64 host, where they are `int` and `unsigned int`: their sizes and types, their limits' and constants' types, `inttypes.h`'s 32-bit `PRI` and `SCN` macros through the host's `printf` and `sscanf`, `char32_t`, `wint_t`'s limits, and the 32-bit byte swaps; and the pointer-width types, `long` and `unsigned long` there: `INTPTR_MIN` to `SIZE_MAX` with their types and values, in `#if` too, the `PTR` `PRI` and `SCN` macros, `limits.h`'s `LONG_MIN`, `LONG_MAX` and `ULONG_MAX`, and `SSIZE_MAX` |
 | `tests/stdatomic/` | `stdatomic.h` on the host: every generic function, plain and explicit, on each of the 37 atomic types (`at_generics`); every order each operation takes, both fences as macro and function (`at_orders`); `atomic_flag`'s returns, both forms, each order, each argument evaluated once (`at_flag`); the lock-free macros in `#if`, each type's identity and `atomic_is_lock_free`, `kill_dependency`, `ATOMIC_VAR_INIT` (`at_header`); the header's namespace (`at_namespace`); pointers stepping by elements and structs and floats compared by representation (`at_pointer_struct`); and wraparound at both ends of each width, signed included (`at_wrap`). One thread only: the host runner links yalibc and the host's C library but no thread library a program could reach through yalibc's headers |
+| `tests/tgmath/` | `tgmath.h` on real arguments, for any port: each of the 55 macros with a real function on a float, a double, a long double and an int, the function chosen shown by the type the call returns and by its value against that function called by name; every pair of those four for the macros of two generic arguments and every triple for `fma`; the arguments that are not generic (`tg_three`); every integer type, qualified lvalues, expressions, a macro's call inside another's, the name alone (`tg_types`); each argument evaluated once; and the header included alone (`tg_alone`) |
+| `tests/tgmathhost/` | `tgmath.h` on the host: `tgmath/`'s programs with `complex.h` included (`tgh_*`) and again as a compiler defining `__STDC_NO_COMPLEX__` has them (`tgh_nc_*`, and `tgh_nc_header`: no name of `complex.h`'s taken); and `tgh_complex` — each of the 17 real-and-complex macros on the three complex types, `pow` over every pair of the three real types, an int and the three complex types, and `carg`, `cimag`, `conj`, `cproj` and `creal` on real, integer and complex arguments |
 
 The core is plain C99, its headers C17: what C11 added (`_Noreturn` on the functions that do not
 return, `static_assert`, `max_align_t`, `float.h`'s new macros, `aligned_alloc` and the quick exit) is
@@ -199,6 +201,46 @@ Bitty8 does not build it: b8cc has no atomic types and defines `__STDC_NO_ATOMIC
 implementation leave the header out (C17 §6.10.8.3), so neither the header nor `src/stdatomic/`'s
 members are in Bitty8's sysroot or `libc.b8a`. Its tests run on the host, one thread (`tests/stdatomic/`).
 
+## tgmath.h
+
+`tgmath.h` (C17 §7.25) includes `math.h` and `complex.h` and defines the 60 type-generic macros: the
+17 with a real and a complex function (`acos` … `tanh`, `exp`, `log`, `pow`, `sqrt`, `fabs`), the 38
+with a real function alone (`atan2` … `trunc`; `modf` has none, §7.25p5) and the five with a complex
+function alone (`carg`, `cimag`, `conj`, `cproj`, `creal`). It adds no member to the library: each
+macro is a generic selection (§6.5.1.1) naming functions `math.h` and `complex.h` declare, and
+nothing of a compiler's own — no builtin, no `typeof`, no overloading — so any C11 compiler takes it.
+
+- **One generic argument**: `_Generic((x), float: sinf, long double: sinl, float _Complex: csinf,
+  double _Complex: csin, long double _Complex: csinl, default: sin)(x)`. Whatever is not one of the
+  five named types is `double`'s — every integer type (§7.25p3) and `double` itself.
+- **Two or three**: the selection is on a sum of one zero per generic argument, each of that
+  argument's type if it is a floating type and a `double` zero otherwise (itself a selection). The
+  usual arithmetic conversions give the sum the type §7.25p3 determines: `long double` if any
+  argument is, else `double` if any is `double` or an integer, else `float`; complex of that type if
+  any argument is complex. So `pow(2, 3.0f)` is `pow`, `fma(f, f, 1.0L)` is `fmal`, and
+  `pow(f, z)` with a `double complex` z is `cpow`.
+- **Arguments that are not generic** choose nothing, whatever is written there: `frexp`'s and
+  `remquo`'s pointer, `ldexp`'s and `scalbn`'s `int`, `scalbln`'s `long`, `nexttoward`'s
+  `long double`.
+- **Each argument is evaluated exactly once**: a selection's controlling expression is not evaluated
+  (§6.5.1.1p3), and the chosen function is then called with the arguments as written.
+- **A macro's name with no `(` after it is the function** (`double (*f)(double) = sqrt;`,
+  `(sqrt)(x)`), as for any function-like macro.
+- The five complex-only macros choose a complex function for a real argument too: `creal(2.0f)` is
+  `crealf`'s `float`, `conj(2)` is `conj`'s `double complex`.
+
+A compiler that defines `__STDC_NO_COMPLEX__` gets `math.h` alone and selections with the three real
+arms alone; the five complex-only macros are not defined and no name of `complex.h`'s is taken.
+Bitty8's b8cc is one, and installs the header so: `tests/tgmath/` runs there at both widths of `int`
+and of `double` (with a binary32 `double`, `double` and `long double` are still types of their own,
+so the choice is the same). The host runner runs the same programs with `complex.h` and with
+`__STDC_NO_COMPLEX__` defined, and the complex choices (`tests/tgmathhost/`).
+
+What the tests cannot see: `lrint`, `lround`, `llrint`, `llround` and `ilogb` return one type whatever
+they are given, and an f function's value there is the double function's of the same float, so for
+them only the integer-is-double rule shows (2^24 + 1 survives). Where `long double` has `double`'s
+format, an l function is told from the double one by its type alone.
+
 ## Porting
 
 A port supplies, as newlib's syscall layer does:
@@ -357,7 +399,8 @@ nine new macros, `fopen`'s and `freopen`'s exclusive `x` modes, `aligned_alloc`,
 `c16rtomb`, `mbrtoc32` and `c32rtomb` over `wchar.h`'s `mbrtowc` and `wcrtomb`, `c16rtomb` holding a
 high surrogate as DR 488 reads §7.28.1.2 — and `threads.h`, its 25 functions over the one thread a
 program has and the table of thread-specific storage they share, `__yalibc_tss`. `fenv.h`, its 11
-functions and `__yalibc_fe_dfl_env`, is written from C17 §7.6 alone.
+functions and `__yalibc_fe_dfl_env`, is written from C17 §7.6 alone, and `tgmath.h`, its 60 macros,
+from §7.25 and §6.5.1.1 alone.
 
 ## License
 

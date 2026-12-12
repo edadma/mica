@@ -1,0 +1,11 @@
+fma f fdld ddld llll ddld
+fma d ddld ddld llll ddld
+fma l llll llll llll llll
+fma i ddld ddld llll ddld
+fma ok
+frexp fdld ok
+ldexp fdld fffd ok
+scalbn fdld fffd ok
+scalbln fdld fffd ok
+remquo fdld ddld llll ddld ok
+nexttoward fdld fffd ok

@@ -1,0 +1,5 @@
+copysign fdld ddld llll ddld ok
+fdim fdld ddld llll ddld ok
+fmax fdld ddld llll ddld ok
+fmin fdld ddld llll ddld ok
+nextafter fdld ddld llll ddld ok
