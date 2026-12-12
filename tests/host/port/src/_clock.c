@@ -1,4 +1,6 @@
-/* The _clock stub: the nanoseconds since the program started, on the host's monotonic clock. */
+/* The _clock stub: cycles, __YALIBC_CYCLES_PER_SECOND of them a second, one for each reading the
+   program has taken of its clock or its calendar time. It is not the host's time: a program prints
+   the same on every run, and no two readings are equal. */
 #include "__port.h"
 #include "host_sys.h"
 

@@ -37,10 +37,16 @@ own `getenv` sees none of them):
 | variable | what it says |
 |---|---|
 | `YALIBC_TEST_ROOT` | the directory file paths are served beneath (a copy of `<name>.files/`); unset, every path is `EACCES`. A path with a `..` is `EACCES` |
-| `YALIBC_TEST_TIME` | `<name>.time`: the calendar time at the program's start, which moves on as it runs; unset, the host's clock |
+| `YALIBC_TEST_TIME` | `<name>.time`: the calendar time at the program's start; unset, the host's at that moment |
 | `YALIBC_TEST_TTYS` | `<name>.ttys`: the standard streams that are terminals, separated by commas |
 | `YALIBC_TEST_HEAP` | the bytes of the heap `_sbrk` hands out; unset, 1 MiB |
 
 Descriptors are numbered by the services, 3 upward and 16 at most, whatever the host process holds.
-`_abort` ends the program with status 134. `_clock` counts nanoseconds since the program's first
-reading.
+`_abort` ends the program with status 134.
+
+The clock is not the host's. `_clock` counts cycles at 300,000 a second (`__YALIBC_CYCLES_PER_SECOND`,
+the rate the suite's expectations name), one for each reading the program takes of `_clock` or `_time`,
+and `_time` is the time at the start plus the whole seconds that count has made. So a program prints
+the same on every run, no two readings are equal, and `sleep(1)` is 300,000 readings and no second of
+the host's. What follows is that time passes only where a program reads it: a program expecting a
+loop of its own to take time is in `tests/host/skip`.
