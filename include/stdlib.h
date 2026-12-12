@@ -131,4 +131,14 @@ int posix_memalign(void **memptr, size_t alignment, size_t size);
 void *reallocarray(void *ptr, size_t nelem, size_t elsize);
 void qsort_r(void *base, size_t nel, size_t width, int (*compar)(const void *, const void *, void *), void *arg);
 
+/* The pseudo-terminal functions and setkey (docs/libc.md § Spawning and the rest): no port's stub
+   opens a pseudo-terminal, so posix_openpt fails with ENOSYS, grantpt and unlockpt with EINVAL,
+   ptsname and ptsname_r with ENOTTY; setkey sets errno to ENOSYS. */
+int posix_openpt(int oflag);
+int grantpt(int fildes);
+int unlockpt(int fildes);
+char *ptsname(int fildes);
+int ptsname_r(int fildes, char *name, size_t namesize);
+void setkey(const char *key);
+
 #endif

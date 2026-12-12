@@ -373,4 +373,12 @@ long pathconf(const char *path, int name);
 long fpathconf(int fildes, int name);
 size_t confstr(int name, char *buf, size_t len);
 
+/* swab, which exchanges adjacent bytes, and three with nothing beneath them (docs/libc.md
+   § Spawning and the rest): getentropy fails with ENOSYS (EINVAL past GETENTROPY_MAX), crypt
+   answers a null pointer with ENOSYS and encrypt sets errno to ENOSYS. */
+void swab(const void *restrict src, void *restrict dest, ssize_t nbytes);
+int getentropy(void *buffer, size_t length);
+char *crypt(const char *key, const char *salt);
+void encrypt(char block[64], int edflag);
+
 #endif
