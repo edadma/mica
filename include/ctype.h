@@ -19,4 +19,26 @@ int isprint(int c);
 int toupper(int c);
 int tolower(int c);
 
+/* POSIX.1-2024's functions of a locale object (docs/libc.md § Locale objects): every locale object is
+   the "C" locale, so each answers as the function above it is named for. */
+#ifndef __YALIBC_LOCALE_T
+#define __YALIBC_LOCALE_T
+typedef struct __yalibc_locale *locale_t;
+#endif
+
+int isalnum_l(int c, locale_t locale);
+int isalpha_l(int c, locale_t locale);
+int isblank_l(int c, locale_t locale);
+int iscntrl_l(int c, locale_t locale);
+int isdigit_l(int c, locale_t locale);
+int isgraph_l(int c, locale_t locale);
+int islower_l(int c, locale_t locale);
+int isprint_l(int c, locale_t locale);
+int ispunct_l(int c, locale_t locale);
+int isspace_l(int c, locale_t locale);
+int isupper_l(int c, locale_t locale);
+int isxdigit_l(int c, locale_t locale);
+int tolower_l(int c, locale_t locale);
+int toupper_l(int c, locale_t locale);
+
 #endif

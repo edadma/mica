@@ -87,4 +87,14 @@ int clock_nanosleep(clockid_t clock_id, int flags, const struct timespec *rqtp, 
 int nanosleep(const struct timespec *rqtp, struct timespec *rmtp);
 int timespec_get(struct timespec *ts, int base);
 
+/* POSIX.1-2024's strftime of a locale object (docs/libc.md § Locale objects), which is always the "C"
+   locale: strftime. */
+#ifndef __YALIBC_LOCALE_T
+#define __YALIBC_LOCALE_T
+typedef struct __yalibc_locale *locale_t;
+#endif
+
+size_t strftime_l(char *restrict s, size_t maxsize, const char *restrict format,
+                  const struct tm *restrict timeptr, locale_t locale);
+
 #endif
