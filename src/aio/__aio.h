@@ -4,9 +4,7 @@
 #define __YALIBC_AIO_H
 
 #include <aio.h>
-
-ssize_t pread(int fildes, void *buf, size_t nbyte, off_t offset);
-ssize_t pwrite(int fildes, const void *buf, size_t nbyte, off_t offset);
+#include <unistd.h>
 
 /* Whether an end can be told as *sig asks: 0, or the error number that refuses it — EAGAIN for
    SIGEV_THREAD, there being no thread to start, EINVAL for a notification that is none of the three

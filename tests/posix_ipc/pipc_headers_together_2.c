@@ -9,10 +9,6 @@
 #include <aio.h>
 #include <mqueue.h>
 #include <stdio.h>
-// aio_read and aio_write work over unistd.h's pread and pwrite, which are the program's own here and
-// are never called.
-ssize_t pread(int fd, void *buf, size_t n, off_t off) { (void)fd; (void)buf; (void)n; (void)off; return -1; }
-ssize_t pwrite(int fd, const void *buf, size_t n, off_t off) { (void)fd; (void)buf; (void)n; (void)off; return -1; }
 int main(void) {
     struct semid_ds sm;
     struct sembuf op;
