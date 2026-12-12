@@ -7,7 +7,8 @@ with POSIX.1-2024's functions that need no system — `strings.h`, `endian.h`, `
 OS-free parts of `netinet/in.h` and `sys/socket.h`, `libgen.h`, `search.h`, `fnmatch.h`, `regex.h`
 (basic and extended regular expressions), `unistd.h`'s `getopt` and its configuration (`sysconf`,
 `pathconf`, `fpathconf`, `confstr`; § Configuration), the types and constants of `sys/types.h`,
-`sys/un.h`, `netinet/tcp.h`, `cpio.h` and `tar.h`, and the additions to `string.h`, `stdlib.h` (the environment with `putenv` and `unistd.h`'s `environ`, `drand48`, `random`, `posix_memalign`, `getsubopt`, `a64l`),
+`sys/un.h`, `netinet/tcp.h`, `cpio.h` and `tar.h`, the text and message headers `iconv.h`, `libintl.h`,
+`nl_types.h`, `monetary.h`, `fmtmsg.h` and `syslog.h` (no catalogs and no logger: § Porting), and the additions to `wchar.h` (`wcsdup`, `wcslcpy`, `wcwidth`, `mbsnrtowcs` and the rest), to `string.h`, `stdlib.h` (the environment with `putenv` and `unistd.h`'s `environ`, `drand48`, `random`, `posix_memalign`, `getsubopt`, `a64l`),
 `stdio.h` (`getline`, `asprintf`, memory streams, the stream locks and the `_unlocked` functions) and `time.h` (`gmtime_r`, `strptime`, `timegm`),
 and its locale objects (`locale_t`, `newlocale` and the functions ending `_l`, `langinfo.h`; § Locale objects) —
 and the POSIX functions over a port's system stubs: `unistd.h`'s `read`, `write`, `close`, `lseek`,
@@ -31,7 +32,7 @@ in the Bitty8 repository.
 | --- | --- |
 | `include/` | the public headers, portable templates: a `@NAME@` is written in by the port's sysroot builder — `int`'s width, the types of `size_t`, `intptr_t`, `int16_t` and `int32_t`, the limits, constants and printf and scanf length modifiers that go with them, `BUFSIZ`, `FOPEN_MAX`, `FILENAME_MAX`, and `@CONFIG_HEADER@`, the port's configuration header |
 | `include/sys/`, `include/netinet/`, `include/arpa/` | POSIX's `sys/socket.h`, `netinet/in.h` and `arpa/inet.h`, the parts that need no system, `sys/stat.h`, a file's status, and the types and constants of `sys/types.h`, `sys/un.h` and `netinet/tcp.h`; `cpio.h` and `tar.h` are in `include/` |
-| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/langinfo/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s), `src/threads/`, `src/fenv/` | each header's functions, one to a file, with the internals only that header uses |
+| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/langinfo/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s), `src/threads/`, `src/fenv/`, `src/iconv/`, `src/libintl/`, `src/nl_types/`, `src/monetary/`, `src/fmtmsg/`, `src/syslog/` | each header's functions, one to a file, with the internals only that header uses |
 | `src/complex/` | `complex.h`'s functions, each × `f` and `l`, for a compiler with complex types (§ complex.h): not built where the compiler defines `__STDC_NO_COMPLEX__`, as Bitty8's b8cc does |
 | `src/stdatomic/` | `stdatomic.h`'s functions — the two fences and the four `atomic_flag` operations — for a compiler with atomic types (§ stdatomic.h): not built where the compiler defines `__STDC_NO_ATOMICS__`, as Bitty8's b8cc does |
 | `src/internal/` | what several headers share: `__fp.h`, `__stdio.h`, `__yalibc_pack.c`, `__yalibc_unpack.c`, `__yalibc_fpwork.c` |
@@ -355,6 +356,14 @@ names each one it builds from by its path here, in member order (`cc/sh/sysl/bit
 Its suite holds every file under them to being read by some configuration of the library, so a file
 added here is named there in the same change (`docs/libc.md` § Porting).
 
+The text and message headers ask nothing new of a port. `iconv.h`, `libintl.h`, `nl_types.h` and
+`monetary.h` are portable C over the heap alone: `iconv` converts between UTF-8, ASCII, ISO-8859-1
+and UTF-16 and UTF-32 of either byte order; the gettext functions answer the message they were
+given and the `cat` functions fail (ENOSYS, EBADF), there being no catalogs; `strfmon` formats for
+the "C" locale. `fmtmsg` and `syslog` reach the port through `write` on descriptor 2 only — `fmtmsg`
+for `MM_PRINT`, `syslog` where `openlog` gave `LOG_CONS` — and a port with a console or a logger of
+its own supplies its own member in place of the core's, as for any other.
+
 ## Provenance
 
 yalibc is original work but for the files below, which are adapted from
@@ -435,7 +444,9 @@ nine new macros, `fopen`'s and `freopen`'s exclusive `x` modes, `aligned_alloc`,
 `c16rtomb`, `mbrtoc32` and `c32rtomb` over `wchar.h`'s `mbrtowc` and `wcrtomb`, `c16rtomb` holding a
 high surrogate as DR 488 reads §7.28.1.2 — and `threads.h`, its 25 functions over the one thread a
 program has and the table of thread-specific storage they share, `__yalibc_tss`. `fenv.h`, its 11
-functions and `__yalibc_fe_dfl_env`, is written from C17 §7.6 alone.
+functions and `__yalibc_fe_dfl_env`, is written from C17 §7.6 alone. POSIX.1-2024's text and message
+headers — `iconv.h`, `libintl.h`, `nl_types.h`, `monetary.h`, `fmtmsg.h`, `syslog.h` — and `wchar.h`'s
+twelve POSIX functions are written from their pages of POSIX.1-2024 alone.
 
 ## License
 

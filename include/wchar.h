@@ -135,4 +135,18 @@ int wcsncasecmp_l(const wchar_t *ws1, const wchar_t *ws2, size_t n, locale_t loc
 int wcscoll_l(const wchar_t *ws1, const wchar_t *ws2, locale_t locale);
 size_t wcsxfrm_l(wchar_t *restrict ws1, const wchar_t *restrict ws2, size_t n, locale_t locale);
 
+/* POSIX.1-2024's additions that take no locale_t. */
+wchar_t *wcpcpy(wchar_t *restrict s1, const wchar_t *restrict s2);
+wchar_t *wcpncpy(wchar_t *restrict s1, const wchar_t *restrict s2, size_t n);
+wchar_t *wcsdup(const wchar_t *s);
+size_t wcslcat(wchar_t *restrict dst, const wchar_t *restrict src, size_t dstsize);
+size_t wcslcpy(wchar_t *restrict dst, const wchar_t *restrict src, size_t dstsize);
+size_t wcsnlen(const wchar_t *s, size_t maxlen);
+int wcscasecmp(const wchar_t *s1, const wchar_t *s2);
+int wcsncasecmp(const wchar_t *s1, const wchar_t *s2, size_t n);
+int wcwidth(wchar_t wc);
+int wcswidth(const wchar_t *pwcs, size_t n);
+size_t mbsnrtowcs(wchar_t *restrict dst, const char **restrict src, size_t nmc, size_t len, mbstate_t *restrict ps);
+size_t wcsnrtombs(char *restrict dst, const wchar_t **restrict src, size_t nwc, size_t len, mbstate_t *restrict ps);
+
 #endif
