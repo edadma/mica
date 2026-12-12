@@ -1,4 +1,4 @@
-/* POSIX.1-2024's sys/mman.h (README.md § Memory, IPC and asynchronous I/O): memory mapping in a
+/* POSIX.1-2024's sys/mman.h (README.md § Porting): memory mapping in a
    library with no system behind it. mmap gives anonymous private memory from the heap, whole pages
    of sysconf(_SC_PAGESIZE) bytes, zeroed, and refuses a file's; munmap gives a whole mapping back;
    mprotect, msync and the locking functions answer for memory that is always readable, writable and

@@ -19,7 +19,7 @@ void *realloc(void *p, size_t n)
         return NULL;
     }
     need = __YALIBC_BLOCK(n);
-    h = (size_t *)p - 1;
+    h = __YALIBC_HEADER(p);
 
     __yalibc_absorb(h);
     if ((*h & ~__YALIBC_USED) >= need) {

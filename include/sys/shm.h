@@ -1,4 +1,4 @@
-/* POSIX.1-2024's sys/shm.h (README.md § Memory, IPC and asynchronous I/O): XSI shared memory, with
+/* POSIX.1-2024's sys/shm.h (README.md § Porting): XSI shared memory, with
    all of sys/ipc.h. No segment can be made — shmget answers -1 with errno ENOSYS — so no number is
    a segment's identifier and no address a segment's: shmctl and shmdt answer -1 and shmat SHM_FAILED,
    each with EINVAL. */

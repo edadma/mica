@@ -37,7 +37,7 @@ union __yalibc_fbits {
 #define __YALIBC_DEXP 0x7FF0000000000000ull
 #define __YALIBC_DFRAC 0x000FFFFFFFFFFFFFull
 #define __YALIBC_DHIDDEN 0x0010000000000000ull
-/* The canonical quiet NaN the runtime makes (docs/runtime.md § Soft float algorithms). */
+/* The canonical quiet NaN: the quiet bit alone, no sign and no payload. */
 #define __YALIBC_DNAN 0x7FF8000000000000ull
 
 #define __YALIBC_FSIGN 0x80000000ul

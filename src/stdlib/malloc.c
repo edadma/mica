@@ -6,6 +6,16 @@ malloc(0) answers a block with no room, a pointer of its own. */
 #include "__port.h"
 #include "__heap.h"
 
+/* The unit is a power of two, which the rounding masks need, and so a multiple of a header's
+   alignment and of every scalar type's. */
+typedef char __yalibc_heap_unit_is_a_power_of_two[__YALIBC_HEAD & (__YALIBC_HEAD - 1) ? -1 : 1];
+typedef char __yalibc_heap_unit_holds_a_header[__YALIBC_HEAD % sizeof(size_t) ? -1 : 1];
+typedef char __yalibc_heap_unit_is_aligned[__YALIBC_HEAD % __YALIBC_ALIGN ? -1 : 1];
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(__YALIBC_HEAD % _Alignof(max_align_t) == 0, "a payload is aligned for any object type");
+_Static_assert(__YALIBC_HEAD % _Alignof(size_t) == 0, "a header is aligned");
+#endif
+
 size_t *__yalibc_heap_end;
 
 /* The first block's header. */
@@ -81,7 +91,7 @@ void *malloc(size_t n)
             __yalibc_absorb(h);
             if (*h >= need) {
                 __yalibc_take(h, need);
-                return h + 1;
+                return __YALIBC_PAYLOAD(h);
             }
             top = h;
         }
@@ -93,5 +103,5 @@ void *malloc(size_t n)
         return NULL;
     *top = need | __YALIBC_USED;
     __yalibc_heap_end = (size_t *)((char *)top + need);
-    return top + 1;
+    return __YALIBC_PAYLOAD(top);
 }

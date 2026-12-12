@@ -6,5 +6,5 @@
 void free(void *p)
 {
     if (p)
-        ((size_t *)p)[-1] &= ~__YALIBC_USED;
+        *__YALIBC_HEADER(p) &= ~__YALIBC_USED;
 }
