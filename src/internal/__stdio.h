@@ -59,12 +59,21 @@ struct __yalibc_mem {
 };
 
 /* APPEND: every write goes to the end (fmemopen's a); GROW: the memory is open_memstream's, grown with
-   realloc and published at bufp and sizep; OWN: fmemopen allocated it, freed when the stream closes. */
+   realloc and published at bufp and sizep; OWN: fmemopen allocated it, freed when the stream closes;
+   WIDE: the memory is open_wmemstream's, a GROW whose `base` holds wide characters and whose `cap`,
+   `end` and `pos` count them, written by __yalibc_mem_wide. */
 #define __YALIBC_MEM_APPEND 1u
 #define __YALIBC_MEM_GROW 2u
 #define __YALIBC_MEM_OWN 4u
+#define __YALIBC_MEM_WIDE 8u
 
 extern struct __yalibc_mem __yalibc_mems[FOPEN_MAX];
+
+/* The writer of a WIDE memory: takes the n bytes at p, the multibyte characters a wide stream writes,
+   and stores the wide characters they make at m's position; answers n, or -1 with errno set. Null
+   until the first open_wmemstream sets it, so a program without one links no conversion
+   (__yalibc_mem_open.c holds it). */
+extern __YALIBC_SYS_INT (*__yalibc_mem_wide)(struct __yalibc_mem *m, const void *p, __YALIBC_SYS_UINT n);
 
 /* Takes the first free slot of the table for a memory stream opened with `flags`, R and W:
    unbuffered, its fd -1 - the slot and its memory's fields zeroed, with the memory streams' reader,

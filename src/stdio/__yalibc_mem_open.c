@@ -1,4 +1,4 @@
-/* __yalibc_mem_open: what fmemopen and open_memstream share (POSIX.1-2024).
+/* __yalibc_mem_open: what fmemopen, open_memstream and open_wmemstream share (POSIX.1-2024).
    A memory stream is a slot of the stream table like any other, unbuffered, whose fd is -1 - its slot;
    the stream core reaches its file through __yalibc_write, __yalibc_read, __yalibc_lseek and __yalibc_close,
    and the first memory stream puts this member's four in their place. They serve a negative fd from
@@ -13,12 +13,16 @@
 
 struct __yalibc_mem __yalibc_mems[FOPEN_MAX];
 
+__YALIBC_SYS_INT (*__yalibc_mem_wide)(struct __yalibc_mem *m, const void *p, __YALIBC_SYS_UINT n);
+
 /* An open_memstream's buffer and size where its caller asked: the size is the smaller of the
-   position and the length of the contents (POSIX.1-2024 open_memstream). */
+   position and the length of the contents (POSIX.1-2024 open_memstream). An open_wmemstream's are
+   published the same way, its counts being wide characters and its caller's pointer a wchar_t *,
+   stored as the bytes of the pointer since every object pointer here has one representation. */
 static void publish(struct __yalibc_mem *m)
 {
     if (m->kind & __YALIBC_MEM_GROW) {
-        *m->bufp = (char *)m->base;
+        memcpy(m->bufp, &m->base, sizeof m->base);
         *m->sizep = m->pos < m->end ? m->pos : m->end;
     }
 }
@@ -34,6 +38,12 @@ static __YALIBC_SYS_INT mem_write(__YALIBC_SYS_INT fd, const void *p, __YALIBC_S
     if (fd >= 0)
         return _write(fd, p, n);
     m = &__yalibc_mems[-1 - fd];
+    if (m->kind & __YALIBC_MEM_WIDE) {
+        __YALIBC_SYS_INT r = __yalibc_mem_wide(m, p, n);
+
+        publish(m);
+        return r;
+    }
     if (m->kind & __YALIBC_MEM_APPEND)
         m->pos = m->end;
     if (m->kind & __YALIBC_MEM_GROW) {
