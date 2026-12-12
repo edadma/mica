@@ -1,5 +1,5 @@
 /* Date and time (C99 §7.23). The one time zone is UTC: localtime is gmtime and
-   mktime reads its structure as UTC, as timegm does. Each function is its own member of libc.b8a. */
+   mktime reads its structure as UTC, as timegm does. Each function is its own member of the library. */
 #ifndef _TIME_H
 #define _TIME_H
 

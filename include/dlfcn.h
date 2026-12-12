@@ -3,7 +3,7 @@
    is, the running image's; of any file a null pointer, no object being found. dlsym finds no symbol,
    dladdr no object, and dlerror gives the last failure's message once. A port that loads objects
    supplies the five functions and __yalibc_dlerr together. Each function is its own member of
-   libc.b8a. */
+   the library. */
 #ifndef _DLFCN_H
 #define _DLFCN_H
 

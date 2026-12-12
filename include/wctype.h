@@ -2,7 +2,7 @@
    In the "C" locale, the one there is, a wide character below 0x80 is classified and
    mapped as ctype.h's functions classify and map it, and every other is in no class and maps to
    itself, as C99 §7.25.2.1 and §7.25.3.1 permit. wctype answers the twelve classes' names, wctrans
-   "tolower" and "toupper"; each function is its own member of libc.b8a. */
+   "tolower" and "toupper"; each function is its own member of the library. */
 #ifndef _WCTYPE_H
 #define _WCTYPE_H
 

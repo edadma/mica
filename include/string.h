@@ -1,5 +1,5 @@
 /* The string and memory functions (C99 §7.21, POSIX.1-2024's string.h). Each is its own
-   member of libc.b8a. Characters are compared as unsigned char. */
+   member of the library. Characters are compared as unsigned char. */
 #ifndef _STRING_H
 #define _STRING_H
 

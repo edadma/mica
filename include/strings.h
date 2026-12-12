@@ -1,6 +1,6 @@
 /* POSIX.1-2024's strings.h: the first set bit, and comparison ignoring
    case in the POSIX locale, which is the "C" locale's ASCII. Each function is its own member of
-   libc.b8a. strcasecmp_l and strncasecmp_l take a locale object, which is always that locale
+   the library. strcasecmp_l and strncasecmp_l take a locale object, which is always that locale
    (README.md § Locale objects). */
 #ifndef _STRINGS_H
 #define _STRINGS_H

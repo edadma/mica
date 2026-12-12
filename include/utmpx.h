@@ -1,7 +1,7 @@
 /* POSIX.1-2024's utmpx.h (README.md § Databases and loading): the user accounting database. The
    one process has none: the three functions that read it answer a null pointer, there being no entry,
    setutxent and endutxent do nothing, and pututxline answers a null pointer with errno ENOSYS. A port
-   that keeps the database supplies all six together. Each function is its own member of libc.b8a. */
+   that keeps the database supplies all six together. Each function is its own member of the library. */
 #ifndef _UTMPX_H
 #define _UTMPX_H
 

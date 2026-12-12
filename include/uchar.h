@@ -4,7 +4,7 @@
    locale's multibyte encoding is wchar.h's: UTF-8 of one to three bytes, U+0000 to U+FFFF but the
    surrogates, so a character mbrtoc16 reads is always one char16_t and (size_t)-3 is never its answer,
    and a char32_t past U+FFFF, or a surrogate pair given to c16rtomb, has no multibyte character: an
-   encoding error. mbstate_t is wchar.h's. Each function is its own member of libc.b8a. */
+   encoding error. mbstate_t is wchar.h's. Each function is its own member of the library. */
 #ifndef _UCHAR_H
 #define _UCHAR_H
 

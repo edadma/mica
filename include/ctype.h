@@ -1,6 +1,6 @@
 /* Character classes in the "C" locale, which is ASCII (C99 §7.4). An argument is EOF
    or the value of an unsigned char; every byte from 128 up is in no class. Each function is its
-   own member of libc.b8a. */
+   own member of the library. */
 #ifndef _CTYPE_H
 #define _CTYPE_H
 

@@ -1,7 +1,7 @@
 /* POSIX.1-2024's regex.h: basic and extended regular
    expressions, compiled by regcomp and matched by regexec. The flags and error codes have Linux's
    values; REG_MINIMAL, which POSIX.1-2024 added, has none there and takes the next bit. regcomp,
-   regexec, regerror and regfree are each their own member of libc.b8a. */
+   regexec, regerror and regfree are each their own member of the library. */
 #ifndef _REGEX_H
 #define _REGEX_H
 

@@ -37,7 +37,7 @@ typedef long off_t;
    descriptors. */
 #define FOPEN_MAX @FOPEN_MAX@
 
-/* The longest path; by default the emulator's, 127 bytes, and its NUL (docs/abi.md § The sandbox). */
+/* The longest path and its NUL, the port's value. */
 #define FILENAME_MAX @FILENAME_MAX@
 
 /* tmpnam's names, tmp000 to tmp999, and its NUL. */

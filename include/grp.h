@@ -2,7 +2,7 @@
    getgrgid and getgrnam find no entry and answer a null pointer with errno as it was; getgrgid_r and
    getgrnam_r answer 0 with a null result; getgrent is at the end at once, and setgrent and endgrent
    do nothing. A port that has groups supplies all seven together. Each function is its own member of
-   libc.b8a. */
+   the library. */
 #ifndef _GRP_H
 #define _GRP_H
 

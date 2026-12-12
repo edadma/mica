@@ -1,6 +1,6 @@
 /* POSIX.1-2024's search.h: one hash table, linear search of an
    array, binary search trees and doubly linked queues. Each function is its own member of
-   libc.b8a. */
+   the library. */
 #ifndef _SEARCH_H
 #define _SEARCH_H
 

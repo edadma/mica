@@ -5,7 +5,7 @@
    MB_CUR_MAX; it has no shift states, so mbstate_t only holds a character mbrtowc has read part of. A
    wide-oriented stream reads and writes that encoding. The stream functions
    take stdio.h's FILE, which this header does not define (C99 §7.24.1p2). Each function is its own
-   member of libc.b8a. */
+   member of the library. */
 #ifndef _WCHAR_H
 #define _WCHAR_H
 

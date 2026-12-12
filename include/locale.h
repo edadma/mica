@@ -2,7 +2,7 @@
    include/locale.h (PDCLib, the Public Domain C Library, by Martin Baute and contributors, CC0 1.0,
    https://github.com/DevSolar/pdclib at commit 38b588d2f97ca5346ebebfd01f05f318ef116692), whose
    members are in the order C99 §7.11p2 allows any of, the fourteen char members last and together.
-   The one locale is "C". Each function is its own member of libc.b8a. */
+   The one locale is "C". Each function is its own member of the library. */
 #ifndef _LOCALE_H
 #define _LOCALE_H
 

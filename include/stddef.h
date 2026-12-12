@@ -24,7 +24,7 @@ typedef @WCHAR_TYPE@ wchar_t;
 #define offsetof(type, member) __builtin_offsetof(type, member)
 
 /* C11's type of the greatest fundamental alignment (§7.19p2), for a program read as C11 or later:
-   every alignment the target has is 1 (docs/abi.md), so any object type would do, and the widest
+   where every alignment the target has is 1 any object type would do, and the widest
    is taken. */
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 typedef long double max_align_t;

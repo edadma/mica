@@ -3,7 +3,7 @@
    contributors, CC0 1.0, https://github.com/DevSolar/pdclib at commit
    38b588d2f97ca5346ebebfd01f05f318ef116692): the signal numbers are Linux's, as PDCLib's are, and
    SIG_DFL, SIG_ERR and SIG_IGN are pointers no function has. No signal arrives but by raise; each
-   function is its own member of libc.b8a. */
+   function is its own member of the library. */
 #ifndef _SIGNAL_H
 #define _SIGNAL_H
 
