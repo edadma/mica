@@ -1,0 +1,25 @@
+fgetwc reads four bytes: ok
+ungetwc keeps the whole character: ok
+fgetws: ok
+then the end: ok
+fgetwc refuses an overlong: ok
+fgetwc refuses a cut character: ok
+fputwc writes U+1F600: ok
+fputws and fwprintf: ok
+the memory holds wide characters: ok
+fputwc refuses a surrogate: ok
+fputwc refuses past U+10FFFF: ok
+nothing more was written: ok
+%lc writes four bytes: ok
+%ls writes them: ok
+a precision does not cut one: ok
+a width counts bytes: ok
+%lc refuses past U+10FFFF: ok
+%s of swprintf reads them: ok
+%s of swprintf refuses an overlong: ok
+%lc of sscanf: ok
+%lc of sscanf cut by its width: ok
+%ls of sscanf: ok
+%ls of sscanf refuses past U+10FFFF: ok
+%s of swscanf: ok
+%ls of swscanf: ok

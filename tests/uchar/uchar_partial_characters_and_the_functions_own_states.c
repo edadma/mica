@@ -4,7 +4,9 @@
 // null character: 0 with nothing stored from the initial state, EILSEQ inside a character. A null
 // character read leaves the initial state, as does c16rtomb's and c32rtomb's. With a null ps,
 // mbrtoc16, mbrtoc32 and c16rtomb each keep their own state, apart from one another's and from
-// mbrtowc's and mbrlen's.
+// mbrtowc's and mbrlen's. The low surrogate that ends the last line is refused after the high one
+// c16rtomb's own state kept where wchar_t is of 16 bits, and completes U+10000, four bytes, where it
+// is wider (the `.wchar32.out`).
 #include "test.h"
 #include "wchar_prelude.h"
 #include <uchar.h>
@@ -13,7 +15,7 @@ int main(void) {
     char16_t c = 0;
     char32_t d = 0;
     wchar_t wc = 0;
-    char b[3] = { 9, 9, 9 };
+    char b[4] = { 9, 9, 9, 9 };
     const char *e = "\xe2\x82\xac";
     memset(&st, 0, sizeof st);
     pz(mbrtoc16(&c, e, 1, &st)); pd(mbsinit(&st)); pz(mbrtoc16(&c, e + 1, 1, &st)); pu(c); pz(mbrtoc16(&c, e + 2, 1, &st)); pu(c); pd(mbsinit(&st)); ps(".\n");

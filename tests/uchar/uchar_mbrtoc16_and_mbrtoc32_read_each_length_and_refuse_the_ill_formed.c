@@ -5,7 +5,9 @@
 // the initial state: a four-byte character past U+FFFF (never a high surrogate and (size_t)-3, as the
 // encoding has no character past U+FFFF), a surrogate's three bytes, an overlong, a stray continuation,
 // F5 and FF, a lead cut by a byte that cannot continue it. A null pc16 or pc32 stores nothing and
-// answers the same.
+// answers the same. Where wchar_t is wider than 16 bits (the `.wchar32.out`) a four-byte character is
+// one: mbrtoc32 stores it, and mbrtoc16 stores its high surrogate, keeps the low one in the state,
+// and stores that at the next call, answering (size_t)-3 and reading nothing.
 #include "test.h"
 #include "wchar_prelude.h"
 #include <uchar.h>
@@ -15,6 +17,7 @@ static void r16(const char *s) {
     size_t r;
     errno = 0; r = mbrtoc16(&c, s, strlen(s) + 1, &st);
     pz(r); pu(c); pd(errno == EILSEQ); pd(mbsinit(&st));
+    if (!mbsinit(&st)) { pz(mbrtoc16(&c, "", 1, &st)); pu(c); pd(mbsinit(&st)); }
 }
 static void r32(const char *s) {
     char32_t c = 0x55555555;

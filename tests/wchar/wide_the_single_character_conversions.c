@@ -1,7 +1,8 @@
 // `wcrtomb` writes each length at both its ends and refuses a surrogate, writing nothing; a null s
 // answers 1. `mblen`, `mbtowc` and `wctomb` with a null s answer 0, the encoding having no shift
 // states; `mbtowc` answers -1 for a cut character as for an ill-formed one; MB_CUR_MAX and MB_LEN_MAX
-// are 3 (C99 §7.20.7, §7.24.6.3.3).
+// are 3 (C99 §7.20.7, §7.24.6.3.3). Where wchar_t is wider than 16 bits (the `.wchar32.out`) both are
+// 4 and `mbtowc` reads the four-byte character, whose low 16 bits are printed.
 #include "test.h"
 #include "wchar_prelude.h"
 static void wr(wchar_t wc) {

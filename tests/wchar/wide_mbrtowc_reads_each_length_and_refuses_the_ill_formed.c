@@ -4,7 +4,8 @@
 // first, and F4 8F BF BF, the last), an encoded surrogate (ED A0 80, ED BF BF), the overlongs (C0 80,
 // C1 BF, E0 80 80, E0 9F BF), a byte that is never in UTF-8 (F5, FF), a continuation byte with no lead
 // (80, BF), a lead whose continuation is not one (C3 28, E2 82 28) and a lead cut off by the null
-// character (C7.24.6.3.2).
+// character (C7.24.6.3.2). Where wchar_t is wider than 16 bits (the `.wchar32.out`) the two characters
+// past U+FFFF are read, four bytes each, and their low 16 bits printed.
 #include "test.h"
 #include "wchar_prelude.h"
 static void cv(const char *s, size_t n) {

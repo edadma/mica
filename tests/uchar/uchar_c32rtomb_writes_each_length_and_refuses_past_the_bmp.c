@@ -2,7 +2,9 @@
 // and either side of the surrogates, and a null character as one null byte. A surrogate D800-DFFF is
 // no character, and the "C" locale's UTF-8 has none past U+FFFF: each is EILSEQ, nothing stored, the
 // state initial, among them values whose low 16 bits are a character (10041, 1FFFF) and the largest
-// char32_t. A null s is a null character, 1 whatever c32 is. With a null ps it is the same.
+// char32_t. A null s is a null character, 1 whatever c32 is. With a null ps it is the same. Where
+// wchar_t is wider than 16 bits (the `.wchar32.out`) a character U+10000 to U+10FFFF is written as
+// four bytes, of which the first three are printed, and only a value past U+10FFFF is refused.
 #include "test.h"
 #include "wchar_prelude.h"
 #include <uchar.h>

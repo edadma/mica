@@ -19,6 +19,7 @@ A program may have, beside it:
 | `<name>.in` | what it reads from stdin; with no file stdin is empty |
 | `<name>.double32.out` | what it prints when `double` is IEEE binary32 as well as when it is binary64; a toolchain with a binary32 `double` runs it that way too. Given alone, with no `.out` of any kind, it marks a program only a binary32 `double` runs as it means (one printing what binary32 alone rounds to), which runs that way alone |
 | `<name>.signed-char.out` | what it prints when plain `char` is signed; a toolchain that can sign plain `char` runs it that way too |
+| `<name>.wchar32.out` | what it prints where `wchar_t` holds more than 16 bits (`WCHAR_MAX` past 0xFFFF), so a multibyte character is up to four bytes and a character past U+FFFF converts; it stands beside the expectation of a 16-bit `wchar_t` (`<name>.out`, or the `int` pair) and takes its place on such a target. It comes before `<name>.signed-char.out` and the `int` pair, and after `<name>.host.out` |
 | `<name>.time` | the calendar time `time()` answers, in seconds since the Epoch |
 | `<name>.err` | exactly what it writes on stderr; with no file, nothing |
 | `<name>.merged.out` | exactly what it writes on stdout and stderr together, in the order the bytes were written; it takes the place of `<name>.out` and `<name>.err`, for a program whose point is how the two streams interleave |
@@ -118,7 +119,8 @@ byte for byte, UTF-8 or not. It refuses a suite with a `.c` and no `.out`, a pla
 width's `.out` beside its own `.nocompile`, an expected output beside a `.nocompile`, a `.merged.out`
 beside an `.out` or an `.err`, a `.ttys` naming anything but a standard stream, a `.build` naming no
 build, one of no such name or one twice, `math-small` beside a `.double32.out`, a `.signed-char.out`
-beside a `.double32.out` alone, an expectation, a
+beside a `.double32.out` alone, a `.wchar32.out` beside a `.merged.out` or with no expectation of a
+16-bit `wchar_t` beside it, an expectation, a
 `.files/` or an `.after/` with no program beside it, and a file of any other kind.
 
 ## Running the suite
@@ -139,7 +141,9 @@ where any failed or the suite is refused.
 **What the host covers.** The host has one configuration: `int` 32 bits, `double` binary64, plain
 `char` as the host has it. So a program is held to `<name>.int32.out` where the pair exists (and to
 `<name>.int32.nocompile`), to `<name>.signed-char.out` where plain `char` is signed and the file
-exists, and to `<name>.host.out` before either, where an answer must differ on the host. It makes the
+exists, to `<name>.wchar32.out` before those where the file exists and the `WCHAR_MAX` of the port's
+`values` is past 0xFFFF (as the host port's is), and to `<name>.host.out` before all of them, where
+an answer must differ on the host. It makes the
 builds `default`, `portable` (the same archive, the host port supplying no member in the core's
 place) and `math-small`.
 

@@ -46,7 +46,7 @@ val TOOLCHAIN = env_get_or("YALIBC_TEST_TOOLCHAIN", "tests/host/toolchain")
 val TIME_LIMIT = 30000
 
 // The files a program may have beside it, each a suffix of its name.
-val SUFFIXES = [".host.out", ".int16.out", ".int32.out", ".double32.out", ".signed-char.out", ".merged.out", ".out", ".exit",
+val SUFFIXES = [".host.out", ".int16.out", ".int32.out", ".double32.out", ".signed-char.out", ".wchar32.out", ".merged.out", ".out", ".exit",
     ".in", ".time", ".err", ".int16.nocompile", ".int32.nocompile", ".nocompile", ".ttys", ".build", ".links"]
 
 // The words of `text` between blanks.
@@ -300,6 +300,32 @@ install_headers(tmp: string) -> Result[string, string]
     Ok(inc)
 end install_headers
 
+// Whether the port's `wchar_t` holds more than 16 bits, read from the `WCHAR_MAX` of its values: one
+// decimal or hexadecimal constant, parentheses and a `u` or `l` suffix allowed. A hexadecimal one of
+// more than four digits, or a decimal one of more than five, is past 0xFFFF; or what is wrong with it.
+wide_wchar() -> Result[bool, string]
+    var text = ""
+
+    for (k, v) in settings(s"${PORT}/values")?
+        if k == "WCHAR_MAX" then text = v
+    for c in ["(", ")", " ", "u", "U", "l", "L"] do text = text.replace_all(c, "")
+
+    val hex = text.starts_with("0x") || text.starts_with("0X")
+    var digits = if hex then text[2..] else text
+
+    loop
+        if !digits.starts_with("0") then break
+        digits = digits[1..]
+
+    var left = digits
+
+    for c in ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"] do left = left.replace_all(c, "")
+    if hex then
+        for c in ["a", "b", "c", "d", "e", "f", "A", "B", "C", "D", "E", "F"] do left = left.replace_all(c, "")
+    if digits.len == 0 || left.len > 0 then return Err(s"${PORT}/values: WCHAR_MAX is no one constant the runner reads the width of wchar_t from")
+    Ok(digits.len > (if hex then 4 else 5))
+end wide_wchar
+
 // What a compiler says of `tests/host/va_list.c` against the installed headers `inc`, for each of the
 // toolchain's `targets` and each order of the headers that define `va_list`; or None.
 va_list_elsewhere(tools: Buf[(string, string)], inc: string) -> Option[string]
@@ -407,7 +433,7 @@ enum Outcome
 
 // What the runner made once and every program uses: the build directory, the headers, the host's
 // services, the archive of each build it makes by the build's name, whether plain `char` is signed,
-// and yalibc's root.
+// whether `wchar_t` holds more than 16 bits, and yalibc's root.
 struct Built
     tools: Buf[(string, string)]
     tmp: string
@@ -416,6 +442,7 @@ struct Built
     libraries: Buf[(string, string)]
     members: Buf[(string, Buf[Member])]
     signed_char: bool
+    wide_wchar: bool
     root: string
 
 // The toolchain setting `key`, a single word, with `{name}` written as `value`; empty with no setting.
@@ -572,6 +599,7 @@ run_over(b: Built, dir: string, name: string, lib: string, serial: usize) -> Opt
 
     if merged then out = s"${base}.merged.out"
     else if exists(s"${base}.host.out") then out = s"${base}.host.out"
+    else if b.wide_wchar && exists(s"${base}.wchar32.out") then out = s"${base}.wchar32.out"
     else if b.signed_char && exists(s"${base}.signed-char.out") then out = s"${base}.signed-char.out"
     else if exists(s"${base}.int32.out") then out = s"${base}.int32.out"
     val rooted = is_dir(s"${base}.files") || is_dir(s"${base}.after")
@@ -662,6 +690,7 @@ program_refusal(base: string) -> Option[string]
     val double32 = exists(s"${base}.double32.out")
     val signed = exists(s"${base}.signed-char.out")
     val host = exists(s"${base}.host.out")
+    val wide = exists(s"${base}.wchar32.out")
     val has16 = out16 || no16
     val has32 = out32 || no32
     val printed = plain || merged || out16 || out32 || host
@@ -671,11 +700,13 @@ program_refusal(base: string) -> Option[string]
     if has32 && !has16 then return Some(s"${base}: an .int32 file and no .int16 one")
     if out16 && no16 then return Some(s"${base}: .int16.out beside .int16.nocompile")
     if out32 && no32 then return Some(s"${base}: .int32.out beside .int32.nocompile")
-    if never && (printed || double32 || signed) then return Some(s"${base}: an expected output beside .nocompile")
+    if never && (printed || double32 || signed || wide) then return Some(s"${base}: an expected output beside .nocompile")
     if merged && plain then return Some(s"${base}: .merged.out beside .out")
     if merged && exists(s"${base}.err") then return Some(s"${base}: .merged.out beside .err")
     if !printed && !no16 && !no32 && !never && !double32 then return Some(s"${base}.c: no expected output beside it")
     if signed && double32 && !printed then return Some(s"${base}: .signed-char.out beside a .double32.out alone")
+    if wide && merged then return Some(s"${base}: .wchar32.out beside .merged.out")
+    if wide && !printed then return Some(s"${base}: .wchar32.out with no narrower wchar_t's expected output beside it")
 
     if exists(s"${base}.ttys") then
         for t in data_lines(s"${base}.ttys")
@@ -766,7 +797,7 @@ build(tmp: string, root: string) -> Result[Built, string]
     held.push((lib, standard))
     held.push((portable_lib, portable))
     held.push((small_lib, small))
-    Ok(Built(tools, tmp, inc, services, libraries, held, undefined(probe, "__CHAR_UNSIGNED__"), root))
+    Ok(Built(tools, tmp, inc, services, libraries, held, undefined(probe, "__CHAR_UNSIGNED__"), wide_wchar()?, root))
 
 // The programs of the suite, each `<area>/<name>`, whatever `YALIBC_TEST_ONLY` narrows the run to.
 programs() -> Buf[string]

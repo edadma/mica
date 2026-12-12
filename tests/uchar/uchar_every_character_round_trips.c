@@ -3,14 +3,16 @@
 // 61440 three-byte; of the 2048 surrogates, the 1024 low ones refused by c16rtomb and the 1024 high
 // ones taken into the state (0), each followed by a low one that is refused, and all 2048 refused by
 // c32rtomb. No read answers (size_t)-3. Past U+FFFF c32rtomb refuses each plane's first and last
-// value, 32, and U+10FFFF's successor.
+// value, 32, and U+10FFFF's successor. Where wchar_t is wider than 16 bits (the `.wchar32.out`) the
+// low surrogate after each high one completes a character of four bytes instead, and past U+FFFF
+// c32rtomb refuses U+10FFFF's successor alone.
 #include "test.h"
 #include "wchar_prelude.h"
 #include <uchar.h>
 int main(void) {
     unsigned long n[4] = { 0, 0, 0, 0 }, high = 0, k, past = 0;
     unsigned c = 0, bad = 0, three = 0;
-    char b[3];
+    char b[4];
     char16_t h;
     char32_t d;
     mbstate_t st, sr;
@@ -22,7 +24,7 @@ int main(void) {
         r = c16rtomb(b, (char16_t)c, &st);
         if (r == 0 && c) {
             high++;
-            if (c16rtomb(b, 0xDC00, &st) != (size_t)-1 || !mbsinit(&st))
+            if (c16rtomb(b, 0xDC00, &st) != (WCHAR_MAX > 0xFFFF ? 4 : (size_t)-1) || !mbsinit(&st))
                 bad++;
         } else if (r == (size_t)-1)
             n[0]++;

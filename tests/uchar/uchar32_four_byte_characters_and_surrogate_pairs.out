@@ -1,18 +1,1 @@
-mbrtoc32 reads U+1F600: ok
-mbrtoc32 reads U+10FFFF: ok
-mbrtoc32 split: ok
-mbrtoc32 refuses past U+10FFFF: ok
-c32rtomb writes U+1F600: ok
-c32rtomb writes U+10000 and U+10FFFF: ok
-c32rtomb refuses past U+10FFFF: ok
-mbrtoc16 gives the high surrogate: ok
-then the low one with -3: ok
-then the next character: ok
-mbrtoc16 split: ok
-mbrtoc16 with a null pc16: ok
-c16rtomb holds the high surrogate: ok
-and writes the pair: ok
-c16rtomb refuses two high surrogates: ok
-c16rtomb refuses a high surrogate and a letter: ok
-c16rtomb refuses a low surrogate alone: ok
-every character from U+10000 goes round: ok
+16-bit wchar_t: not applicable
