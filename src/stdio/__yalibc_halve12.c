@@ -1,7 +1,7 @@
-/* __yalibc_halve12: the inner loop of __yalibc_format_float's exact decimal expansion (docs/libc.md
-   § Floating conversions): s's value, 0.at × 10^point, divided by 2^12 in place. A port may supply its
-   own member of this name (docs/libc.md § Porting); Bitty8's is assembly, which costs the same at
-   either width of int.
+/* __yalibc_halve12: the inner loop of __yalibc_format_float's exact decimal expansion:
+   s's value, 0.at × 10^point, divided by 2^12 in place. A port may supply its
+   own member of this name (README.md § Porting), in its target's assembly, say, which costs the
+   same at either width of int.
 
    Twelve zeros are put after the digits, so the remainder's twelve digits come out of the same loop:
    each step is t = 10·r + d, the quotient digit t >> 12 and the new remainder t & 0xFFF, which keeps t

@@ -210,7 +210,7 @@ val pff_prelude = raw"""
 
 // `values` under `formats`, held to `want`, a line for each value, in programs of at most `per` values
 // each, so that each run's expansions fit a modest instruction budget (an extreme value's take about
-// 1.2 million instructions a conversion on Bitty8).
+// 1.2 million instructions a conversion on an 8-bit target).
 sweeps(values: []const string, formats: []const string, per: usize, want: []const string)
     if want.len != values.len then panic(s"${want.len} lines for ${values.len} values")
 

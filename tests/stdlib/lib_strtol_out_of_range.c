@@ -1,5 +1,5 @@
 // Past `long`, `strtol` answers `LONG_MAX` or `LONG_MIN` and `ERANGE` (34), having read every digit.
-// Held to C99 §7.20.1.4 at Bitty8's 32-bit `long`.
+// Held to C99 §7.20.1.4 at a 32-bit `long`.
 #include "test.h"
 #include "strto_prelude.h"
 int main(void) {

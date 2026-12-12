@@ -1,5 +1,5 @@
-// The oracle of the small math tier (`math = small`, `-mmath=small`; Bitty8's `docs/libc.md` § The small
-// math tier): writes each program under `tests/small/`, its `.out`, and its `.build` naming
+// The oracle of the small math tier (`math = small`, the tier
+// `src/manifest` names): writes each program under `tests/small/`, its `.out`, and its `.build` naming
 // `math-small`, the library build it runs over. Each program holds a double transcendental function of
 // the tier to fixed vectors — the exact tier's own edges and hard cases, the tier's switch points and a
 // sample from a fixed seed, each with its expected result written in as bits, the correctly rounded

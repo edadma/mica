@@ -1,5 +1,5 @@
-/* getenv: the value of the environment's variable name, or NULL (C99 §7.20.4.5, POSIX.1-2024 getenv,
-   docs/libc.md § The environment). A Bitty8 program starts with no environment; it holds what setenv
+/* getenv: the value of the environment's variable name, or NULL (C99 §7.20.4.5, POSIX.1-2024
+   getenv). A program starts with no environment; it holds what setenv
    puts in it: __yalibc_env, null until the first setenv, is an array from malloc of "name=value"
    strings, each from malloc, ended by a null pointer. A name holding '=' names nothing. */
 #include <stdlib.h>
