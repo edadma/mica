@@ -92,12 +92,12 @@
 #define PRIxMAX "jx"
 #define PRIXMAX "jX"
 
-#define PRIdPTR "d"
-#define PRIiPTR "i"
-#define PRIoPTR "o"
-#define PRIuPTR "u"
-#define PRIxPTR "x"
-#define PRIXPTR "X"
+#define PRIdPTR "@PRIPTR@d"
+#define PRIiPTR "@PRIPTR@i"
+#define PRIoPTR "@PRIPTR@o"
+#define PRIuPTR "@PRIPTR@u"
+#define PRIxPTR "@PRIPTR@x"
+#define PRIXPTR "@PRIPTR@X"
 
 #define SCNd8 "hhd"
 #define SCNi8 "hhi"

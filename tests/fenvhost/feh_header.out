@@ -1,0 +1,6 @@
+FE_DFL_ENV is a const fenv_t * 1
+FE_DFL_ENV the same each time 1
+FE_TONEAREST and FE_ALL_EXCEPT are int 1 1
+FE_TONEAREST a constant expression 7
+fenv_t and fexcept_t are object types 1 1
+FLT_ROUNDS 1
