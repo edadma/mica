@@ -14,6 +14,7 @@ addresses and ports, the databases are empty and there is no interface), `libgen
 `stdio.h` (`getline`, `asprintf`, memory streams, the stream locks and the `_unlocked` functions), `time.h` (`gmtime_r`, `strptime`, `timegm`) and
 `math.h` (`signgam` and the Bessel functions `j0` … `yn`, § Bessel functions),
 `dlfcn.h`, `ndbm.h`, `utmpx.h`, `pwd.h` and `grp.h` (no object to load and empty databases, § Databases and loading),
+`dirent.h`, `glob.h`, `ftw.h` and `wordexp.h` (C over one function a port with directories supplies, `posix_getdents`; § Porting),
 its locale objects (`locale_t`, `newlocale` and the functions ending `_l`, `langinfo.h`; § Locale objects),
 and `signal.h`'s signals within the one process (`sigaction`, the mask and the pending set, `kill`, `sigqueue`, the waits, `alarm` and `pause`, `sig2str` and `str2sig`, `psiginfo`, `sigsetjmp`; § Porting),
 the one process as POSIX sees it (`unistd.h`'s `fork`, `_Fork` and exec functions, which fail, the process, user and group ids, `getgroups`, `getlogin`, `gethostname`, `gethostid` and `nice`, `sys/wait.h`, `sys/resource.h`, `sys/times.h`, `sys/utsname.h`, and `stdio.h`'s `popen` and `pclose`; § Porting's families),
@@ -41,7 +42,7 @@ whole library with the host's C compiler and runs its suite (`tests/README.md` �
 | `include/` | the public headers, portable templates: a `@NAME@` is written in by the port's sysroot builder — `int`'s width, the types of `size_t`, `intptr_t`, `int16_t` and `int32_t`, the limits, constants and printf and scanf length modifiers that go with them, `BUFSIZ`, `FOPEN_MAX`, `FILENAME_MAX`, and `@CONFIG_HEADER@`, the port's configuration header |
 | `src/dlfcn/`, `src/ndbm/`, `src/utmpx/`, `src/pwd/`, `src/grp/` | `dlfcn.h`'s, `ndbm.h`'s, `utmpx.h`'s, `pwd.h`'s and `grp.h`'s functions, one to a file (§ Databases and loading) |
 | `include/sys/`, `include/netinet/`, `include/arpa/`, `include/net/` | POSIX's `sys/socket.h`, `netinet/in.h`, `arpa/inet.h` and `net/if.h` (`netdb.h` is in `include/`), `sys/stat.h`, a file's status, `sys/wait.h`, `sys/resource.h`, `sys/times.h` and `sys/utsname.h`, the one process's, and the types and constants of `sys/types.h`, `sys/un.h` and `netinet/tcp.h`; `cpio.h` and `tar.h` are in `include/` |
-| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/langinfo/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s, `sys/socket.h`'s, `sys/wait.h`'s, `sys/resource.h`'s, `sys/times.h`'s and `sys/utsname.h`'s), `src/net/` (`net/if.h`'s), `src/netdb/`, `src/threads/`, `src/fenv/`, `src/iconv/`, `src/libintl/`, `src/nl_types/`, `src/monetary/`, `src/fmtmsg/`, `src/syslog/`, `src/spawn/`, `src/pthread/`, `src/aio/`, `src/mqueue/`, `src/devctl/` | each header's functions, one to a file, with the internals only that header uses |
+| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/langinfo/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/dirent/`, `src/glob/`, `src/ftw/`, `src/wordexp/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s, `sys/socket.h`'s, `sys/wait.h`'s, `sys/resource.h`'s, `sys/times.h`'s and `sys/utsname.h`'s), `src/net/` (`net/if.h`'s), `src/netdb/`, `src/threads/`, `src/fenv/`, `src/iconv/`, `src/libintl/`, `src/nl_types/`, `src/monetary/`, `src/fmtmsg/`, `src/syslog/`, `src/spawn/`, `src/pthread/`, `src/aio/`, `src/mqueue/`, `src/devctl/` | each header's functions, one to a file, with the internals only that header uses |
 | `src/complex/` | `complex.h`'s functions, each × `f` and `l`, for a compiler with complex types (§ complex.h): not built where the compiler defines `__STDC_NO_COMPLEX__` |
 | `src/stdatomic/` | `stdatomic.h`'s functions — the two fences and the four `atomic_flag` operations — for a compiler with atomic types (§ stdatomic.h): not built where the compiler defines `__STDC_NO_ATOMICS__` |
 | `src/internal/` | what several headers share: `__fp.h`, `__stdio.h`, `__yalibc_pack.c`, `__yalibc_unpack.c`, `__yalibc_fpwork.c` |
@@ -530,6 +531,23 @@ with a null pointer). The families a port replaces together, for the state or th
 | `utimensat`, `futimens`, `utimes` | ENOSYS |
 | `statvfs`, `fstatvfs` | ENOSYS |
 | `__yalibc_atpath`, where a descriptor can be a directory | EBADF, ENOTDIR |
+
+**Directories and patterns** (`dirent.h`, `glob.h`, `ftw.h`, `wordexp.h`) reach a port through one
+function, **`posix_getdents`**: `ssize_t posix_getdents(int fildes, void *buf, size_t nbyte, int
+flags)` writes the next entries of the directory open at `fildes` as `struct posix_dent`, as many as
+`nbyte` bytes hold, and answers the bytes written, 0 at the directory's end, or -1 with `errno` set;
+after `lseek(fildes, 0, SEEK_SET)` it starts again from the first entry. The core's answers that no
+descriptor is a directory's (ENOTDIR, or EBADF for one that is not open), the stubs opening none. A
+port whose system has directories supplies its own member of that name, an `open` that takes
+`O_DIRECTORY`, and a `__yalibc_fstat`, `stat` and `lstat` that say which file is a directory; the
+rest is the core's C over those: the directory streams (`opendir`, `fdopendir`, `readdir`,
+`readdir_r`, `rewinddir`, `seekdir`, `telldir`, `dirfd`, `closedir`, `scandir`, `alphasort`), `glob`
+and `globfree`, `nftw` (with `chdir`, `fchdir` and `getcwd` for `FTW_CHDIR`) and `wordexp`'s path
+names. Over the core's own, `opendir` and `scandir` fail, `glob` finds a name without a pattern
+character by its status and matches nothing with one, and `nftw` reports a directory `FTW_DNR`.
+`wordexp` runs no shell and links none: it does quoting, the tilde, the parameter expansions over the
+environment, field splitting and path names itself, and fails with `WRDE_CMDSUB` for a command
+substitution or an arithmetic expansion, whether or not `WRDE_NOCMD` is set.
 
 **Memory, interprocess communication and asynchronous I/O** (`sys/mman.h`, `sys/ipc.h`, `sys/shm.h`,
 `sys/sem.h`, `sys/msg.h`, `mqueue.h`, `aio.h`, `devctl.h`; `src/sys/`, `src/mqueue/`, `src/aio/`,
