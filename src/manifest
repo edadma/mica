@@ -29,7 +29,7 @@ exact __yalibc_mul_dd.c __yalibc_div_dd.c __yalibc_scaled.c __yalibc_expk.c __ya
 exact __yalibc_log_dd.c __yalibc_rem_pio2.c __yalibc_sin_k.c __yalibc_cos_k.c __yalibc_atan_k.c
 exact __yalibc_asin_k.c __yalibc_sqrt_dd.c __yalibc_ehalf.c __yalibc_log_root.c __yalibc_erf_small.c
 exact __yalibc_erfc_core.c __yalibc_rgam.c __yalibc_gamma_small.c __yalibc_lgamma_big.c
-exact __yalibc_sinpi.c __yalibc_lgamma_neg.c
+exact __yalibc_sinpi.c __yalibc_lgamma_neg.c __yalibc_bessel.c __yalibc_bessel_step.c
 
 # The members built only where `double` is IEEE binary64, beside every member of either tier: a
 # `double` function of math.h or a core only they reach. Where `double` is binary32 a port leaves
