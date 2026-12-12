@@ -1,6 +1,7 @@
 // The oracle of `complex.h`'s accuracy (README.md § complex.h): writes each `tests/complex/cx_acc_*.c`
 // and its `.out`. For every vector it computes the exact result of `cexp`, `clog`, `csqrt`, `cpow`,
-// `cabs`, `carg`, `ccosh`, `csinh`, `ctanh`, `ccos`, `csin` and `ctan` in binary floating point of 320
+// `cabs`, `carg`, `ccosh`, `csinh`, `ctanh`, `ccos`, `csin`, `ctan`, `casinh`, `catanh`, `casin`, `catan`,
+// `cacosh` and `cacos` in binary floating point of 320
 // bits over `BigInt` — exp, log, atan, sin, cos and sinh by their series, π and log 2 by Machin's and the atanh series to 1600 bits, so a part of an argument up
 // to 2^1030 is reduced by π/2 exactly enough — and writes, for each part of the result, the value
 // rounded to the type (the double or the float), what is left over in units of the unit it is measured
@@ -307,6 +308,58 @@ ref_ctrig(x: BF, y: BF, which: int) -> (BF, BF)
 
     if which == 0 then (a, b) else (b, neg(a))
 
+// casinh of a + ib, a and b >= 0 (the parts then take x's and y's signs): on the imaginary axis
+// asin b or acosh b + iπ/2 from their real formulas; below 2^-100 in modulus z itself, z^3/6 being
+// 2^-200 of it; elsewhere log(z + sqrt(z^2 + 1)), the sum free of cancellation in this quadrant.
+ref_casinh_q(a: BF, b: BF) -> (BF, BF)
+    val one = of_int(1)
+
+    if is0(a) then
+        if cmp(b, one) <= 0 then return (a, batan2(b, sqrt(sub(one, mul(b, b))), false))
+        return (blog(add(b, sqrt(sub(mul(b, b), one)))), pio2)
+    if top(a) < -100 && top(b) < -100 then return (a, b)
+    val (sr, si) = ref_csqrt(add(sub(mul(a, a), mul(b, b)), one), scaled(mul(a, b), 1), false)
+    val wr = add(a, sr)
+    val wi = add(b, si)
+
+    (scaled(blog(add(mul(wr, wr), mul(wi, wi))), -1), batan2(wi, wr, false))
+
+// catanh of a + ib, a and b >= 0, not 1 + i0: below 2^-100 in modulus z itself; elsewhere
+// log(|1 + z| / |1 - z|) / 2 + i(arg(1 + z) - arg(1 - z)) / 2, each modulus from 1 ± a exactly.
+ref_catanh_q(a: BF, b: BF) -> (BF, BF)
+    val one = of_int(1)
+
+    if top(a) < -100 && top(b) < -100 then return (a, b)
+    val p = add(one, a)
+    val m = sub(one, a)
+    val re = scaled(sub(blog(add(mul(p, p), mul(b, b))), blog(add(mul(m, m), mul(b, b)))), -2)
+
+    (re, scaled(add(batan2(b, p, false), batan2(b, m, false)), -1))
+
+signed(v: BF, minus: bool) -> BF = if minus then neg(v) else v
+
+// The six inverse functions of x + iy, x's and y's signs `xn` and `yn` (signed zeros included):
+// 0 casinh, 1 catanh, 2 casin, 3 catan, 4 cacosh, 5 cacos. casinh and catanh are odd and
+// conj-symmetric; casin and catan are -i of them at iz = -y + ix; cacos is 2 casin(sqrt((1 - z) / 2))
+// (π/2 - casin z would cancel near 1), 1 - z exact and its imaginary part -y with the opposite sign,
+// and cacosh is |Im cacos| + i Re cacos with y's sign.
+ref_cinv(x: BF, y: BF, xn: bool, yn: bool, which: int) -> (BF, BF)
+    if which == 0 || which == 1 then
+        val (r, i) = if which == 0 then ref_casinh_q(absv(x), absv(y)) else ref_catanh_q(absv(x), absv(y))
+
+        return (signed(r, xn), signed(i, yn))
+    if which == 2 || which == 3 then
+        val (r, i) = ref_cinv(neg(y), x, !yn, xn, which - 2)
+
+        return (i, neg(r))
+    val (wr, wi) = ref_csqrt(scaled(sub(of_int(1), x), -1), scaled(neg(y), -1), !yn)
+    val (ar, ai) = ref_cinv(wr, wi, false, !yn, 2)
+    val cr = scaled(ar, 1)
+    val ci = scaled(ai, 1)
+
+    if which == 5 then return (cr, ci)
+    (absv(ci), signed(cr, yn))
+
 // -- rounding to the types ---------------------------------------------------------------------------
 
 // A double's bits as a BF.
@@ -549,6 +602,38 @@ hyp_vectors(single: bool) -> Buf[(real, real)]
             v.push((x, y))
     v
 
+// The inverse functions': one_arg_vectors, then z near the branch points ±1 and ±i, on each branch cut
+// with both signed zeros and just off it, the real and imaginary axes inside the cuts, huge moduli
+// (z^2 far past the type) and the kernels' switch at 2^27, |x| near 1 with tiny y (catanh's hard
+// region), and where log(z + sqrt(z^2 + 1)) would cancel: far out in the left half-plane, and x near
+// ±1 with a tiny y for cacos. None is a pole (±1 for catanh, ±i for catan).
+inv_vectors(single: bool) -> Buf[(real, real)]
+    var v = one_arg_vectors(single)
+    val tiny = if single then p2(-149) else p2(-1074)
+    val s = if single then 1.0e-38 else 1.0e-300
+
+    for (x, y) in [(2.0, 0.0), (2.0, -0.0), (-2.0, 0.0), (-2.0, -0.0), (0.0, 2.0), (-0.0, 2.0), (0.0, -3.0), (-0.0, -3.0),
+                   (2.0, s), (2.0, -s), (s, 2.0), (-s, 2.0), (-0.5, 0.0), (-0.5, -0.0), (0.5, -0.0), (0.0, 0.5),
+                   (-0.0, -0.5), (1.5, 0.0), (-1.0e10, 0.0), (-0.0, 1.0e10), (1.0, s), (s, 1.0), (-1.0, -s), (0.0, 0.0),
+                   (-1.0e5, 1.0), (0.3, 0.95), (-0.3, -0.95), (3.0, 4.0), (0.5, 1.0)]
+        v.push((x, y))
+    v.push((1.0, -tiny))
+    v.push((-tiny, 1.0))
+    if single then
+        for (x, y) in [(1.0 + p2(-20), p2(-25)), (1.0 - p2(-20), p2(-25)), (p2(-25), 1.0 + p2(-20)), (-p2(-25), 1.0 - p2(-20)),
+                       (1.0, p2(-20)), (-1.0, -p2(-30)), (1.0e-10, 1.0), (-1.0, 1.0e-10), (3.0e38, 1.0), (1.0, 3.0e38),
+                       (-1.0e30, 1.0e-30), (p2(27), 3.0), (p2(26) * 1.5, -3.0), (3.0, -p2(27)), (1.0e8, 1.0e8), (-1.0e7, 1.0e-3),
+                       (0.9999, 1.0e-6), (-0.9999, 1.0e-6), (1.0001, 1.0e-8), (1.0 - p2(-24), 1.0e-30), (1.0 + p2(-23), 1.0e-30)]
+            v.push((x, y))
+    else
+        for (x, y) in [(1.0 + p2(-30), p2(-40)), (1.0 - p2(-30), p2(-40)), (p2(-40), 1.0 + p2(-30)), (-p2(-40), 1.0 - p2(-30)),
+                       (1.0, p2(-30)), (-1.0, -p2(-50)), (1.0e-20, 1.0), (-1.0, 1.0e-20), (1.0e308, 1.0), (1.0, 1.0e308),
+                       (-1.0e200, 1.0e-200), (p2(27), 3.0), (p2(26) * 1.5, -3.0), (3.0, -p2(27)), (1.0e8, 1.0e8),
+                       (-1.0e15, 1.0e-5), (-1.0e10, 1.0e-5), (0.9999, 1.0e-10), (-0.9999, 1.0e-10), (1.0001, 1.0e-12),
+                       (nudge(1.0, 1), 1.0e-200), (nudge(1.0, -1), 1.0e-300), (1.0 - p2(-30), 1.0e-200), (0.6, 0.8000000000000002)]
+            v.push((x, y))
+    v
+
 // -- the programs ------------------------------------------------------------------------------------
 
 hex(b: u64) -> string
@@ -712,6 +797,33 @@ hyp(name: string, which: int, trig: bool) -> Buf[Fn]
         fs.push(Fn(fname, 2, 2, s"${fname}(${cx})", 4, single, xs, rs))
     fs
 
+// The inverse function `name` (ref_cinv's `which`) in its two forms over inv_vectors, but for a pole
+// that rounding to float makes (catanh(1 + i0) from 1 + 2^-52).
+inv(name: string, which: int) -> Buf[Fn]
+    var fs: Buf[Fn] = buf()
+
+    for single in [false, true]
+        val fname = if single then name + "f" else name
+        var xs: Buf[u64] = buf()
+        var rs: Buf[u64] = buf()
+
+        for (x0, y0) in inv_vectors(single)
+            val x = if single then fl(x0) else x0
+            val y = if single then fl(y0) else y0
+            val pole = (which == 1 && y == 0.0 && (x == 1.0 || x == -1.0)) || (which == 3 && x == 0.0 && (y == 1.0 || y == -1.0))
+
+            if pole then continue
+            val (re, im) = ref_cinv(of_bits(x.bits()), of_bits(y.bits()), x.bits() >> 63 != 0, y.bits() >> 63 != 0, which)
+
+            xs.push(x.bits())
+            xs.push(y.bits())
+            push_all(&rs, result_words([re, im], single))
+
+        val cx = if single then "CMPLXF(x[0], x[1])" else "CMPLX(x[0], x[1])"
+
+        fs.push(Fn(fname, 2, 2, s"${fname}(${cx})", 4, single, xs, rs))
+    fs
+
 cpow_fns() -> Buf[Fn]
     var fs: Buf[Fn] = buf()
 
@@ -749,3 +861,9 @@ main()
     write("cx_acc_ccos", hyp("ccos", 0, true).view())
     write("cx_acc_csin", hyp("csin", 1, true).view())
     write("cx_acc_ctan", hyp("ctan", 2, true).view())
+    write("cx_acc_casinh", inv("casinh", 0).view())
+    write("cx_acc_catanh", inv("catanh", 1).view())
+    write("cx_acc_casin", inv("casin", 2).view())
+    write("cx_acc_catan", inv("catan", 3).view())
+    write("cx_acc_cacosh", inv("cacosh", 4).view())
+    write("cx_acc_cacos", inv("cacos", 5).view())
