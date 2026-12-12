@@ -178,4 +178,9 @@ int getchar_unlocked(void);
 int putc_unlocked(int c, FILE *stream);
 int putchar_unlocked(int c);
 
+/* The controlling terminal's path, which no path names: the empty string, of L_ctermid bytes with
+   its NUL (README.md § Terminals). */
+#define L_ctermid 1
+char *ctermid(char *s);
+
 #endif

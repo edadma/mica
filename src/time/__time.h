@@ -23,4 +23,11 @@ int __yalibc_clock(clockid_t clock_id, struct timespec *tp);
    [0, 1e9). The core's member reads the stubs until then; a port may supply its own. */
 int __yalibc_wait_until(clockid_t clock_id, const struct timespec *until);
 
+/* The wait ppoll and pselect make with no descriptor ready (README.md § Polling): answers 0 once
+   the interval *timeout has passed on CLOCK_MONOTONIC, never where timeout is null; or -1, errno
+   EINVAL for a timeout whose tv_sec is negative or whose tv_nsec is outside [0, 1e9), and EINTR
+   once signal.h's count of handlers run is no longer caught — alarm's SIGALRM, sent here as in
+   every wait of the library, or a signal the caller's change of mask let through. */
+int __yalibc_poll_wait(const struct timespec *timeout, unsigned caught);
+
 #endif

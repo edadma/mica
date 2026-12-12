@@ -97,4 +97,47 @@ typedef struct __yalibc_locale *locale_t;
 size_t strftime_l(char *restrict s, size_t maxsize, const char *restrict format,
                   const struct tm *restrict timeptr, locale_t locale);
 
+/* POSIX.1-2024's time zone, getdate, the setting of a clock, a process's clock and the timers
+   (README.md § Time zone, getdate and timers). pid_t and timer_t are sys/types.h's too. */
+#ifndef __YALIBC_PID_T
+#define __YALIBC_PID_T
+typedef int pid_t;
+#endif
+#ifndef __YALIBC_TIMER_T
+#define __YALIBC_TIMER_T
+typedef int timer_t;
+#endif
+
+/* signal.h's, whose contents that header gives. */
+struct sigevent;
+
+/* A timer's period and the time to its next expiry. */
+struct itimerspec {
+    struct timespec it_interval;
+    struct timespec it_value;
+};
+
+/* The processor time of the one thread: named, as POSIX asks, and read by no function
+   (_POSIX_THREAD_CPUTIME is 0), each answering EINVAL for it. */
+#define CLOCK_THREAD_CPUTIME_ID 3
+
+/* The one zone, UTC: tzset leaves both names "UTC", timezone 0 and daylight 0 whatever TZ says. */
+extern int daylight;
+extern long timezone;
+extern char *tzname[];
+void tzset(void);
+
+/* Why getdate answered a null pointer, 1 to 8. */
+extern int getdate_err;
+struct tm *getdate(const char *string);
+
+int clock_settime(clockid_t clock_id, const struct timespec *tp);
+int clock_getcpuclockid(pid_t pid, clockid_t *clock_id);
+int timer_create(clockid_t clockid, struct sigevent *restrict evp, timer_t *restrict timerid);
+int timer_delete(timer_t timerid);
+int timer_getoverrun(timer_t timerid);
+int timer_gettime(timer_t timerid, struct itimerspec *value);
+int timer_settime(timer_t timerid, int flags, const struct itimerspec *restrict value,
+                  struct itimerspec *restrict ovalue);
+
 #endif
