@@ -21,7 +21,10 @@ import sysl.math.bigint.{BigInt, abs as big_abs, bit_length, from_int as big, fr
 val F: usize = 720
 val G: usize = 1120
 
-// The bounds, in units, of the small tier's double functions and of the float functions.
+// The bounds, in units, of the small tier's double functions and of the float functions. Over these
+// vectors the furthest the small tier's are from the exact value is 10.3 units (j0), 4.7 (j1), 4.7 (y0),
+// 9.0 (y1), 12.2 (jn) and 14.3 (yn), and the float ones 2.3 (j0f), 2.3 (j1f), 2.8 (y0f), 2.8 (y1f), 12.1
+// (jnf) and 13.8 (ynf): setting a bound to 0 and running the programs prints every distance.
 val BOUND_SMALL = 16
 val BOUND_FLOAT = 16
 
@@ -367,15 +370,18 @@ wrapper(f: string, single: bool) -> string
     if f == "jn" || f == "yn" then return s"static double f_${f}(int n, double x) { return ${g}(n, ${arg}); }\n"
     s"static double f_${f}(int n, double x) { (void)n; return ${g}(${arg}); }\n"
 
-// The table and its count for the function `name` (`order` 0 or 1, or -1 for jn and yn over `pairs`).
+// The table and its count for the function `name` (`order` 0 or 1, or -1 for jn and yn over their
+// pairs): of its vectors, every `parts`th from the `part`th, so that the programs of one function share
+// them out, each holding small and large arguments alike.
 struct Table
     text: string
     count: int
 end Table
 
-table(name: string, order: long, second: bool, single: bool, slack: long) -> Table
+table(name: string, order: long, second: bool, single: bool, slack: long, part: int, parts: int) -> Table
     var s = s"static const struct v t_${name}[] = {\n"
     var count = 0
+    var at = -1
 
     if order >= 0 then
         for x in [9.5367431640625e-7, 0.015625, 0.125, 0.5, 0.875, 1.0, 1.5, 2.0, 2.375, 2.5, 3.0, 3.75, 4.5, 5.5,
@@ -383,8 +389,10 @@ table(name: string, order: long, second: bool, single: bool, slack: long) -> Tab
                   100.0, 150.25, 199.0, 250.0, 1000.0, 12345.0, 1048576.0, 1.0e10, 3541774862152233910272.0,
                   11.75, 12.0, 12.25, 0.1, 1.1, 6.3, 17.7, 31.4, 1.0e300, 1.0e22, 0.8935769662791675, 2.404825557695773,
                   2.197141326031017, 3.8317059702075125, 5.520078110286311, 3.957678419314858, 7.015586669815619,
-                  8.653727912911012, 7.086051060301773, 5.429681040794135, 101.81435366036552]
-            if !single || is_float(x) then
+                  8.653727912911012, 7.086051060301773, 5.429681040794135, 101.81435366036552,
+                  3.944304526105059e-31, 35.0, 41.0]
+            at += 1
+            if at % parts == part && (!single || is_float(x)) then
                 val (w, j) = reference(order, x, second)
                 val l = line(order, x, w, j, single, x > 0.75, slack)
 
@@ -396,8 +404,14 @@ table(name: string, order: long, second: bool, single: bool, slack: long) -> Tab
                        (7, 30.25), (50, 40.0), (50, 55.5), (100, 100.0), (30, 150.25), (3, 1000.0), (5, 12345.0),
                        (2, 1.0e10), (4, 1048576.0), (-3, 2.5), (-2, 7.0), (40, 3.0), (2, 1.0e300), (3, 9.5367431640625e-7),
                        (9, 9.0), (8, 9.0), (12, 25.5), (30, 28.5), (4, 0.1), (6, 17.7), (25, 31.4), (2, 5.135622301840683),
-                       (60, 199.0), (-7, 33.0)]
-            if !single || is_float(x) then
+                       (60, 199.0), (-7, 33.0), (2, 3.944304526105059e-31), (5, 3.944304526105059e-31),
+                       (100, 1.0), (150, 10.0)]
+            at += 1
+            // The functions that work in the type's own arithmetic lose part of an ulp at each step of
+            // the recurrence, so their bound holds to order 100 only: the small tier's jn(150, 10) is
+            // 41.5 units from the exact value and its yn(150, 10) 86.6. The exact tier's (`slack` 8)
+            // are held at every order.
+            if at % parts == part && (!single || is_float(x)) && (slack != 0 || n <= 100) then
                 val (w, j) = reference(long(n), x, second)
                 val big_order = if n < 0 then f64(-n) > x else f64(n) > x
                 val l = line(long(n), x, w, j, single, !big_order, slack)
@@ -407,8 +421,9 @@ table(name: string, order: long, second: bool, single: bool, slack: long) -> Tab
                     count += 1
     Table(s + "};\n", count)
 
-// The program of the functions `names` and its `.out`, in `dir`.
-write(dir: string, name: string, names: []string, single: bool, bound: int)
+// The program of the functions `names` and its `.out`, in `dir`: the `part`th of `parts` programs that
+// share the functions' vectors out.
+write(dir: string, name: string, names: []string, single: bool, bound: int, part: int = 0, parts: int = 1)
     var c = "/* Written by tests/gen/bessel.sysl: each function within its bound of the exact value. */" + PRELUDE
     var main = "\nint main(void)\n{\n"
     var out = ""
@@ -418,7 +433,7 @@ write(dir: string, name: string, names: []string, single: bool, bound: int)
     c = c + "\n"
     for f in names
         val order: long = if f == "j0" || f == "y0" then 0 else if f == "j1" || f == "y1" then 1 else -1
-        val t = table(f, order, f == "y0" || f == "y1" || f == "yn", single, if bound == 1 then 8 else 0)
+        val t = table(f, order, f == "y0" || f == "y1" || f == "yn", single, if bound == 1 then 8 else 0, part, parts)
         val shown = if single then f + "f" else f
 
         c = c + t.text + "\n"
@@ -429,9 +444,11 @@ write(dir: string, name: string, names: []string, single: bool, bound: int)
 
 main()
     constants()
-    write("bessel", "bes_exact_1", ["j0", "j1"], false, 1)
-    write("bessel", "bes_exact_2", ["y0", "y1"], false, 1)
-    write("bessel", "bes_exact_3", ["jn", "yn"], false, 1)
+    // The exact tier's work in software double arithmetic is long on Bitty8: its vectors go over
+    // enough programs that each ends well inside the runner's step limit.
+    for i in 0..<3 do write("bessel", s"bes_exact_j_${i + 1}", ["j0", "j1"], false, 1, i, 3)
+    for i in 0..<5 do write("bessel", s"bes_exact_y_${i + 1}", ["y0", "y1"], false, 1, i, 5)
+    for i in 0..<2 do write("bessel", s"bes_exact_n_${i + 1}", ["jn", "yn"], false, 1, i, 2)
     write("bessel", "bes_small_1", ["j0", "j1"], false, BOUND_SMALL)
     write("bessel", "bes_small_2", ["y0", "y1"], false, BOUND_SMALL)
     write("bessel", "bes_small_3", ["jn", "yn"], false, BOUND_SMALL)

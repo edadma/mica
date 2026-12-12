@@ -8,7 +8,8 @@ OS-free parts of `netinet/in.h` and `sys/socket.h`, `libgen.h`, `search.h`, `fnm
 (basic and extended regular expressions), `unistd.h`'s `getopt` and its configuration (`sysconf`,
 `pathconf`, `fpathconf`, `confstr`; § Configuration), the types and constants of `sys/types.h`,
 `sys/un.h`, `netinet/tcp.h`, `cpio.h` and `tar.h`, and the additions to `string.h`, `stdlib.h` (the environment, `drand48`, `posix_memalign`),
-`stdio.h` (`getline`, `asprintf`, memory streams) and `time.h` (`gmtime_r`, `strptime`, `timegm`) —
+`stdio.h` (`getline`, `asprintf`, memory streams), `time.h` (`gmtime_r`, `strptime`, `timegm`) and
+`math.h` (`signgam` and the Bessel functions `j0` … `yn`, § Bessel functions) —
 and the POSIX functions over a port's system stubs: `unistd.h`'s `read`, `write`, `close`, `lseek`,
 `isatty`, `unlink`, `_exit` and `sleep`, `fcntl.h`'s `open` and `creat`, `stdio.h`'s `fileno` and
 `fdopen`, `time.h`'s clocks and sleeps (`clock_gettime`, `clock_getres`, `clock_nanosleep`,
@@ -33,6 +34,7 @@ in the Bitty8 repository.
 | `tests/host/` | the host runner, `run.sysl`: the areas holding a `host-links` file, compiled with the host's clang against yalibc's headers and members and run natively (`tests/README.md` § The host runner) |
 | `tests/complex/` | `complex.h` on the host: every special value of Annex G.6 for `cexp`, `clog`, `csqrt`, what `cpow` = `cexp(y clog x)` implies, `cproj`, `carg`, `cabs` and `conj`, each with its conjugate and × `f`/`l`, the branch cuts with both signed zeros, and the header (`I`, `CMPLX` in static initializers); `ccosh`, `csinh` and `ctanh` at every line of G.6.2.4–G.6.2.6 with their even/odd and conjugate symmetries, and `ccos`, `csin` and `ctan` at the same lines through iz (`cx_hyperbolic`, `cx_trig`); `cx_acc_*`, the oracle's, hold each function × `f` to D11's bound over ordinary values, the axes, moduli near 1, huge and tiny moduli, `cexp` near overflow, `cpow` to |y log x| of 2^12, and the six trigonometric and hyperbolic functions past cosh's overflow, at huge imaginary parts, near π/2 and with `ctanh`'s large real parts |
 | `tests/mathhost/` | the float members on an LP64 host, each result's bits line for line what Bitty8 prints |
+| `tests/bessel/`, `tests/besselhost/` | the Bessel functions against an oracle's exact values (§ Bessel functions), on a port and on the host; their values at the edges and their errors are `tests/posix_math/`'s |
 | `tests/fenv/`, `tests/fenvhost/` | `fenv.h` (§ fenv.h): the header alone and its macros in `#if`, every function's answer for 0, `FE_ALL_EXCEPT`, `FE_TONEAREST` and values naming nothing supported, and the environment round trips; `fenvhost/` runs the same programs on the host |
 | `tests/stdinthost/` | `stdint.h`'s 32-bit types on an LP64 host, where they are `int` and `unsigned int`: their sizes and types, their limits' and constants' types, `inttypes.h`'s 32-bit `PRI` and `SCN` macros through the host's `printf` and `sscanf`, `char32_t`, `wint_t`'s limits, and the 32-bit byte swaps; and the pointer-width types, `long` and `unsigned long` there: `INTPTR_MIN` to `SIZE_MAX` with their types and values, in `#if` too, the `PTR` `PRI` and `SCN` macros, `limits.h`'s `LONG_MIN`, `LONG_MAX` and `ULONG_MAX`, and `SSIZE_MAX` |
 | `tests/stdatomic/` | `stdatomic.h` on the host: every generic function, plain and explicit, on each of the 37 atomic types (`at_generics`); every order each operation takes, both fences as macro and function (`at_orders`); `atomic_flag`'s returns, both forms, each order, each argument evaluated once (`at_flag`); the lock-free macros in `#if`, each type's identity and `atomic_is_lock_free`, `kill_dependency`, `ATOMIC_VAR_INIT` (`at_header`); the header's namespace (`at_namespace`); pointers stepping by elements and structs and floats compared by representation (`at_pointer_struct`); and wraparound at both ends of each width, signed included (`at_wrap`). One thread only: the host runner links yalibc and the host's C library but no thread library a program could reach through yalibc's headers |
@@ -45,7 +47,77 @@ own names keep its target's prefix. It assumes an 8-bit `char`, two's complement
 long`, IEEE binary64 `double` and binary32 `float` with their bytes least significant first, and works
 with `int` 16 or 32 bits and plain `char` either way.
 
-## complex.h
+## Bessel functions
+
+`math.h` has POSIX.1-2024's XSI additions: `signgam`, an `int` that `lgamma` and `lgammaf` set to the
+sign of Γ(x) (1, or −1 where Γ is negative) on every call, and the Bessel functions of the first and
+second kinds, `j0`, `j1`, `jn`, `y0`, `y1` and `yn`. yalibc adds a float form of each, `j0f`, `j1f`,
+`jnf`, `y0f`, `y1f` and `ynf`, which POSIX does not have: a library whose `double` is binary32 needs
+them (there `j0` is `j0f`, as every `double` function is its float form), and they are the names
+glibc, musl and the BSDs use. There is no `long double` form.
+
+**Namespace.** yalibc's headers have no feature-test macros: each declares everything it has, the
+POSIX names beside the ISO C ones, whatever `_POSIX_C_SOURCE` or `_XOPEN_SOURCE` says — so `math.h`
+declares `signgam`, `j0` … `yn` and `j0f` … `ynf` unconditionally, as it does `M_PI`. None of them is
+reserved by ISO C, and a strictly conforming C program that defines one of them itself with external
+linkage and includes `math.h` meets yalibc's declaration, the float names like the POSIX ones. Each
+function is a member of its own, so a program that does not include `math.h` and defines such a name
+links its own definition and none of yalibc's.
+
+**The exact tier** (`src/math/__yalibc_bessel.c`, `__yalibc_bessel_step.c`, `j0.c` … `yn.c`) works in
+pairs of doubles throughout. Below 30, Miller's algorithm — the recurrence run downward from an order
+where J is negligible, normalised by J0 + 2 J2 + 2 J4 + … = 1 — gives J0 and J1 with no cancellation,
+and Neumann's expansions give Y0 and Y1 from the same values; from 30, Hankel's expansions with sin x
+and cos x from the reduction `sin` and `cos` use, so an argument of any size is reduced exactly; `jn`
+and `yn` come from the two by the recurrence, upward where it is stable and by Miller's algorithm
+where the order is greater than x. The contract: **a result is within 1 ulp of the exact value, or,
+where the value is smaller than 2^-8 of the size the function oscillates with there, sqrt(2/(πx))
+(near one of its zeros), within 1 ulp of 2^-8 of that size.** The work is good to some 2^-66 of
+that size, so a result loses its last bits only within about 2^-13 of a zero, relatively — at such
+an x the value's last bits depend on more of x than a `double` holds in any case.
+
+**The float functions** (`src/math/__yalibc_besself.c`, `j0f.c` … `ynf.c`) use the same method in
+float arithmetic alone, with `sinf`, `cosf`, `logf` and `sqrtf`: no double arithmetic is linked. **The
+small math tier's** double functions are those same sources compiled for `double`
+(`__YALIBC_BESSEL_DOUBLE`), with the tier's own `sin`, `cos`, `log` and `sqrt`. Both work in the
+type's own precision, so their error is some ulps **of the value or of the size the function
+oscillates with, whichever is greater** — near a zero the value itself has few good bits. Measured
+over the oracle's vectors (61 arguments from 2^-20 to 1e300 for orders 0 and 1, those that are floats
+for the float functions; 32 pairs of order and argument, orders −7 to 100, for `jn` and `yn`), the
+furthest result is from the exact value, in those units:
+
+| | `j0` | `j1` | `y0` | `y1` | `jn` | `yn` | the test's bound |
+|---|---|---|---|---|---|---|---|
+| exact tier | < 1 | < 1 | < 1 | < 1 | < 1 | < 1 | 1 (of the contract's unit) |
+| small tier | 10.3 | 4.7 | 4.7 | 9.0 | 12.2 | 14.3 | 16 |
+| float forms | 2.3 | 2.3 | 2.8 | 2.8 | 12.1 | 13.8 | 16 |
+
+The oracle has since gained three arguments (2^-101, 35 and 41) and four pairs (orders 2 and 5 at
+2^-101, order 100 at 1 and order 150 at 10), which reach the code those did not; they pass their
+bounds, and the figures above were not measured again with them.
+
+`jn`'s and `yn`'s larger figures are the recurrence's: each step up from orders 0 and 1 can lose a
+part of an ulp. **So the bound of the float forms' and the small tier's `jn` and `yn` holds to order
+100 only**: past it the error grows with the order — the small tier's `jn(150, 10)` is 41.5 units
+from the exact value and its `yn(150, 10)` 86.6, and the tests leave such orders out for them. The
+exact tier's contract holds at every order tested, 150 among them.
+
+**Errors**, as POSIX has them: the second kind at 0 is a pole, −`HUGE_VAL` with `ERANGE`
+(+`HUGE_VAL` for a negative odd order); at a negative x a domain error, a NaN with `EDOM`; a `yn` too
+great to represent is −`HUGE_VAL` with `ERANGE`, and a `jn` too small is 0 with `ERANGE`; a NaN
+argument answers a NaN and sets nothing; at +∞ every one is 0.
+
+**Tests.** `tests/gen/bessel.sysl` is the oracle: it computes each vector's value in fixed point of
+720 bits by formulas that are not the library's (the ascending series to 200, Hankel's expansions to
+their 300th term past it), and writes `tests/bessel/` — the exact tier's vectors shared out over ten
+programs, since the pairs are slow on an 8-bit machine, the small tier's and the float functions' —
+and `tests/besselhost/`, the same on the host runner. `tests/posix_math/` holds the values, the
+symmetries and every error above, for the exact tier, the small tier and a binary32 `double`, and
+`signgam`.
+
+**Porting.** The Bessel functions and `signgam` are portable C over `math.h`'s other functions: a
+port supplies nothing for them, and a library built without the transcendental functions is built
+without them.
 
 `complex.h` is written for a compiler that has complex types: `complex`, `_Complex_I` and `I` (a
 `float complex` constant, there being no imaginary type — Annex G is not claimed, so neither
