@@ -1,0 +1,62 @@
+fd 0
+accept(fd, &sa, &len) -1 ENOTSOCK
+accept4(fd, &sa, &len, SOCK_CLOEXEC) -1 ENOTSOCK
+bind(fd, &sa, sizeof sa) -1 ENOTSOCK
+connect(fd, &sa, sizeof sa) -1 ENOTSOCK
+getpeername(fd, &sa, &len) -1 ENOTSOCK
+getsockname(fd, &sa, &len) -1 ENOTSOCK
+getsockopt(fd, SOL_SOCKET, SO_TYPE, &v, &olen) -1 ENOTSOCK
+listen(fd, SOMAXCONN) -1 ENOTSOCK
+recv(fd, buf, 4, 0) -1 ENOTSOCK
+recvfrom(fd, buf, 4, MSG_PEEK, &sa, &len) -1 ENOTSOCK
+recvmsg(fd, &m, 0) -1 ENOTSOCK
+send(fd, buf, 4, MSG_NOSIGNAL) -1 ENOTSOCK
+sendmsg(fd, &m, 0) -1 ENOTSOCK
+sendto(fd, buf, 4, 0, &sa, sizeof sa) -1 ENOTSOCK
+setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &v, sizeof v) -1 ENOTSOCK
+shutdown(fd, SHUT_RDWR) -1 ENOTSOCK
+sockatmark(fd) -1 ENOTTY
+fd 5
+accept(fd, &sa, &len) -1 EBADF
+accept4(fd, &sa, &len, SOCK_CLOEXEC) -1 EBADF
+bind(fd, &sa, sizeof sa) -1 EBADF
+connect(fd, &sa, sizeof sa) -1 EBADF
+getpeername(fd, &sa, &len) -1 EBADF
+getsockname(fd, &sa, &len) -1 EBADF
+getsockopt(fd, SOL_SOCKET, SO_TYPE, &v, &olen) -1 EBADF
+listen(fd, SOMAXCONN) -1 EBADF
+recv(fd, buf, 4, 0) -1 EBADF
+recvfrom(fd, buf, 4, MSG_PEEK, &sa, &len) -1 EBADF
+recvmsg(fd, &m, 0) -1 EBADF
+send(fd, buf, 4, MSG_NOSIGNAL) -1 EBADF
+sendmsg(fd, &m, 0) -1 EBADF
+sendto(fd, buf, 4, 0, &sa, sizeof sa) -1 EBADF
+setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &v, sizeof v) -1 EBADF
+shutdown(fd, SHUT_RDWR) -1 EBADF
+sockatmark(fd) -1 EBADF
+fd -1
+accept(fd, &sa, &len) -1 EBADF
+accept4(fd, &sa, &len, SOCK_CLOEXEC) -1 EBADF
+bind(fd, &sa, sizeof sa) -1 EBADF
+connect(fd, &sa, sizeof sa) -1 EBADF
+getpeername(fd, &sa, &len) -1 EBADF
+getsockname(fd, &sa, &len) -1 EBADF
+getsockopt(fd, SOL_SOCKET, SO_TYPE, &v, &olen) -1 EBADF
+listen(fd, SOMAXCONN) -1 EBADF
+recv(fd, buf, 4, 0) -1 EBADF
+recvfrom(fd, buf, 4, MSG_PEEK, &sa, &len) -1 EBADF
+recvmsg(fd, &m, 0) -1 EBADF
+send(fd, buf, 4, MSG_NOSIGNAL) -1 EBADF
+sendmsg(fd, &m, 0) -1 EBADF
+sendto(fd, buf, 4, 0, &sa, sizeof sa) -1 EBADF
+setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &v, sizeof v) -1 EBADF
+shutdown(fd, SHUT_RDWR) -1 EBADF
+sockatmark(fd) -1 EBADF
+socket(AF_INET, SOCK_STREAM, 0) -1 EAFNOSUPPORT
+socket(AF_INET6, SOCK_DGRAM, 0) -1 EAFNOSUPPORT
+socket(AF_UNIX, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC | SOCK_CLOFORK, 0) -1 EAFNOSUPPORT
+socket(AF_UNSPEC, SOCK_RAW, 0) -1 EAFNOSUPPORT
+socket(77, SOCK_SEQPACKET, 0) -1 EAFNOSUPPORT
+socketpair(AF_UNIX, SOCK_STREAM, 0, sv) -1 EAFNOSUPPORT
+socketpair(AF_INET, SOCK_DGRAM, 0, sv) -1 EAFNOSUPPORT
+99 4 abc 7 5 6

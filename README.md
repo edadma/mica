@@ -3,8 +3,10 @@
 **yalibc** is a small C library, a C99 core with C17's headers — `string.h`, `ctype.h`, `stdlib.h` (with C11's `aligned_alloc`, `quick_exit` and `at_quick_exit`), `inttypes.h`, `stdio.h` (streams,
 files, temporary files and the `printf` and `scanf` families with exact floating conversions), `math.h` (the exact functions and
 the transcendental ones, each within 1 ulp, the float forms in float arithmetic of their own), `setjmp.h`, `assert.h`, `signal.h`, `locale.h` (the "C" locale), `time.h` (UTC, with a 64-bit `time_t`), `wchar.h` (its wide input and output and the wprintf and wscanf families among it) and `wctype.h` (UTF-8 multibyte characters of the Basic Multilingual Plane, ASCII classified), C11's `uchar.h` (UTF-16 and UTF-32 over the same UTF-8) and the freestanding headers, C11's `stdalign.h` and `stdnoreturn.h` among them, C11's `threads.h` (one thread: a second cannot be started, and the mutexes, condition variables, `call_once` and thread-specific storage serve the one there is), C17's `fenv.h` (one rounding direction and no exception flag, § fenv.h),
-with POSIX.1-2024's functions that need no system — `strings.h`, `endian.h`, `arpa/inet.h` with the
-OS-free parts of `netinet/in.h` and `sys/socket.h`, `libgen.h`, `search.h`, `fnmatch.h`, `regex.h`
+with POSIX.1-2024's functions that need no system — `strings.h`, `endian.h`, `arpa/inet.h` with
+`netinet/in.h`, `sys/socket.h`, `netdb.h` and `net/if.h` (every interface, answering as a system
+with no network does: no socket can be made, `getaddrinfo` and `getnameinfo` translate numeric
+addresses and ports, the databases are empty and there is no interface), `libgen.h`, `search.h`, `fnmatch.h`, `regex.h`
 (basic and extended regular expressions), `unistd.h`'s `getopt` and its configuration (`sysconf`,
 `pathconf`, `fpathconf`, `confstr`; § Configuration), the types and constants of `sys/types.h`,
 `sys/un.h`, `netinet/tcp.h`, `cpio.h` and `tar.h`, and the additions to `string.h`, `stdlib.h` (the environment, `drand48`, `posix_memalign`),
@@ -23,8 +25,8 @@ in the Bitty8 repository.
 | Directory | What is in it |
 | --- | --- |
 | `include/` | the public headers, portable templates: a `@NAME@` is written in by the port's sysroot builder — `int`'s width, the types of `size_t`, `intptr_t`, `int16_t` and `int32_t`, the limits, constants and printf and scanf length modifiers that go with them, `BUFSIZ`, `FOPEN_MAX`, `FILENAME_MAX`, and `@CONFIG_HEADER@`, the port's configuration header |
-| `include/sys/`, `include/netinet/`, `include/arpa/` | POSIX's `sys/socket.h`, `netinet/in.h` and `arpa/inet.h`, the parts that need no system, `sys/stat.h`, a file's status, and the types and constants of `sys/types.h`, `sys/un.h` and `netinet/tcp.h`; `cpio.h` and `tar.h` are in `include/` |
-| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s), `src/threads/`, `src/fenv/` | each header's functions, one to a file, with the internals only that header uses |
+| `include/sys/`, `include/netinet/`, `include/arpa/`, `include/net/` | POSIX's `sys/socket.h`, `netinet/in.h`, `arpa/inet.h` and `net/if.h` (`netdb.h` is in `include/`), `sys/stat.h`, a file's status, and the types and constants of `sys/types.h`, `sys/un.h` and `netinet/tcp.h`; `cpio.h` and `tar.h` are in `include/` |
+| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s and `sys/socket.h`'s), `src/net/` (`net/if.h`'s), `src/netdb/`, `src/threads/`, `src/fenv/` | each header's functions, one to a file, with the internals only that header uses |
 | `src/complex/` | `complex.h`'s functions, each × `f` and `l`, for a compiler with complex types (§ complex.h): not built where the compiler defines `__STDC_NO_COMPLEX__`, as Bitty8's b8cc does |
 | `src/stdatomic/` | `stdatomic.h`'s functions — the two fences and the four `atomic_flag` operations — for a compiler with atomic types (§ stdatomic.h): not built where the compiler defines `__STDC_NO_ATOMICS__`, as Bitty8's b8cc does |
 | `src/internal/` | what several headers share: `__fp.h`, `__stdio.h`, `__yalibc_pack.c`, `__yalibc_unpack.c`, `__yalibc_fpwork.c` |
@@ -227,6 +229,18 @@ place:
   regular file whose size is the offset of its end, the offset set back where it was — and gives
   fixed values for what they cannot (times 0, `st_nlink` 1, ids 0, mode 0644 for a file); a port
   whose system keeps its files' status supplies its own. A program may define its own too.
+- **The sockets**, a family a port replaces together, by name: `sys/socket.h`'s `socket`,
+  `socketpair`, `accept`, `accept4`, `bind`, `connect`, `getpeername`, `getsockname`, `getsockopt`,
+  `setsockopt`, `listen`, `recv`, `recvfrom`, `recvmsg`, `send`, `sendmsg`, `sendto`, `shutdown` and
+  `sockatmark` (with `read`, `write` and `close`, which must serve a socket's descriptor too). The
+  core has no network: `socket` and `socketpair` answer EAFNOSUPPORT and the rest find no socket
+  (EBADF or ENOTSOCK through `__yalibc_notsock`; `sockatmark` ENOTTY). A port with a name service or
+  with interfaces replaces `getaddrinfo` and `getnameinfo` (the core's translate numeric hosts and
+  ports alone, and `freeaddrinfo` frees what the core's `getaddrinfo` allocates, so the two go
+  together), the four databases of `netdb.h` (each empty in the core: `get…ent`, `get…by…`,
+  `set…ent`, `end…ent` of hosts, networks, protocols and services, a database's functions together)
+  and `net/if.h`'s `if_nameindex`, `if_freenameindex`, `if_nametoindex` and `if_indextoname`
+  (together; the core has no interface).
 - **The inner loops** `__yalibc_halve12`, `__yalibc_quadruple` (printf's) and `__yalibc_big_mul10`,
   `__yalibc_big_mul125`, `__yalibc_big_sub`, `__yalibc_big_half` (strtod's), over the structs of
   `src/internal/__fp.h`.
