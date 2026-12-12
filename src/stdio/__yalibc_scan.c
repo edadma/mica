@@ -222,12 +222,17 @@ int __YALIBC_SCAN_CORE(__YALIBC_SCAN *in, const __YALIBC_CHAR *f, __yalibc_va_li
                 goto matching;
 #endif
             /* %c takes every character, %s up to white space, %[ those its list holds or, after ^, not;
-               k counts what is stored, bytes or wide characters. */
+               k counts what is stored, bytes or wide characters. The width counts characters: a byte
+               of %lc, %ls or %l[ that does not end its multibyte character stores nothing and is not
+               counted against it. */
             for (n = 0; (c = __YALIBC_SCAN_GET(in)) != EOF; n++) {
+                size_t was = k;
+
                 if (conv == 's' ? space(c) : conv == '[' && in_set(set, end, (__YALIBC_UCHAR)c) == (set[-1] == '^'))
                     break;
                 if (keep(c, p, &k, mode))
                     goto input;
+                in->left += k == was;
             }
             __YALIBC_SCAN_UNGET(in, c);
             /* A multibyte character the conversion's end leaves incomplete is an encoding error. */

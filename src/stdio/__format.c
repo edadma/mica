@@ -1,9 +1,10 @@
 /* __format: the formatting core of the printf family (C99 §7.19.6.1),
    and compiled again with __YALIBC_WIDE_BUILD defined, __yalibc_wformat, the wprintf family's (§7.24.2.1),
    which reads a wide format and writes wide characters (README.md § Porting).
-   Conversions d i u x X o c s p %, the flags - 0 + space #, a field width (or *, where a negative one
+   Conversions d i u x X o c s p n %, the flags - 0 + space #, a field width (or *, where a negative one
    is the - flag), a precision (or *, where a negative one is none) for s and the integer conversions,
-   and the length modifiers h and hh, and l, ll, j, z and t for every integer conversion but p. The floating
+   and the length modifiers h and hh, and l, ll, j, z and t for every integer conversion but p
+   and for n, which stores the count of characters written so far (wide ones in __yalibc_wformat). The floating
    conversions a A e E f F g G, with no length modifier, l or L, are __yalibc_format_float's, reached
    through __yalibc_float_hook when the program links it. A
    conversion outside the set, an l, ll or j before p, ll, j or L before c or s among them, is written
@@ -224,6 +225,25 @@ int __YALIBC_FORMAT(__YALIBC_SINK *s, const __YALIBC_CHAR *f, va_list ap)
         hook = i < 8 ? (l != 2 && f[-1] != 'h' ? __yalibc_float_hook : 0) : i < 10 && WRITES(l) ? WRITER : 0;
         if (hook) {
             s->count |= hook(c, flags, width, prec, &args, MODE(i, l), put_n);
+            continue;
+        }
+        /* %n writes nothing: it stores the characters written so far, those a full buffer had no room
+           for among them, through its argument, a pointer to the signed type its length modifier names. */
+        if (c == 'n' && l != 3) {
+            void *p = (void *)ptr_arg();
+
+            if (l == 2)
+                *(long long *)p = s->count;
+            else if (l)
+                *(long *)p = s->count;
+            else if (hh)
+                *(signed char *)p = (signed char)s->count;
+#if __SIZEOF_INT__ != __SIZEOF_SHORT__
+            else if (h)
+                *(short *)p = (short)s->count;
+#endif
+            else
+                *(int *)p = s->count;
             continue;
         }
         i = find(int_chars, c);
