@@ -15,8 +15,8 @@ typedef @SIZE_TYPE@ size_t;
 /* clock's ticks a second: milliseconds. */
 #define CLOCKS_PER_SEC 1000
 
-/* Processor time in CLOCKS_PER_SEC ticks, wrapping after about 49.7 days. This type, time_t and
-   clockid_t are sys/types.h's too, under the same guards. */
+/* Processor time in CLOCKS_PER_SEC ticks, wrapping past ULONG_MAX of them: after about 49.7 days where
+   long is of 32 bits. This type, time_t and clockid_t are sys/types.h's too, under the same guards. */
 #ifndef __YALIBC_CLOCK_T
 #define __YALIBC_CLOCK_T
 typedef unsigned long clock_t;

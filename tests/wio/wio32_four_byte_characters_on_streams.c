@@ -4,7 +4,7 @@
 // an `open_wmemstream`, whose memory holds each as one wide character, and `fputwc` refuses a surrogate
 // and a value past U+10FFFF with EILSEQ and the error indicator. `%lc` and `%ls` of the printf family
 // write the four bytes, a precision never cutting one; `%s` of the wprintf family reads them; `%lc` and
-// `%ls` of the scanf family read them, the width counting bytes, and `%s` of the wscanf family writes them. Each line names what
+// `%ls` of the scanf family read them, the width counting characters, and `%s` of the wscanf family writes them. Each line names what
 // it checks and says ok. A target whose wchar_t is of 16 bits has no such characters and says so
 // instead.
 #include <errno.h>
@@ -69,9 +69,9 @@ int main(void)
     chk("%s of swprintf refuses an overlong", swprintf(w, 8, L"%s", over) < 0 && errno == EILSEQ);
 
     w[0] = w[1] = 0x55;
-    chk("%lc of sscanf", sscanf("\xf0\x9f\x98\x80z", "%4lc", w) == 1 && w[0] == 0x1F600 && w[1] == 0x55);
+    chk("%lc of sscanf", sscanf("\xf0\x9f\x98\x80z", "%lc", w) == 1 && w[0] == 0x1F600 && w[1] == 0x55);
     errno = 0;
-    chk("%lc of sscanf cut by its width", sscanf("\xf0\x9f\x98\x80z", "%3lc", w) != 1 && errno == EILSEQ);
+    chk("%lc of sscanf cut by its width", sscanf("\xf0\x9f\x98\x80\xf0\x9f\x98", "%2lc", w) != 1 && errno == EILSEQ);
     chk("%ls of sscanf", sscanf("\xf0\x9f\x98\x80" "A\xf4\x8f\xbf\xbf z", "%ls", w) == 1 && !wmemcmp(w, wide, 4));
     errno = 0;
     chk("%ls of sscanf refuses past U+10FFFF", sscanf("\xf4\x90\x80\x80", "%ls", w) != 1 && errno == EILSEQ);
