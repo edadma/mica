@@ -1,5 +1,5 @@
 // There is no system logger: before openlog, and without LOG_CONS, `syslog` discards the message;
-// with LOG_CONS it writes "ident: message" and a newline to the standard error stream, the newline
+// with LOG_CONS it writes "ident: message" ("ident[pid]: message" with LOG_PID) and a newline to the standard error stream, the newline
 // not doubled, %m the message of the errno it was called with and %% a '%', errno left alone.
 // `setlogmask` answers the mask before (every priority, 255, at the start), keeps it for 0, and the
 // priorities it leaves out are discarded; `closelog` leaves openlog's settings; a null ident has no

@@ -2,14 +2,18 @@
    locale (p7: %c is "%a %b %e %T %Y", %x "%m/%d/%y", %X "%T", %r "%I:%M:%S %p", %p "AM" or "PM",
    the names English); answers the characters written, the null character not counted, or 0, the
    array's contents indeterminate, when they and it do not fit in maxsize. The E and O modifiers are
-   read and ignored, as p7 says the "C" locale does. The one time zone is UTC: %z is "+0000" and %Z
-   "UTC", what tm_gmtoff and tm_zone say in every structure the library fills, neither member being
-   read (a structure a program filled itself may leave them unset). %Y, %G and %C write a year before 0 with its sign; %y and %g the last two digits of its
-   magnitude. A conversion C99 does not define is written as it stands.
+   read and ignored, as p7 says the "C" locale does. %z and %Z are POSIX.1-2024's: %z is
+   tm_gmtoff's seconds east of UTC as +hhmm or -hhmm (the seconds past the minute dropped, the hours' last two digits) and %Z
+   the string tm_zone points to — "+0000" and "UTC" for every structure the library fills — and
+   each is no characters where tm_isdst is negative, no time zone being determinable, as %Z is for
+   a null tm_zone, which is never read through. %Y, %G and %C write a year before 0 with its sign;
+   %y and %g the last two digits of its magnitude. A conversion C99 does not define is written as
+   it stands.
 
    Compiled again with __YALIBC_WIDE_BUILD defined, it is wcsftime (C99 §7.24.5.1, README.md
    § Porting): the format and the array are wide characters, the format's copied as they are, and
-   every character a conversion writes is ASCII. */
+   every character a conversion writes is ASCII but tm_zone's, each byte of which is written as
+   the wide character of its value. */
 #include "__time.h"
 
 /* A character of the format and the array, a literal of them, and the function. */
@@ -212,10 +216,23 @@ static void format(struct out *o, const CHAR *f, const struct tm *tm)
             num(o, tm->tm_year + 1900L, 0, 1);
             break;
         case 'z':
-            text(o, "+0000", 5);
+            if (tm->tm_isdst >= 0) {
+                /* The offset's whole minutes; an offset within a minute of UTC is +0000 either side. */
+                unsigned long off = (tm->tm_gmtoff < 0 ? 0UL - (unsigned long)tm->tm_gmtoff
+                                                       : (unsigned long)tm->tm_gmtoff) / 60;
+
+                put(o, tm->tm_gmtoff < 0 && off ? '-' : '+');
+                num(o, (long)(off / 60 % 100), 0, 2);
+                num(o, (long)(off % 60), 0, 2);
+            }
             break;
         case 'Z':
-            text(o, "UTC", 3);
+            if (tm->tm_isdst >= 0 && tm->tm_zone) {
+                const char *z;
+
+                for (z = tm->tm_zone; *z; z++)
+                    put(o, (CHAR)(unsigned char)*z);
+            }
             break;
         case '%':
             put(o, '%');

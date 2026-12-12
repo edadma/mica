@@ -1,8 +1,8 @@
-prog: value 42 and text
-prog: ends with newline
-prog: open: No such file or directory (100%)
-prog: passes
-prog: debug only
-prog: after closelog
+prog[1]: value 42 and text
+prog[1]: ends with newline
+prog[1]: open: No such file or directory (100%)
+prog[1]: passes
+prog[1]: debug only
+prog[1]: after closelog
 no ident
 

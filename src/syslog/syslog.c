@@ -4,9 +4,10 @@
 
        ident: message
 
-   goes to the standard error stream (descriptor 2) — the ident and its colon left out where there is
-   none, a newline added where the message does not end in one — and otherwise the message is
-   discarded. A priority setlogmask's mask leaves out is discarded first. The format after %m's
+   goes to the standard error stream (descriptor 2) — "ident[pid]: message" where the options have
+   LOG_PID, the pid getpid's; the ident left out where there is none, and the colon with it where
+   there is no pid either; a newline added where the message does not end in one — and otherwise the
+   message is discarded. A priority setlogmask's mask leaves out is discarded first. The format after %m's
    expansion is cut at 126 bytes, never within a %% or a %m, and the message at 254. errno is left as it was. */
 #include <errno.h>
 #include <stdarg.h>
@@ -51,10 +52,16 @@ void syslog(int priority, const char *message, ...)
         n = (int)sizeof line - 2;
     if (!n || line[n - 1] != '\n')
         line[n++] = '\n';
-    if (__yalibc_log.ident) {
+    if (__yalibc_log.ident)
         write(2, __yalibc_log.ident, strlen(__yalibc_log.ident));
-        write(2, ": ", 2);
+    if (__yalibc_log.option & LOG_PID) {
+        char pid[24];
+        int k = snprintf(pid, sizeof pid, "[%ld]", (long)getpid());
+
+        write(2, pid, (size_t)k);
     }
+    if (__yalibc_log.ident || (__yalibc_log.option & LOG_PID))
+        write(2, ": ", 2);
     write(2, line, (size_t)n);
     errno = saved;
 }

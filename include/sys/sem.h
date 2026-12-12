@@ -1,4 +1,4 @@
-/* POSIX.1-2024's sys/sem.h (README.md § Memory, IPC and asynchronous I/O): XSI semaphore sets,
+/* POSIX.1-2024's sys/sem.h (README.md § Porting): XSI semaphore sets,
    with all of sys/ipc.h. No set can be made — semget answers -1 with errno ENOSYS — so no number is
    a set's identifier: semctl and semop answer -1 with EINVAL. */
 #ifndef _SYS_SEM_H

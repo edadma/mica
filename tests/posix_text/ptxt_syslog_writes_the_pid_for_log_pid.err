@@ -1,0 +1,5 @@
+prog: no pid
+prog[1]: pid 7
+[1]: pid alone
+[1]: empty ident
+again: pid gone

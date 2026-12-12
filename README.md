@@ -139,6 +139,8 @@ symmetries and every error above, for the exact tier, the small tier and a binar
 port supplies nothing for them, and a library built without the transcendental functions is built
 without them.
 
+## complex.h
+
 `complex.h` is written for a compiler that has complex types: `complex`, `_Complex_I` and `I` (a
 `float complex` constant, there being no imaginary type — Annex G is not claimed, so neither
 `imaginary` nor `_Imaginary_I` is defined), `CMPLX`, `CMPLXF` and `CMPLXL` (clang's
@@ -318,8 +320,10 @@ A port with terminals supplies its own members (§ Porting).
   `daylight` 0, and `tzset` sets them so again. `struct tm` has POSIX.1-2024's `tm_gmtoff` and
   `tm_zone`: `gmtime`, `localtime`, their `_r` forms, `mktime`, `timegm`, `getdate` and `strptime`'s
   `%s` and `%Z` set them to 0 and to "UTC", a constant string of the library's own (not `tzname[0]`,
-  so reading a time links nothing of `tzset`'s); `strftime`'s `%z` and `%Z` write "+0000" and "UTC"
-  without reading them.
+  so reading a time links nothing of `tzset`'s); `strftime`'s and `wcsftime`'s `%z` and `%Z` read them,
+  so they write "+0000" and "UTC" for those and, for a structure a program set itself, its
+  `tm_gmtoff` as `+hhmm` or `-hhmm` and its `tm_zone`'s string; each writes nothing where
+  `tm_isdst` is negative, and `%Z` nothing for a null `tm_zone`.
 - `getdate` reads its string by the first line of the file `DATEMSK` names that takes all of it, each
   line a `strptime` format, and fills in what the string leaves out from the time now as POSIX
   describes; `getdate_err` is 1 to 8 as POSIX numbers them.
