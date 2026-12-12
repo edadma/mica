@@ -259,8 +259,8 @@ There is one locale, "C", which is the POSIX locale, and so one locale object. `
 POSIX.1-2024's `LC_MESSAGES` (6, the last category — `setlocale` takes it, and takes the name
 "POSIX" as it takes "C" and ""), the `LC_*_MASK` macros (each category's number as a bit;
 `LC_ALL_MASK` 126), `locale_t` (a pointer to an opaque structure, defined under `__YALIBC_LOCALE_T`
-in every header that must: `ctype.h`, `langinfo.h`, `locale.h`, `string.h`, `strings.h`, `time.h`,
-`wchar.h`, `wctype.h`) and `LC_GLOBAL_LOCALE`.
+in every header that must: `ctype.h`, `langinfo.h`, `libintl.h`, `locale.h`, `monetary.h`,
+`string.h`, `strings.h`, `time.h`, `wchar.h`, `wctype.h`) and `LC_GLOBAL_LOCALE`.
 
 | function | what it does |
 |---|---|
@@ -270,7 +270,7 @@ in every header that must: `ctype.h`, `langinfo.h`, `locale.h`, `string.h`, `str
 | `uselocale` | keeps which of the object and `LC_GLOBAL_LOCALE` (at first) is the program's current locale and answers the one before; a null locale only asks; anything else is a null `locale_t` and `EINVAL`. No function reads the choice, both being "C" |
 | `getlocalename_l` | "C" for every category (`LC_ALL` too) of the object or the global locale; a null pointer for a number that is no category |
 | `nl_langinfo`, `nl_langinfo_l` | the POSIX locale's string for each of `langinfo.h`'s 79 items: `CODESET` "UTF-8", the formats `%c`, `%x`, `%X` and `%r` stand for, "AM", "PM", the day and month names and their three-letter abbreviations (written into one static array, which the next abbreviation overwrites), the alternative month names the same as the months', `RADIXCHAR` ".", `YESEXPR` "^[yY]", `NOEXPR` "^[nN]", and "" for the era items, `ALT_DIGITS`, `THOUSEP` and `CRNCYSTR` and for a number that is no item |
-| the 14 `ctype.h` and 18 `wctype.h` functions ending `_l`, `strcoll_l`, `strxfrm_l`, `strerror_l`, `strcasecmp_l`, `strncasecmp_l`, `wcscoll_l`, `wcsxfrm_l`, `strftime_l` | the function without the `_l`, the locale object not read |
+| the 14 `ctype.h` and 18 `wctype.h` functions ending `_l`, `strcoll_l`, `strxfrm_l`, `strerror_l`, `strcasecmp_l`, `strncasecmp_l`, `wcscoll_l`, `wcsxfrm_l`, `strftime_l`, `strfmon_l`, `gettext_l`, `dgettext_l`, `dcgettext_l`, `ngettext_l`, `dngettext_l`, `dcngettext_l` | the function without the `_l`, the locale object not read |
 | `wcscasecmp_l`, `wcsncasecmp_l` | compare what `towlower` maps each character to, as unsigned values: the ASCII letters lose their case and nothing else does |
 
 Each is its own member, and no member that existed refers to one. A port with more locales than
@@ -682,9 +682,9 @@ tier reaches (`tier`, `exact`), and the members built only where `double` is bin
 
 The text and message headers ask nothing new of a port. `iconv.h`, `libintl.h`, `nl_types.h` and
 `monetary.h` are portable C over the heap alone: `iconv` converts between UTF-8, ASCII, ISO-8859-1
-and UTF-16 and UTF-32 of either byte order; the gettext functions answer the message they were
-given and the `cat` functions fail (ENOSYS, EBADF), there being no catalogs; `strfmon` formats for
-the "C" locale. `fmtmsg` and `syslog` reach the port through `write` on descriptor 2 only — `fmtmsg`
+and UTF-16 and UTF-32 of either byte order; the gettext functions (`gettext_l` and
+its five fellows of a locale object too) answer the message they were given and the `cat` functions
+fail (ENOSYS, EBADF), there being no catalogs; `strfmon` and `strfmon_l` format for the "C" locale. `fmtmsg` and `syslog` reach the port through `write` on descriptor 2 only — `fmtmsg`
 for `MM_PRINT`, `syslog` where `openlog` gave `LOG_CONS` — and a port with a console or a logger of
 its own supplies its own member in place of the core's, as for any other.
 
@@ -747,8 +747,8 @@ family, `posix_memalign`, `reallocarray`, `qsort_r`, `getline` and `getdelim`, `
 `sys/socket.h`, `libgen.h`, `search.h`, `fnmatch.h`, `regex.h` (its compiler, both its matchers and
 the comparison of matches they share), `unistd.h`'s `getopt`, `read`, `write`, `close`, `lseek`,
 `isatty`, `unlink` and `sleep`, `fcntl.h` with `open` and `creat`, `stdio.h`'s `fileno` and
-`fdopen`, and `time.h`'s `gmtime_r`, `localtime_r`, `strptime`, C23's `timegm`, the clocks and
-sleeps with their wait, `__yalibc_wait_until`, C17's `timespec_get`, and `sys/stat.h` with `fstat`,
+`fdopen`, and `time.h`'s `gmtime_r`, `localtime_r`, `asctime_r`, `ctime_r` (with the text
+`asctime` shares, `__yalibc_asctime`), `strptime`, C23's `timegm`, the clocks and sleeps with their wait, `__yalibc_wait_until`, C17's `timespec_get`, and `sys/stat.h` with `fstat`,
 `stat`, `lstat` and the status they share, `__yalibc_fstat`, and the paths and file status
 (`sys/statvfs.h`, `sys/time.h`, `access` to `unlinkat`, `sys/stat.h`'s `chmod` to `futimens`,
 `renameat`, `realpath`, `mkstemp`, `mkostemp`, `mkdtemp`), and the rest of the descriptor

@@ -51,10 +51,14 @@ struct tm *localtime(const time_t *timer);
 size_t strftime(char *restrict s, size_t maxsize, const char *restrict format,
                 const struct tm *restrict timeptr);
 
-/* POSIX.1-2024's and C23's: the broken-down time in the caller's structure,
-   the calendar time of a structure read as UTC, and the parse of a date and time. */
+/* POSIX.1-2024's and C23's: the broken-down time in the caller's structure, asctime's
+   and ctime's text in the caller's array of at least 26 bytes (a year outside 1000 to 9999
+   is written in full and can pass 26), the calendar time of a structure read as UTC, and
+   the parse of a date and time. */
 struct tm *gmtime_r(const time_t *restrict timer, struct tm *restrict result);
 struct tm *localtime_r(const time_t *restrict timer, struct tm *restrict result);
+char *asctime_r(const struct tm *restrict tm, char *restrict buf);
+char *ctime_r(const time_t *clock, char *buf);
 time_t timegm(struct tm *timeptr);
 char *strptime(const char *restrict buf, const char *restrict format, struct tm *restrict tm);
 
