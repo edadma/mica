@@ -3,7 +3,9 @@
    keeps its relative precision; from 8, __yalibc_lgamma_big; past 2^1000, x (log x - 1) scaled once,
    overflowing with ERANGE; at or below -8, __yalibc_lgamma_neg. Near the zeros below -2 the error is
    small absolutely, not relatively. Below 2^-54 in magnitude it is -log |x|. lgamma 1 and 2 are +0,
-   ±∞ +∞, and a non-positive integer +∞ with ERANGE (a pole). */
+   ±∞ +∞, and a non-positive integer +∞ with ERANGE (a pole). signgam (POSIX.1-2024, XSI) is left the sign of Γ(x): -1 where x is negative and the
+   integer below it odd, 1 everywhere else — a NaN, an infinity and a pole among them, where POSIX
+   leaves it unspecified. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"
@@ -13,6 +15,7 @@ double lgamma(double x)
     struct __yalibc_dd g, p;
     double a, s, e;
 
+    signgam = 1;
     if (x != x)
         return x;
     if (x == HUGE_VAL || x == -HUGE_VAL)
@@ -20,6 +23,11 @@ double lgamma(double x)
     if (x <= 0 && x == floor(x)) {
         errno = ERANGE;
         return HUGE_VAL;
+    }
+    if (x < 0) {
+        a = floor(x);
+        if (a * 0.5 != floor(a * 0.5))
+            signgam = -1;
     }
     a = x < 0 ? -x : x;
     if (a < 0x1p-54)
