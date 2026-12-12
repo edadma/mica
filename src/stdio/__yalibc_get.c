@@ -1,4 +1,4 @@
-/* __yalibc_get: up to n bytes of f into p (docs/libc.md § Buffering), ungetc's byte first, then the
+/* __yalibc_get: up to n bytes of f into p, ungetc's byte first, then the
    buffer, refilled with one read of the buffer's size each time it runs dry — through __yalibc_read, the
    _read stub, or the memory streams' reader once one is open. Once the end-of-file indicator is set
    nothing more is read until clearerr. Before stdin is refilled a line-buffered stdout is flushed.

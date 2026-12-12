@@ -1,7 +1,7 @@
-/* __yalibc_in: f turned to reading (docs/libc.md § Buffering): a stream that was writing flushes its
+/* __yalibc_in: f turned to reading: a stream that was writing flushes its
    output first and starts with an empty buffer. Answers 0, or EOF when the flush fails, or when f is
    not open for reading or is wide-oriented, which sets the error indicator and EBADF. A stream turned
-   to reading is byte-oriented from here on (docs/libc.md § Streams): one that was already reading is,
+   to reading is byte-oriented from here on: one that was already reading is,
    unless a wide operation, which turns it to wide, is reading it. */
 #include <errno.h>
 #include "__stdio.h"

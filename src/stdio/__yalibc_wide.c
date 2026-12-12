@@ -1,4 +1,4 @@
-/* __yalibc_wide: the start of a wide operation on f (C99 §7.19.2p4, docs/libc.md § Streams). A
+/* __yalibc_wide: the start of a wide operation on f (C99 §7.19.2p4). A
    byte-oriented stream refuses it: the error indicator and EBADF are set and EOF answered. Any other
    answers 0, with its conversion state made initial if it was not yet wide-oriented and WIDE cleared
    while the operation runs, so that the byte cores, which refuse a wide-oriented stream, serve it;

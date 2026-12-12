@@ -1,6 +1,6 @@
 /* __yalibc_format_wide: the c and s conversions of the printf family that convert between the narrow
-   and the wide, and every c and s of the wprintf family (C99 §7.19.6.1p7-8, §7.24.2.1p7-8,
-   docs/libc.md § Formatted output), for __format, which reaches it through __yalibc_wide_hook, and for
+   and the wide, and every c and s of the wprintf family (C99 §7.19.6.1p7-8, §7.24.2.1p7-8),
+for __format, which reaches it through __yalibc_wide_hook, and for
    __yalibc_wformat, which calls it.
 
    Into narrow output, %lc writes its wint_t as %ls writes a string of that one character, so %lc of

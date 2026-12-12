@@ -1,5 +1,5 @@
-/* tmpnam: a name no file has, different at each call, TMP_MAX of them (C99 §7.19.4.4, docs/libc.md
-   § Temporary files): tmp000, tmp001, … in turn, a name being free when opening it answers ENOENT. A
+/* tmpnam: a name no file has, different at each call, TMP_MAX of them (C99 §7.19.4.4):
+tmp000, tmp001, … in turn, a name being free when opening it answers ENOENT. A
    name a file or a directory holds is passed over. Answers s, or with s null a static array the next
    call writes over; or a null pointer once the TMP_MAX names are spent, or when an open answers an
    error that does not tell (EACCES with no root), leaving that error in errno. errno is left as it was

@@ -1,9 +1,9 @@
-/* __yalibc_put: the n bytes at p put on f (docs/libc.md § Buffering). A stream that was reading drops
+/* __yalibc_put: the n bytes at p put on f. A stream that was reading drops
    its unread input and turns to writing; stdout's first write decides its buffering. Each byte goes
    into the buffer, which is flushed when it is full — at once for an unbuffered stream, whose buffer
    is one byte — or, line-buffered, after a newline. Answers how many bytes it took: n, or the bytes
    before the one whose flush failed, or 0 with EBADF when f is not open for writing or is
-   wide-oriented; any other stream is byte-oriented from here on (docs/libc.md § Streams). */
+   wide-oriented; any other stream is byte-oriented from here on. */
 #include <errno.h>
 #include "__port.h"
 #include "__stdio.h"

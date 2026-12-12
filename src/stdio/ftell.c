@@ -1,4 +1,4 @@
-/* ftell: f's file position (C99 §7.19.9.4, docs/libc.md § Positioning) — where its fd stands, less
+/* ftell: f's file position (C99 §7.19.9.4) — where its fd stands, less
    the input read ahead into the buffer and not yet taken and less ungetc's byte, or plus the output
    waiting in the buffer, which a stream that appends writes at the end. Answers -1L with errno set
    when the fd cannot seek (ESPIPE on the console), or with EINVAL when ungetc at position 0 leaves

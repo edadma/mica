@@ -1,5 +1,5 @@
 /* vsscanf: the directives of format executed over the string s by __yalibc_scan, its NUL the end of
-   the input (C99 §7.19.6.14, docs/libc.md § Formatted input); answers the input items assigned, or
+   the input (C99 §7.19.6.14); answers the input items assigned, or
    EOF for an input failure before the first conversion. */
 #include "__stdio.h"
 

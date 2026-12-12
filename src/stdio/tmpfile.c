@@ -1,5 +1,5 @@
 /* tmpfile: a new file opened "wb+", removed when it is closed — by fclose, freopen or exit (C99
-   §7.19.4.3, docs/libc.md § Temporary files). Its name is the first of tmp000 … tmp999, from where the
+   §7.19.4.3). Its name is the first of tmp000 … tmp999, from where the
    last call stopped and round again, that an exclusive create (O_CREAT | O_EXCL) makes, so it is never
    a file that was already there; the stream is then fopen's. Answers the stream, or a null pointer
    with errno set: EEXIST when every name is taken, the stub's error for any other refusal, or fopen's.

@@ -1,5 +1,5 @@
 /* vasprintf: the output vsprintf would write, into a buffer of exactly its length and a NUL taken
-   from malloc and stored at *ptr (POSIX.1-2024 vasprintf, docs/libc.md § POSIX input and output). The
+   from malloc and stored at *ptr (POSIX.1-2024 vasprintf). The
    arguments are formatted twice, once to count. Answers the bytes written, the NUL not counted, or -1
    with *ptr null: ENOMEM when malloc fails or the output and its NUL pass what a size_t counts. */
 #include <errno.h>

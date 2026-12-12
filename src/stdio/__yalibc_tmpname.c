@@ -1,6 +1,6 @@
 /* __yalibc_tmpname: the name of temporary file n, below TMP_MAX, written at s — tmp and n in three
-   decimal digits, tmp000 to tmp999, L_tmpnam bytes with the NUL — for tmpnam and tmpfile (docs/libc.md
-   § Temporary files). Answers s. */
+   decimal digits, tmp000 to tmp999, L_tmpnam bytes with the NUL — for tmpnam and tmpfile.
+Answers s. */
 #include "__stdio.h"
 
 char *__yalibc_tmpname(char *s, unsigned n)

@@ -1,5 +1,5 @@
-/* vfscanf: the directives of format executed over f by __yalibc_scan (C99 §7.19.6.9, docs/libc.md
-   § Formatted input); answers the input items assigned, or EOF for an input failure before the first
+/* vfscanf: the directives of format executed over f by __yalibc_scan (C99 §7.19.6.9);
+answers the input items assigned, or EOF for an input failure before the first
    conversion. A character read past an input item is pushed back onto f, to be read next. */
 #include "__stdio.h"
 

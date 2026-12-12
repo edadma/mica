@@ -1,5 +1,5 @@
-/* fopen: the file at path opened through the _open stub as mode says (C11 §7.21.5.3, docs/libc.md
-   § Streams), in the first free slot of the table, with a buffer of __YALIBC_BUF bytes from malloc — or
+/* fopen: the file at path opened through the _open stub as mode says (C11 §7.21.5.3),
+in the first free slot of the table, with a buffer of __YALIBC_BUF bytes from malloc — or
    unbuffered when the heap has no room. Answers the stream, or NULL with errno set: EINVAL for a mode
    that does not start with r, w or a, EMFILE when every slot is taken, or the stub's error — EEXIST
    for an x mode ("wx", "w+x", "ax" …) naming a file that exists. */

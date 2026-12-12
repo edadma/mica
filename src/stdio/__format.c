@@ -1,14 +1,14 @@
-/* __format: the formatting core of the printf family (C99 §7.19.6.1, docs/libc.md § printf subset),
+/* __format: the formatting core of the printf family (C99 §7.19.6.1),
    and compiled again with __YALIBC_WIDE_BUILD defined, __yalibc_wformat, the wprintf family's (§7.24.2.1),
-   which reads a wide format and writes wide characters (docs/libc.md § Porting).
+   which reads a wide format and writes wide characters (README.md § Porting).
    Conversions d i u x X o c s p %, the flags - 0 + space #, a field width (or *, where a negative one
    is the - flag), a precision (or *, where a negative one is none) for s and the integer conversions,
    and the length modifiers h and hh, and l, ll and j for every integer conversion but p. The floating
    conversions a A e E f F g G, with no length modifier, l or L, are __yalibc_format_float's, reached
-   through __yalibc_float_hook when the program links it (docs/libc.md § Floating conversions). A
+   through __yalibc_float_hook when the program links it. A
    conversion outside the set, an l, ll or j before p, ll, j or L before c or s among them, is written
    as it stands. %lc and %ls are __yalibc_format_wide's, reached through __yalibc_wide_hook when the program
-   links it (docs/libc.md § Formatted output), as are every c and s of __yalibc_wformat. */
+   links it, as are every c and s of __yalibc_wformat. */
 #include <stdarg.h>
 #include <limits.h>
 #include "__stdio.h"
@@ -113,7 +113,7 @@ static int find(const char *set, __YALIBC_CHAR c)
     return i;
 }
 
-/* The next argument, as the word every argument the set converts without l is (docs/abi.md § Calls):
+/* The next argument, as the word every argument the set converts without l is:
    an int, an unsigned int or a pointer. One call in place of a va_arg at each use keeps the code
    small. With a 32-bit int (-mint32) an int is two words and a pointer one, so a pointer is read by
    ptr_arg. */

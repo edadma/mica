@@ -1,6 +1,6 @@
-/* __yalibc_scan: the core of the scanf family (C99 §7.19.6.2, docs/libc.md § Formatted input), and
+/* __yalibc_scan: the core of the scanf family (C99 §7.19.6.2), and
    compiled again with __YALIBC_WIDE_BUILD defined, __yalibc_wscan, the wscanf family's (§7.24.2.2), which
-   reads a wide format over wide characters (docs/libc.md § Porting). It
+   reads a wide format over wide characters (README.md § Porting). It
    reads from in — a stream, or a string whose NUL is its end of file — as format directs, storing
    through the pointers at ap, and answers the number of input items assigned, or EOF when an input
    failure comes before the first conversion. At most one character is read past an input item and

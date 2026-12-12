@@ -1,5 +1,5 @@
-/* __yalibc_scan_float: the scanf family's floating conversions a A e E f F g G (C99 §7.19.6.2p12,
-   docs/libc.md § Formatted input), and compiled again with __YALIBC_WIDE_BUILD defined,
+/* __yalibc_scan_float: the scanf family's floating conversions a A e E f F g G (C99 §7.19.6.2p12),
+and compiled again with __YALIBC_WIDE_BUILD defined,
    __yalibc_wscan_float, the wscanf family's (§7.24.2.2p12), which reads wide characters. The input item is the longest prefix of strtod's subject sequence
    the field allows, read with one character of look-ahead: an optional sign, then inf or infinity, nan
    with an optional (n-char-sequence), or a decimal or 0x hexadecimal significand with an optional
