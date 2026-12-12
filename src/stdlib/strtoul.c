@@ -7,7 +7,7 @@
 
 unsigned long __yalibc_strto(const char *s, char **end, int base, int *state, int wide);
 
-unsigned long strtoul(const char *s, char **end, int base)
+unsigned long strtoul(const char *restrict s, char **restrict end, int base)
 {
     int state;
     unsigned long n = __yalibc_strto(s, end, base, &state, 0);

@@ -2,7 +2,7 @@
    itself when s2 is empty (C99 §7.24.4.5.6). */
 #include <wchar.h>
 
-wchar_t *wcsstr(const wchar_t *s1, const wchar_t *s2)
+wchar_t *wcsstr(const wchar_t *restrict s1, const wchar_t *restrict s2)
 {
     size_t i;
 

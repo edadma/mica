@@ -3,7 +3,7 @@
 #include <string.h>
 #include "__stdio.h"
 
-int fputs(const char *s, FILE *f)
+int fputs(const char *restrict s, FILE *restrict f)
 {
     size_t n = strlen(s);
 

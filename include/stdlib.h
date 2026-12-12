@@ -74,14 +74,14 @@ lldiv_t lldiv(long long numer, long long denom);
 int atoi(const char *s);
 long atol(const char *s);
 long long atoll(const char *s);
-long strtol(const char *s, char **end, int base);
-unsigned long strtoul(const char *s, char **end, int base);
-long long strtoll(const char *s, char **end, int base);
-unsigned long long strtoull(const char *s, char **end, int base);
+long strtol(const char *restrict s, char **restrict end, int base);
+unsigned long strtoul(const char *restrict s, char **restrict end, int base);
+long long strtoll(const char *restrict s, char **restrict end, int base);
+unsigned long long strtoull(const char *restrict s, char **restrict end, int base);
 double atof(const char *s);
-double strtod(const char *s, char **end);
-float strtof(const char *s, char **end);
-long double strtold(const char *s, char **end);
+double strtod(const char *restrict s, char **restrict end);
+float strtof(const char *restrict s, char **restrict end);
+long double strtold(const char *restrict s, char **restrict end);
 int rand(void);
 void srand(unsigned int seed);
 void *malloc(size_t size);
@@ -142,7 +142,7 @@ long random(void);
 void srandom(unsigned seed);
 char *initstate(unsigned seed, char *state, size_t size);
 char *setstate(char *state);
-int getsubopt(char **optionp, char *const *keylistp, char **valuep);
+int getsubopt(char **restrict optionp, char *const *restrict keylistp, char **restrict valuep);
 
 /* Paths and temporary files (README.md § Porting): a path made absolute and plain; a file made and
    opened under a name written over a template's XXXXXX; mkdtemp, no stub making a directory, answers

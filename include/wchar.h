@@ -4,7 +4,7 @@
    WEOF 0xFFFF, a noncharacter. The "C" locale's multibyte encoding is UTF-8 of one to three bytes,
    MB_CUR_MAX; it has no shift states, so mbstate_t only holds a character mbrtowc has read part of. A
    wide-oriented stream reads and writes that encoding. The stream functions
-   take stdio.h's FILE, which this header does not define (C99 §7.24.1p2). Each function is its own
+   take stdio.h's FILE, which this header names as POSIX.1-2024 asks. Each function is its own
    member of the library. */
 #ifndef _WCHAR_H
 #define _WCHAR_H
@@ -40,10 +40,21 @@ struct __yalibc_mbstate {
 typedef struct __yalibc_mbstate mbstate_t;
 #endif
 
-/* time.h's broken-down time, for wcsftime, and stdio.h's stream (C99 §7.24.1p2). */
+/* time.h's broken-down time, for wcsftime, and stdio.h's stream, whose name FILE POSIX.1-2024 has
+   this header define: an incomplete type here, which stdio.h completes. */
 struct tm;
 struct __yalibc_file;
+#ifndef __YALIBC_FILE
+#define __YALIBC_FILE
+typedef struct __yalibc_file FILE;
+#endif
 
+/* stdarg.h's va_list, which POSIX.1-2024 has this header define, and the same type under the name
+   the prototypes use. */
+#ifndef __YALIBC_VA_LIST_NAME
+#define __YALIBC_VA_LIST_NAME
+typedef char *va_list;
+#endif
 #ifndef __YALIBC_VA_LIST
 #define __YALIBC_VA_LIST
 typedef char *__yalibc_va_list;
@@ -105,7 +116,7 @@ size_t wcscspn(const wchar_t *s1, const wchar_t *s2);
 wchar_t *wcspbrk(const wchar_t *s1, const wchar_t *s2);
 wchar_t *wcsrchr(const wchar_t *s, wchar_t c);
 size_t wcsspn(const wchar_t *s1, const wchar_t *s2);
-wchar_t *wcsstr(const wchar_t *s1, const wchar_t *s2);
+wchar_t *wcsstr(const wchar_t *restrict s1, const wchar_t *restrict s2);
 wchar_t *wcstok(wchar_t *restrict s1, const wchar_t *restrict s2, wchar_t **restrict ptr);
 wchar_t *wmemchr(const wchar_t *s, wchar_t c, size_t n);
 size_t wcslen(const wchar_t *s);

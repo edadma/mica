@@ -2,7 +2,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 
-int fscanf(FILE *f, const char *format, ...)
+int fscanf(FILE *restrict f, const char *restrict format, ...)
 {
     va_list ap;
     int n;

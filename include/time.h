@@ -38,6 +38,10 @@ struct tm {
     int tm_wday;
     int tm_yday;
     int tm_isdst;
+    /* POSIX.1-2024's: the seconds east of UTC, always 0, and the zone's name, always "UTC", in every
+       structure the library fills. */
+    long tm_gmtoff;
+    const char *tm_zone;
 };
 
 clock_t clock(void);

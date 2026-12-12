@@ -3,7 +3,11 @@
 #ifndef _STDARG_H
 #define _STDARG_H
 
+/* wchar.h's too, under the same guard. */
+#ifndef __YALIBC_VA_LIST_NAME
+#define __YALIBC_VA_LIST_NAME
 typedef char *va_list;
+#endif
 
 #define va_start(ap, last) __builtin_va_start(ap, last)
 #define va_arg(ap, type) __builtin_va_arg(ap, type)

@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-int getsubopt(char **optionp, char *const *keylistp, char **valuep)
+int getsubopt(char **restrict optionp, char *const *restrict keylistp, char **restrict valuep)
 {
     char *s = *optionp, *end = s + strcspn(s, ",");
     size_t n;

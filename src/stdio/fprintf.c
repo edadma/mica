@@ -2,7 +2,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 
-int fprintf(FILE *f, const char *format, ...)
+int fprintf(FILE *restrict f, const char *restrict format, ...)
 {
     va_list ap;
     int n;

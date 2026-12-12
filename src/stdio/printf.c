@@ -2,7 +2,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 
-int printf(const char *format, ...)
+int printf(const char *restrict format, ...)
 {
     va_list ap;
     int n;

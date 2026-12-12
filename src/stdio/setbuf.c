@@ -2,7 +2,7 @@
    (C99 §7.19.5.5). */
 #include <stdio.h>
 
-void setbuf(FILE *f, char *buf)
+void setbuf(FILE *restrict f, char *restrict buf)
 {
     setvbuf(f, buf, buf ? _IOFBF : _IONBF, BUFSIZ);
 }

@@ -3,7 +3,7 @@
    (C99 §7.19.8.1). size × nmemb must fit the address space. */
 #include "__stdio.h"
 
-size_t fread(void *ptr, size_t size, size_t nmemb, FILE *f)
+size_t fread(void *restrict ptr, size_t size, size_t nmemb, FILE *restrict f)
 {
     if (!size || !nmemb)
         return 0;

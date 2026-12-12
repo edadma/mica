@@ -3,7 +3,7 @@
    output is formed, so only this call's failure is seen, and restored afterwards. */
 #include "__stdio.h"
 
-int vfprintf(FILE *f, const char *format, __yalibc_va_list arg)
+int vfprintf(FILE *restrict f, const char *restrict format, __yalibc_va_list arg)
 {
     char buf[__SINK_BUFFER];
     struct __sink k;

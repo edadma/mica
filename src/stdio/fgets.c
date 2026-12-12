@@ -3,7 +3,7 @@
    when a read fails, or when n is not positive. With n of 1 it reads nothing and stores the NUL. */
 #include "__stdio.h"
 
-char *fgets(char *s, int n, FILE *f)
+char *fgets(char *restrict s, int n, FILE *restrict f)
 {
     char *p = s;
 

@@ -12,7 +12,7 @@
    read and leaves them the year's last two); %Y, %F or %s makes it alone. %I sets tm_hour with %p's
    half of the day, the morning without one. %s sets every field as gmtime does; %g, %G (a year of
    any width tm_year could hold), %U, %V, %W and %z are read and set nothing; %Z reads UTC or GMT and
-   sets tm_isdst 0. */
+   sets tm_isdst 0, tm_gmtoff 0 and tm_zone "UTC". */
 #include <limits.h>
 #include <stddef.h>
 #include <string.h>
@@ -324,6 +324,8 @@ static const char *conv(const char *s, const char *f, struct tm *tm, struct st *
             if (same(s, "UTC") != 3 && same(s, "GMT") != 3)
                 return NULL;
             tm->tm_isdst = 0;
+            tm->tm_gmtoff = 0;
+            tm->tm_zone = "UTC";
             s += 3;
             break;
         case '%':

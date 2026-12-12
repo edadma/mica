@@ -2,7 +2,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 
-int sprintf(char *s, const char *format, ...)
+int sprintf(char *restrict s, const char *restrict format, ...)
 {
     va_list ap;
     int n;

@@ -2,7 +2,7 @@
    length the whole output would have had (C99 §7.19.6.12). */
 #include "__stdio.h"
 
-int vsnprintf(char *s, size_t n, const char *format, __yalibc_va_list arg)
+int vsnprintf(char *restrict s, size_t n, const char *restrict format, __yalibc_va_list arg)
 {
     struct __sink k;
 

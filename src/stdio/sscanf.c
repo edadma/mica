@@ -2,7 +2,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 
-int sscanf(const char *s, const char *format, ...)
+int sscanf(const char *restrict s, const char *restrict format, ...)
 {
     va_list ap;
     int n;

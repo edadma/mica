@@ -6,7 +6,7 @@
 
 unsigned long long __yalibc_strtoll(const char *s, char **end, int base, int *state, int wide);
 
-long long strtoll(const char *s, char **end, int base)
+long long strtoll(const char *restrict s, char **restrict end, int base)
 {
     int state;
     unsigned long long n = __yalibc_strtoll(s, end, base, &state, 0);

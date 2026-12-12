@@ -24,4 +24,8 @@ struct timeval {
 
 int utimes(const char *path, const struct timeval times[2]);
 
+/* fd_set, FD_CLR, FD_ISSET, FD_SET, FD_ZERO, FD_SETSIZE and select, which POSIX.1-2024 has this header
+   give as sys/select.h does; that header's other symbols come with them, as it allows. */
+#include <sys/select.h>
+
 #endif

@@ -6,7 +6,7 @@
 
 unsigned long long __yalibc_strtod(const char *s, char **end, int single, int wide);
 
-double strtod(const char *s, char **end)
+double strtod(const char *restrict s, char **restrict end)
 {
     union __yalibc_dbits v;
 

@@ -6,7 +6,7 @@
 #include <errno.h>
 #include "__stdio.h"
 
-FILE *freopen(const char *path, const char *mode, FILE *f)
+FILE *freopen(const char *restrict path, const char *restrict mode, FILE *restrict f)
 {
     FILE *g;
 

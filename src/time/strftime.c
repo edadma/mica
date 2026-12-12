@@ -3,7 +3,8 @@
    the names English); answers the characters written, the null character not counted, or 0, the
    array's contents indeterminate, when they and it do not fit in maxsize. The E and O modifiers are
    read and ignored, as p7 says the "C" locale does. The one time zone is UTC: %z is "+0000" and %Z
-   "UTC". %Y, %G and %C write a year before 0 with its sign; %y and %g the last two digits of its
+   "UTC", what tm_gmtoff and tm_zone say in every structure the library fills, neither member being
+   read (a structure a program filled itself may leave them unset). %Y, %G and %C write a year before 0 with its sign; %y and %g the last two digits of its
    magnitude. A conversion C99 does not define is written as it stands.
 
    Compiled again with __YALIBC_WIDE_BUILD defined, it is wcsftime (C99 §7.24.5.1, README.md

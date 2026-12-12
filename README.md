@@ -315,7 +315,11 @@ A port with terminals supplies its own members (§ Porting).
 ## Time zone, getdate and timers
 
 - The one zone is UTC whatever `TZ` says: `tzname[0]` and `tzname[1]` are "UTC", `timezone` and
-  `daylight` 0, and `tzset` sets them so again.
+  `daylight` 0, and `tzset` sets them so again. `struct tm` has POSIX.1-2024's `tm_gmtoff` and
+  `tm_zone`: `gmtime`, `localtime`, their `_r` forms, `mktime`, `timegm`, `getdate` and `strptime`'s
+  `%s` and `%Z` set them to 0 and to "UTC", a constant string of the library's own (not `tzname[0]`,
+  so reading a time links nothing of `tzset`'s); `strftime`'s `%z` and `%Z` write "+0000" and "UTC"
+  without reading them.
 - `getdate` reads its string by the first line of the file `DATEMSK` names that takes all of it, each
   line a `strptime` format, and fills in what the string leaves out from the time now as POSIX
   describes; `getdate_err` is 1 to 8 as POSIX numbers them.

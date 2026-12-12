@@ -3,7 +3,7 @@
    must fit the address space. */
 #include "__stdio.h"
 
-size_t fwrite(const void *ptr, size_t size, size_t nmemb, FILE *f)
+size_t fwrite(const void *restrict ptr, size_t size, size_t nmemb, FILE *restrict f)
 {
     if (!size || !nmemb)
         return 0;

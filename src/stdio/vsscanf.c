@@ -3,7 +3,7 @@
    EOF for an input failure before the first conversion. */
 #include "__stdio.h"
 
-int vsscanf(const char *s, const char *format, __yalibc_va_list arg)
+int vsscanf(const char *restrict s, const char *restrict format, __yalibc_va_list arg)
 {
     struct __yalibc_scan in;
 

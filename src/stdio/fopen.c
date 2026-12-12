@@ -11,7 +11,7 @@ in the first free slot of the table, with a buffer of __YALIBC_BUF bytes from ma
 /* The flags of r, w and a. */
 static const unsigned char opens[] = { O_RDONLY, O_WRONLY | O_CREAT | O_TRUNC, O_WRONLY | O_CREAT | O_APPEND };
 
-FILE *fopen(const char *path, const char *mode)
+FILE *fopen(const char *restrict path, const char *restrict mode)
 {
     FILE *f = __yalibc_files;
     int i = 0, o, fd;

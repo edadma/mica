@@ -66,8 +66,8 @@ struct __yalibc_mbstate {
    buf[0..len), otherwise; `one` is the one-byte buffer of an unbuffered stream and `back` ungetc's
    byte. `state` is a wide-oriented stream's conversion state (C99 §7.19.2p6), and its __wc the wide
    character ungetwc pushed back. A slot of the table whose flags allow neither reading nor writing is
-   free. */
-typedef struct __yalibc_file {
+   free. The name FILE is wchar.h's too, under the same guard. */
+struct __yalibc_file {
     unsigned char *buf;
     size_t size;
     size_t pos;
@@ -77,7 +77,11 @@ typedef struct __yalibc_file {
     unsigned char one;
     unsigned char back;
     struct __yalibc_mbstate state;
-} FILE;
+};
+#ifndef __YALIBC_FILE
+#define __YALIBC_FILE
+typedef struct __yalibc_file FILE;
+#endif
 
 /* Every stream, stdin, stdout and stderr in the first three slots. */
 extern FILE __yalibc_files[FOPEN_MAX];
@@ -100,16 +104,16 @@ int rename(const char *old, const char *new);
 int renameat(int oldfd, const char *old, int newfd, const char *new);
 FILE *tmpfile(void);
 char *tmpnam(char *s);
-FILE *fopen(const char *filename, const char *mode);
-FILE *freopen(const char *filename, const char *mode, FILE *stream);
+FILE *fopen(const char *restrict filename, const char *restrict mode);
+FILE *freopen(const char *restrict filename, const char *restrict mode, FILE *restrict stream);
 int fclose(FILE *stream);
 int fflush(FILE *stream);
-void setbuf(FILE *stream, char *buf);
-int setvbuf(FILE *stream, char *buf, int mode, size_t size);
+void setbuf(FILE *restrict stream, char *restrict buf);
+int setvbuf(FILE *restrict stream, char *restrict buf, int mode, size_t size);
 int fgetc(FILE *stream);
 int getc(FILE *stream);
 int getchar(void);
-char *fgets(char *s, int n, FILE *stream);
+char *fgets(char *restrict s, int n, FILE *restrict stream);
 /* gets is C99's alone: C11 removed it (N1570 Foreword p6), so it is declared only to a C99 program;
    the member stays for one. */
 #if !defined(__STDC_VERSION__) || __STDC_VERSION__ < 201112L
@@ -119,11 +123,11 @@ int ungetc(int c, FILE *stream);
 int fputc(int c, FILE *stream);
 int putc(int c, FILE *stream);
 int putchar(int c);
-int fputs(const char *s, FILE *stream);
+int fputs(const char *restrict s, FILE *restrict stream);
 int puts(const char *s);
-size_t fread(void *ptr, size_t size, size_t nmemb, FILE *stream);
-size_t fwrite(const void *ptr, size_t size, size_t nmemb, FILE *stream);
-int fgetpos(FILE *stream, fpos_t *pos);
+size_t fread(void *restrict ptr, size_t size, size_t nmemb, FILE *restrict stream);
+size_t fwrite(const void *restrict ptr, size_t size, size_t nmemb, FILE *restrict stream);
+int fgetpos(FILE *restrict stream, fpos_t *restrict pos);
 int fseek(FILE *stream, long offset, int whence);
 int fsetpos(FILE *stream, const fpos_t *pos);
 long ftell(FILE *stream);
@@ -132,20 +136,20 @@ int feof(FILE *stream);
 int ferror(FILE *stream);
 void clearerr(FILE *stream);
 void perror(const char *s);
-int fprintf(FILE *stream, const char *format, ...);
-int printf(const char *format, ...);
-int sprintf(char *s, const char *format, ...);
-int snprintf(char *s, size_t n, const char *format, ...);
-int vfprintf(FILE *stream, const char *format, __yalibc_va_list arg);
-int vprintf(const char *format, __yalibc_va_list arg);
-int vsprintf(char *s, const char *format, __yalibc_va_list arg);
-int vsnprintf(char *s, size_t n, const char *format, __yalibc_va_list arg);
-int fscanf(FILE *stream, const char *format, ...);
-int scanf(const char *format, ...);
-int sscanf(const char *s, const char *format, ...);
-int vfscanf(FILE *stream, const char *format, __yalibc_va_list arg);
-int vscanf(const char *format, __yalibc_va_list arg);
-int vsscanf(const char *s, const char *format, __yalibc_va_list arg);
+int fprintf(FILE *restrict stream, const char *restrict format, ...);
+int printf(const char *restrict format, ...);
+int sprintf(char *restrict s, const char *restrict format, ...);
+int snprintf(char *restrict s, size_t n, const char *restrict format, ...);
+int vfprintf(FILE *restrict stream, const char *restrict format, __yalibc_va_list arg);
+int vprintf(const char *restrict format, __yalibc_va_list arg);
+int vsprintf(char *restrict s, const char *restrict format, __yalibc_va_list arg);
+int vsnprintf(char *restrict s, size_t n, const char *restrict format, __yalibc_va_list arg);
+int fscanf(FILE *restrict stream, const char *restrict format, ...);
+int scanf(const char *restrict format, ...);
+int sscanf(const char *restrict s, const char *restrict format, ...);
+int vfscanf(FILE *restrict stream, const char *restrict format, __yalibc_va_list arg);
+int vscanf(const char *restrict format, __yalibc_va_list arg);
+int vsscanf(const char *restrict s, const char *restrict format, __yalibc_va_list arg);
 
 /* POSIX.1-2024's dprintf and vdprintf, fprintf to a descriptor, and fseeko and ftello, fseek and
    ftell with an off_t. */

@@ -5,7 +5,7 @@ Waiting output is flushed first, and a buffer from malloc that is given
 #include <stdlib.h>
 #include "__stdio.h"
 
-int setvbuf(FILE *f, char *buf, int mode, size_t size)
+int setvbuf(FILE *restrict f, char *restrict buf, int mode, size_t size)
 {
     unsigned flags;
 

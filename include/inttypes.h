@@ -3,12 +3,16 @@
    the library. intmax_t is long long. A type narrower than int travels promoted, so its macro reads it
    as the conversion with hh or h does. The scanf length modifier and conversion for each type
    (SCN...) names the type's own width, which scanf stores exactly. wcstoimax and wcstoumax take
-   wchar_t's own type, @WCHAR_TYPE@, which this header does not name (C99 §7.8.2.4 has a program
-   include stddef.h or wchar.h for it). */
+   wchar_t, @WCHAR_TYPE@, which this header defines as POSIX.1-2024 asks, under stddef.h's guard. */
 #ifndef _INTTYPES_H
 #define _INTTYPES_H
 
 #include <stdint.h>
+
+#ifndef __YALIBC_WCHAR_T
+#define __YALIBC_WCHAR_T
+typedef @WCHAR_TYPE@ wchar_t;
+#endif
 
 #define PRId8 "hhd"
 #define PRIi8 "hhi"
@@ -183,9 +187,9 @@ typedef struct {
 
 intmax_t imaxabs(intmax_t j);
 imaxdiv_t imaxdiv(intmax_t numer, intmax_t denom);
-intmax_t strtoimax(const char *s, char **end, int base);
-uintmax_t strtoumax(const char *s, char **end, int base);
-intmax_t wcstoimax(const @WCHAR_TYPE@ *restrict s, @WCHAR_TYPE@ **restrict end, int base);
-uintmax_t wcstoumax(const @WCHAR_TYPE@ *restrict s, @WCHAR_TYPE@ **restrict end, int base);
+intmax_t strtoimax(const char *restrict s, char **restrict end, int base);
+uintmax_t strtoumax(const char *restrict s, char **restrict end, int base);
+intmax_t wcstoimax(const wchar_t *restrict s, wchar_t **restrict end, int base);
+uintmax_t wcstoumax(const wchar_t *restrict s, wchar_t **restrict end, int base);
 
 #endif

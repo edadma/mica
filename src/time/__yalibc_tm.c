@@ -46,5 +46,9 @@ int __yalibc_tm(time_t t, struct tm *tm)
     tm->tm_min = (int)(secs / 60 % 60);
     tm->tm_sec = (int)(secs % 60);
     tm->tm_isdst = 0;
+    /* The zone's name is a string of this member's own, so that a program reading a broken-down time
+       links nothing of tzset's. */
+    tm->tm_gmtoff = 0;
+    tm->tm_zone = "UTC";
     return 0;
 }

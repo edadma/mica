@@ -2,7 +2,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 
-int snprintf(char *s, size_t n, const char *format, ...)
+int snprintf(char *restrict s, size_t n, const char *restrict format, ...)
 {
     va_list ap;
     int r;

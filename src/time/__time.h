@@ -6,8 +6,8 @@
 
 #include <time.h>
 
-/* Fills *tm with the UTC time t, tm_isdst 0, and answers 0; answers -1, *tm untouched, when the year
-   does not fit tm_year's int. */
+/* Fills *tm with the UTC time t, tm_isdst 0, tm_gmtoff 0 and tm_zone "UTC", and answers 0; answers -1,
+   *tm untouched, when the year does not fit tm_year's int. */
 int __yalibc_tm(time_t t, struct tm *tm);
 
 /* "Sunday" to "Saturday" by tm_wday, then "January" to "December" by 7 + tm_mon. */

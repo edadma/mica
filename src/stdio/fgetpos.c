@@ -2,7 +2,7 @@
    with ftell's errno and pos untouched. */
 #include <stdio.h>
 
-int fgetpos(FILE *f, fpos_t *pos)
+int fgetpos(FILE *restrict f, fpos_t *restrict pos)
 {
     long p = ftell(f);
 

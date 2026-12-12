@@ -5,7 +5,7 @@
 
 unsigned long long __yalibc_strtod(const char *s, char **end, int single, int wide);
 
-float strtof(const char *s, char **end)
+float strtof(const char *restrict s, char **restrict end)
 {
     union __yalibc_fbits v;
 
