@@ -17,9 +17,15 @@ __format calls it through __yalibc_float_hook, so only a program
    at most 112 significant digits (2^-149 times 2^23 - 1) and an integer at most 39, in the 128-byte
    area; a writes its 23 fraction bits and a zero as six hexadecimal digits, as a binary32 widened to a
    double prints. */
+#include <float.h>
 #include <stdarg.h>
 #include "__stdio.h"
 #include "__fp.h"
+
+/* An L argument is converted to double (to float where double is binary32) and written as one, which
+   is its value only where long double has double's format. */
+_Static_assert(LDBL_MANT_DIG == DBL_MANT_DIG && LDBL_MAX_EXP == DBL_MAX_EXP && LDBL_MIN_EXP == DBL_MIN_EXP,
+               "this port's long double is wider than double: the core's printf does not yet convert a wider long double (L)");
 
 #define dig __yalibc_fpwork
 
