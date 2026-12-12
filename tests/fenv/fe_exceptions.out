@@ -1,0 +1,9 @@
+0             clear 0 raise 0 test 0 getflag 0 (flag 0) setflag 0 test all 0
+FE_ALL_EXCEPT clear 0 raise 0 test 0 getflag 0 (flag 0) setflag 0 test all 0
+1             clear 1 raise 1 test 0 getflag 1 (flag 90) setflag 1 test all 0
+-1            clear 1 raise 1 test 0 getflag 1 (flag 90) setflag 1 test all 0
+0x400         clear 1 raise 1 test 0 getflag 1 (flag 90) setflag 1 test all 0
+0x20          clear 1 raise 1 test 0 getflag 1 (flag 90) setflag 1 test all 0
+INT_MAX       clear 1 raise 1 test 0 getflag 1 (flag 90) setflag 1 test all 0
+INT_MIN       clear 1 raise 1 test 0 getflag 1 (flag 90) setflag 1 test all 0
+get and set back 0 0 test 0 0

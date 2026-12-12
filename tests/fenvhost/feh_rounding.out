@@ -1,0 +1,11 @@
+fegetround is FE_TONEAREST 1, FLT_ROUNDS 1
+fesetround(FE_TONEAREST) 0: to nearest 1, FLT_ROUNDS 1
+fesetround(1) 1: to nearest 1, FLT_ROUNDS 1
+fesetround(2) 1: to nearest 1, FLT_ROUNDS 1
+fesetround(3) 1: to nearest 1, FLT_ROUNDS 1
+fesetround(-1) 1: to nearest 1, FLT_ROUNDS 1
+fesetround(0x400) 1: to nearest 1, FLT_ROUNDS 1
+fesetround(0xc00) 1: to nearest 1, FLT_ROUNDS 1
+fesetround(INT_MAX) 1: to nearest 1, FLT_ROUNDS 1
+fesetround(INT_MIN) 1: to nearest 1, FLT_ROUNDS 1
+again 0 1
