@@ -366,6 +366,13 @@ pid_t getpid(void);
 unsigned alarm(unsigned seconds);
 int pause(void);
 
+/* A terminal's name and its foreground process group (docs/libc.md § Terminals): no path names a
+   terminal and the process has no controlling terminal, so each fails. */
+char *ttyname(int fildes);
+int ttyname_r(int fildes, char *name, size_t namesize);
+pid_t tcgetpgrp(int fildes);
+int tcsetpgrp(int fildes, pid_t pgid_id);
+
 /* The configuration (docs/libc.md § Configuration): a limit or option by name, for the system, for a
    file named or open, and a string by name. */
 long sysconf(int name);

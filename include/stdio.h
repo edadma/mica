@@ -159,4 +159,9 @@ FILE *open_memstream(char **bufp, size_t *sizep);
 int fileno(FILE *stream);
 FILE *fdopen(int fildes, const char *mode);
 
+/* The controlling terminal's path, which no path names: the empty string, of L_ctermid bytes with
+   its NUL (docs/libc.md § Terminals). */
+#define L_ctermid 1
+char *ctermid(char *s);
+
 #endif

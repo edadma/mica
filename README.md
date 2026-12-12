@@ -7,7 +7,7 @@ with POSIX.1-2024's functions that need no system — `strings.h`, `endian.h`, `
 OS-free parts of `netinet/in.h` and `sys/socket.h`, `libgen.h`, `search.h`, `fnmatch.h`, `regex.h`
 (basic and extended regular expressions), `unistd.h`'s `getopt` and its configuration (`sysconf`,
 `pathconf`, `fpathconf`, `confstr`; § Configuration), the types and constants of `sys/types.h`,
-`sys/un.h`, `netinet/tcp.h`, `cpio.h` and `tar.h`, and the additions to `string.h`, `stdlib.h` (the environment, `drand48`, `posix_memalign`),
+`sys/un.h`, `netinet/tcp.h`, `cpio.h` and `tar.h`, `poll.h`, `sys/select.h` and `termios.h`, and the additions to `string.h`, `stdlib.h` (the environment, `drand48`, `posix_memalign`),
 `stdio.h` (`getline`, `asprintf`, memory streams) and `time.h` (`gmtime_r`, `strptime`, `timegm`),
 and `signal.h`'s signals within the one process (`sigaction`, the mask and the pending set, `kill`, `sigqueue`, the waits, `alarm` and `pause`, `sig2str` and `str2sig`, `psiginfo`, `sigsetjmp`; § Porting) —
 and the POSIX functions over a port's system stubs: `unistd.h`'s `read`, `write`, `close`, `lseek`,
@@ -231,6 +231,18 @@ place:
   core's, over `longjmp`. `sigaltstack` fails with ENOSYS until a port supplies it. A port with
   processes replaces **together** `getpid` (1 here), `kill`, `killpg` and `sigqueue`, with the other
   process-id functions.
+- **Terminals, polling and timers** have no hook; a port replaces the functions by name, each family
+  together. *Terminals*: `tcgetattr`, `tcsetattr`, `tcdrain`, `tcflow`, `tcflush`, `tcsendbreak`,
+  `tcgetwinsize`, `tcsetwinsize`, `tcgetsid`, `tcgetpgrp`, `tcsetpgrp`, `ttyname`, `ttyname_r` and
+  `ctermid` — the core's fail (ENOTTY for a file, ENOSYS for a terminal, the empty path), there being
+  nothing to reach a terminal's modes through; `cfgetispeed`, `cfgetospeed`, `cfsetispeed` and
+  `cfsetospeed` only read and write `struct termios` and stay. *Polling*: the core's `ppoll` and
+  `pselect` (`poll` and `select` call them) report every open descriptor ready, a terminal too, and
+  wait through `__yalibc_poll_wait` only for their timeout or a signal's handler; a port that can
+  ask whether input waits supplies its own `ppoll` and `pselect`. *Timers*: `timer_create` (EAGAIN:
+  none may be made) with `timer_delete`, `timer_gettime`, `timer_settime`, `timer_getoverrun`
+  (EINVAL); `clock_settime` (EPERM) alone. The one zone is UTC: `tzset` and its variables say so,
+  and `getdate` fills in from that time.
 - **`__yalibc_fstat`**, the status `fstat`, `stat` and `lstat` give: `int __yalibc_fstat(int fd, struct
   stat *st)` writes `*st` with the status of the file open at `fd` and answers 0, or answers an error
   number (EBADF for an fd that is not open) with `*st` untouched; it may change `errno`, which `fstat`
@@ -333,7 +345,9 @@ the comparison of matches they share), `unistd.h`'s `getopt`, `read`, `write`, `
 sleeps with their wait, `__yalibc_wait_until`, C17's `timespec_get`, and `sys/stat.h` with `fstat`,
 `stat`, `lstat` and the status they share, `__yalibc_fstat`, and POSIX's signals: the 32 members
 from `__yalibc_sig_send` to `getpid` (`src/signal/` but for `signal.c` and `raise.c`, `strsignal`,
-`alarm`, `pause`, `getpid`) and the Bitty8 port's `sigsetjmp.s`. Nothing is taken from PDCLib or
+`alarm`, `pause`, `getpid`) and the Bitty8 port's `sigsetjmp.s`, and the 32 members of the time
+zone, `getdate`, the timers, `poll.h`, `sys/select.h`, `termios.h` and the terminal functions
+(`tzset` to `ctermid`). Nothing is taken from PDCLib or
 any other library.
 
 C11's additions are yalibc's own, written from C11 (N1570) and C17's defect resolutions alone:
