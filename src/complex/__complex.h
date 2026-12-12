@@ -12,4 +12,8 @@ double complex __yalibc_cpow_k(double xr, double xi, double yr, double yi);
 double complex __yalibc_ccosh_k(double x, double y, int odd);
 float complex __yalibc_ccoshf_k(float x, float y, int odd);
 
+/* sqrt(A^2 - a^2) + i acosh A for z = a + ib, finite a, b >= 0, A = (|z + 1| + |z - 1|) / 2: casin z
+   is atan2(a, real part) + i imaginary part (__yalibc_casin_k.c). */
+double complex __yalibc_casin_k(double a, double b);
+
 #endif

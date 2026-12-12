@@ -6,7 +6,8 @@
    binary64, as math.h says, so each l function is its double one. The functions are computed from
    math.h's own: cabs is hypot, carg is atan2, and cexp, clog, csqrt, cpow, ccosh, csinh and ctanh use
    exp, log, sqrt, cos, sin, cosh, sinh and their kin — ccos, csin and ctan being ccosh, csinh and
-   ctanh at iz — each accurate as README.md § complex.h says. */
+   ctanh at iz — and cacos, cacosh, casinh and catanh use log1p, atan2, hypot and sqrt — casin and
+   catan being casinh and catanh at iz — each accurate as README.md § complex.h says. */
 #ifndef _COMPLEX_H
 #define _COMPLEX_H
 
@@ -39,6 +40,15 @@ double cabs(double complex z);
 float cabsf(float complex z);
 long double cabsl(long double complex z);
 
+double complex cacos(double complex z);
+float complex cacosf(float complex z);
+long double complex cacosl(long double complex z);
+double complex casin(double complex z);
+float complex casinf(float complex z);
+long double complex casinl(long double complex z);
+double complex catan(double complex z);
+float complex catanf(float complex z);
+long double complex catanl(long double complex z);
 double complex ccos(double complex z);
 float complex ccosf(float complex z);
 long double complex ccosl(long double complex z);
@@ -48,6 +58,15 @@ long double complex csinl(long double complex z);
 double complex ctan(double complex z);
 float complex ctanf(float complex z);
 long double complex ctanl(long double complex z);
+double complex cacosh(double complex z);
+float complex cacoshf(float complex z);
+long double complex cacoshl(long double complex z);
+double complex casinh(double complex z);
+float complex casinhf(float complex z);
+long double complex casinhl(long double complex z);
+double complex catanh(double complex z);
+float complex catanhf(float complex z);
+long double complex catanhl(long double complex z);
 double complex ccosh(double complex z);
 float complex ccoshf(float complex z);
 long double complex ccoshl(long double complex z);
