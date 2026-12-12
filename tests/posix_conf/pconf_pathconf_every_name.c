@@ -1,5 +1,5 @@
 // pathconf of a file and fpathconf of it open answer every _PC_ name alike, errno left as it was (7)
-// (POSIX.1-2024 fpathconf, docs/libc.md § Configuration): limits.h's limits, unistd.h's per-file
+// (POSIX.1-2024 fpathconf, README.md § Configuration): limits.h's limits, unistd.h's per-file
 // options (-1 for none, 1 for every file), -1 for the transfer sizes and the allocation granule. Then
 // the edges: a name of nothing (0, one past the last, -1) is -1 with EINVAL, even for a path that is
 // not there or a descriptor that is not open, the name being checked first; a missing file is -1 with

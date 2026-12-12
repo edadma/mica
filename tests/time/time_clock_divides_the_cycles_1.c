@@ -1,6 +1,6 @@
 // clock is the target's cycles over 300, the cycles in a millisecond tick, wrapping as an unsigned long,
-// and (clock_t)-1 where the target counts none; a program may supply its own `_clock` (`docs/abi.md`
-// § Stubs). Over the emulator's, the count starts near 0 and grows as the program runs.
+// and (clock_t)-1 where the target counts none; a program may supply its own `_clock`.
+//Over the emulator's, the count starts near 0 and grows as the program runs.
 #include "test.h"
 #include "tm_prelude.h"
 static unsigned long long cycles;

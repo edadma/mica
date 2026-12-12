@@ -1,4 +1,4 @@
-// sysconf answers every _SC_ name (POSIX.1-2024 sysconf, docs/libc.md § Configuration): a mandatory
+// sysconf answers every _SC_ name (POSIX.1-2024 sysconf, README.md § Configuration): a mandatory
 // option 202405 (or 1 where only "greater than zero" is asked), an option supported here 202405, one
 // whose functions can only fail, a utilities or programming-environment option, an XSI one, an
 // indeterminate limit -1; a limit limits.h's value, STREAM_MAX FOPEN_MAX (whatever the sysroot makes

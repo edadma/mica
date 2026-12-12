@@ -3,7 +3,7 @@
 // type has subnormal numbers (*_HAS_SUBNORM 1); *_TRUE_MIN is the least positive one, 2^-149 and
 // 2^-1074, which is *_MIN * *_EPSILON, greater than 0, and halved rounds to 0 (the tie goes to the even
 // 0). Each type's values, printed with *_DECIMAL_DIG digits and read back, are themselves. Under
-// -mdouble=32 double and long double are binary32, so their macros are float's.
+// a binary32 `double` both it and long double are binary32, so their macros are float's.
 #include "test.h"
 #include <float.h>
 static void eol(void) { putchar('.'); nl(); }

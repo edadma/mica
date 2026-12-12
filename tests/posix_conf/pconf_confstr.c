@@ -1,4 +1,4 @@
-// confstr (POSIX.1-2024 confstr, docs/libc.md § Configuration): every _CS_ name, with a buffer of 32
+// confstr (POSIX.1-2024 confstr, README.md § Configuration): every _CS_ name, with a buffer of 32
 // filled with '#' first — the answer (the bytes with the null), errno (left as it was, 7), and what it
 // copied between brackets, or "-" where it answered 0 and copied nothing (a programming environment's
 // flags, none being supported). Then the edges: len 0 with a null buffer answers the size and writes

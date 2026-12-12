@@ -1,4 +1,4 @@
-// clock_gettime over a program's own _clock and _time (docs/abi.md § Stubs): CLOCK_MONOTONIC and
+// clock_gettime over a program's own _clock and _time: CLOCK_MONOTONIC and
 // CLOCK_PROCESS_CPUTIME_ID are the cycles over 300,000 a second, the nanoseconds rounded down and
 // exact for any 64-bit count — below, at and past 2^32, near 2^63 and at 2^64 - 2, the largest a
 // stub answers that is not its failure; all ones is the failure, -1 with EINVAL, the timespec

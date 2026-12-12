@@ -1,4 +1,4 @@
-// dlfcn.h (POSIX.1-2024 dlopen, dlsym, dlclose, dlerror, dladdr; docs/libc.md § Databases and
+// dlfcn.h (POSIX.1-2024 dlopen, dlsym, dlclose, dlerror, dladdr; README.md § Databases and
 // loading), over an image that is the only object and keeps no symbol table. Each line is a call's
 // answer, errno after it (set to 7 before, and never touched), and what dlerror then gives, "-" for a
 // null pointer. dlerror is null before any failure; a null file answers the image's handle at any

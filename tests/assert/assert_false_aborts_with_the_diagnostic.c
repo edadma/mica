@@ -1,5 +1,5 @@
 // A failing assertion writes its diagnostic on stderr after what stderr already had and aborts with
-// `<file>:<line>: <function>: assertion failed: <expression>` (`docs/libc.md` § Diagnostics);
+// `<file>:<line>: <function>: assertion failed: <expression>`;
 // stdout's buffered bytes are lost, as `abort` flushes nothing, and the program goes no further.
 #include "test.h"
 #include <assert.h>

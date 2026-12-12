@@ -2,8 +2,8 @@
 // decimals, hexadecimals with binary exponents, inf and infinity, nan with and without its
 // n-char-sequence, an exponent or a nan's parenthesis that is not complete left unread, and ERANGE past
 // the largest value and for a result below the least that is not exact. A wide character past the basic
-// character set ends the subject sequence. With `double` binary32 (`-mdouble=32`) `wcstod` and
-// `wcstold` are `wcstof` (C99 §7.24.4.1.1, `docs/libc.md` § strtod).
+// character set ends the subject sequence. With `double` binary32 `wcstod` and
+// `wcstold` are `wcstof` (C99 §7.24.4.1.1).
 #include "test.h"
 #include "wchar_prelude.h"
 static void bits(const void *p, int n) { const unsigned char *b = p; while (n--) { putchar("0123456789ABCDEF"[b[n] >> 4]); putchar("0123456789ABCDEF"[b[n] & 15]); } putchar(' '); }

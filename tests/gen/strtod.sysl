@@ -1,4 +1,4 @@
-// The oracle of `strtod`, `strtof`, `strtold` and `atof` (`docs/libc.md` § strtod): writes each program
+// The oracle of `strtod`, `strtof`, `strtold` and `atof`: writes each program
 // under `tests/strtod/` and its `.out`. Each result is printed as its bits, with whether errno became
 // ERANGE and how far the end pointer moved; its expected line is what host clang's C library printed
 // for it, captured once into the tables below. That strtod is correctly rounded
@@ -9,7 +9,7 @@ import sysl.buf.{Buf, buf}
 import sysl.fs.write_text
 
 // What host clang's C library printed for the programs below, each output's lines in order, captured
-// once (`docs/libc.md` § Testing) and written here.
+// once and written here.
 
 // `std_the_forms_and_the_end_pointer`: 45 lines.
 val std_the_forms_and_the_end_pointer_out = [

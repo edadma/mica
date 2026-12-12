@@ -1,5 +1,5 @@
 // A `jmp_buf` is three `int`s, SP, Y and the return address — six bytes, twelve with a 32-bit `int`
-// (`docs/libc.md` § Non-local jumps) — and `setjmp` is a function rather than a macro, so it may be
+// — and `setjmp` is a function rather than a macro, so it may be
 // called through a pointer and the jump still lands after that call.
 #include "test.h"
 #include <setjmp.h>

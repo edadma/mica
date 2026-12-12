@@ -1,6 +1,6 @@
 // fstat of a file open for reading, for writing and for appending: a regular file, mode 0100644, its
 // size its bytes now and its blocks the 512-byte blocks they fill (0 for an empty file, 1 for 5 and
-// for 512 bytes, 2 for 513), its other members the fixed values (docs/libc.md § File status). The
+// for 512 bytes, 2 for 513), its other members the fixed values. The
 // offset is where it was, at the start, in the middle, at the end, past the end and after writes, and
 // errno is left as it was, 7. Each line: fstat's answer, errno, the offset after it, the status.
 #include <errno.h>

@@ -1,4 +1,4 @@
-// With a binary32 `double` (`-mdouble=32`) `%lf` and `%Lf` store four bytes, a float's.
+// With a binary32 `double` `%lf` and `%Lf` store four bytes, a float's.
 #include "test.h"
 #include "scan_prelude.h"
 int main(void) {

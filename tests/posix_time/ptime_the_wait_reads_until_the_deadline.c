@@ -1,5 +1,5 @@
 // The core's wait, under clock_nanosleep, over a program's own _clock and _time, each answering a
-// count that steps on with every call (docs/abi.md § Stubs). On CLOCK_MONOTONIC the deadline becomes
+// count that steps on with every call. On CLOCK_MONOTONIC the deadline becomes
 // the first cycle count that reads it or later, s 300000 + ceil(ns 300000 / 1e9): 3333 ns is 1 cycle
 // (3333 1/3 ns), 3334 ns 2, 999999999 ns 300000; a count already there returns at the first call; the
 // largest deadline a count reaches, 2^64 - 2 cycles, is waited for; one past it, all ones being the

@@ -1,5 +1,5 @@
-// A null `%s` is undefined in C; this library writes `(null)`, cut by a precision like any string
-// (`docs/libc.md` § printf subset). Hosts differ (glibc writes nothing for a precision under 6), so it
+// A null `%s` is undefined in C; this library writes `(null)`, cut by a precision like any string.
+// Hosts differ (glibc writes nothing for a precision under 6), so it
 // is held to the text.
 #include "test.h"
 int main(void) {

@@ -1,4 +1,4 @@
-// `%p` is `0x` and exactly four lowercase hex digits (`docs/libc.md` § printf subset), which the host
+// `%p` is `0x` and exactly four lowercase hex digits, which the host
 // does not share, so it is held to the text.
 #include "test.h"
 int main(void) {

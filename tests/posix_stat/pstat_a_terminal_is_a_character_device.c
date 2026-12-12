@@ -1,6 +1,6 @@
 // fstat of stdin, stdout and stderr, each a terminal: each is a character device, mode 020620
-// (crw--w----), of 0 bytes and 0 blocks, its other members the fixed values (docs/libc.md § File
-// status); fstat answers 0 and leaves errno as it was, 7. Each line: the answer, errno, then the
+// (crw--w----), of 0 bytes and 0 blocks, its other members the fixed values;
+//fstat answers 0 and leaves errno as it was, 7. Each line: the answer, errno, then the
 // status.
 #include <errno.h>
 #include <unistd.h>

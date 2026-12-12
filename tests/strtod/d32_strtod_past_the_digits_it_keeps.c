@@ -1,4 +1,4 @@
-// With a binary32 `double` (`-mdouble=32`) strtod keeps 120 significant digits and jams the rest into a
+// With a binary32 `double` strtod keeps 120 significant digits and jams the rest into a
 // final 1: a halfway point between two floats followed by zeros out to the 200th digit stays a tie (to
 // even), and a 1 there decides it upward; the same for a long run of nines below a float.
 #include "test.h"
