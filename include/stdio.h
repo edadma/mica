@@ -159,4 +159,9 @@ FILE *open_memstream(char **bufp, size_t *sizep);
 int fileno(FILE *stream);
 FILE *fdopen(int fildes, const char *mode);
 
+/* POSIX.1-2024's stream to or from a command (docs/libc.md § Process and identity): no process can
+   be made to run one, so popen fails as fork does and pclose finds no child. */
+FILE *popen(const char *command, const char *mode);
+int pclose(FILE *stream);
+
 #endif

@@ -25,4 +25,7 @@
    (docs/bitty8.md §5, Timing). */
 #define __YALIBC_CYCLES_PER_SECOND 300000
 
+/* The machine uname names (sys/utsname.h). */
+#define __YALIBC_MACHINE "bitty8"
+
 #endif
