@@ -15,7 +15,8 @@ addresses and ports, the databases are empty and there is no interface), `libgen
 `math.h` (`signgam` and the Bessel functions `j0` … `yn`, § Bessel functions),
 `dlfcn.h`, `ndbm.h`, `utmpx.h`, `pwd.h` and `grp.h` (no object to load and empty databases, § Databases and loading),
 its locale objects (`locale_t`, `newlocale` and the functions ending `_l`, `langinfo.h`; § Locale objects),
-and `signal.h`'s signals within the one process (`sigaction`, the mask and the pending set, `kill`, `sigqueue`, the waits, `alarm` and `pause`, `sig2str` and `str2sig`, `psiginfo`, `sigsetjmp`; § Porting) —
+and `signal.h`'s signals within the one process (`sigaction`, the mask and the pending set, `kill`, `sigqueue`, the waits, `alarm` and `pause`, `sig2str` and `str2sig`, `psiginfo`, `sigsetjmp`; § Porting),
+`spawn.h` (its attributes and file actions objects, real; `posix_spawn` and `posix_spawnp` answer EAGAIN, no second process existing; § Porting), `swab`, and the functions with nothing beneath them, which fail as POSIX says (`getentropy`, `crypt`, `encrypt`, `setkey`: ENOSYS; `posix_openpt`: ENOSYS, `grantpt`, `unlockpt`: EINVAL, `ptsname`, `ptsname_r`: ENOTTY) —
 and the POSIX functions over a port's system stubs: `unistd.h`'s `read`, `write`, `close`, `lseek`,
 `isatty`, `unlink`, `_exit` and `sleep`, `fcntl.h`'s `open` and `creat`, `stdio.h`'s `fileno` and
 `fdopen`, `time.h`'s clocks and sleeps (`clock_gettime`, `clock_getres`, `clock_nanosleep`,
@@ -38,7 +39,7 @@ whole library with the host's C compiler and runs its suite (`tests/README.md` �
 | `include/` | the public headers, portable templates: a `@NAME@` is written in by the port's sysroot builder — `int`'s width, the types of `size_t`, `intptr_t`, `int16_t` and `int32_t`, the limits, constants and printf and scanf length modifiers that go with them, `BUFSIZ`, `FOPEN_MAX`, `FILENAME_MAX`, and `@CONFIG_HEADER@`, the port's configuration header |
 | `src/dlfcn/`, `src/ndbm/`, `src/utmpx/`, `src/pwd/`, `src/grp/` | `dlfcn.h`'s, `ndbm.h`'s, `utmpx.h`'s, `pwd.h`'s and `grp.h`'s functions, one to a file (§ Databases and loading) |
 | `include/sys/`, `include/netinet/`, `include/arpa/`, `include/net/` | POSIX's `sys/socket.h`, `netinet/in.h`, `arpa/inet.h` and `net/if.h` (`netdb.h` is in `include/`), `sys/stat.h`, a file's status, and the types and constants of `sys/types.h`, `sys/un.h` and `netinet/tcp.h`; `cpio.h` and `tar.h` are in `include/` |
-| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/langinfo/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s and `sys/socket.h`'s), `src/net/` (`net/if.h`'s), `src/netdb/`, `src/threads/`, `src/fenv/`, `src/iconv/`, `src/libintl/`, `src/nl_types/`, `src/monetary/`, `src/fmtmsg/`, `src/syslog/` | each header's functions, one to a file, with the internals only that header uses |
+| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/langinfo/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s and `sys/socket.h`'s), `src/net/` (`net/if.h`'s), `src/netdb/`, `src/threads/`, `src/fenv/`, `src/iconv/`, `src/libintl/`, `src/nl_types/`, `src/monetary/`, `src/fmtmsg/`, `src/syslog/`, `src/spawn/` | each header's functions, one to a file, with the internals only that header uses |
 | `src/complex/` | `complex.h`'s functions, each × `f` and `l`, for a compiler with complex types (§ complex.h): not built where the compiler defines `__STDC_NO_COMPLEX__` |
 | `src/stdatomic/` | `stdatomic.h`'s functions — the two fences and the four `atomic_flag` operations — for a compiler with atomic types (§ stdatomic.h): not built where the compiler defines `__STDC_NO_ATOMICS__` |
 | `src/internal/` | what several headers share: `__fp.h`, `__stdio.h`, `__yalibc_pack.c`, `__yalibc_unpack.c`, `__yalibc_fpwork.c` |
@@ -431,6 +432,15 @@ place:
   core's, over `longjmp`. `sigaltstack` fails with ENOSYS until a port supplies it. A port with
   processes replaces **together** `getpid` (1 here), `kill`, `killpg` and `sigqueue`, with the other
   process-id functions.
+- **Spawning** (`spawn.h`): the attributes and the file actions are the core's objects, laid out in
+  the header — `posix_spawnattr_t`'s six members, and `posix_spawn_file_actions_t`'s list of `struct
+  __yalibc_spawn_action` in the order added, each with its path's copy. A port with processes
+  replaces **together** `posix_spawn` and `posix_spawnp` (EAGAIN here) with `fork`, the `exec`
+  functions and the waits, and reads the two objects as they are. `struct sched_param` is under
+  `__YALIBC_STRUCT_SCHED_PARAM`, which `sched.h` shares.
+- **Families that fail until a port has what they need**, each replaced by name: `getentropy` (ENOSYS:
+  no source of entropy); `posix_openpt` (ENOSYS) **together** with `grantpt`, `unlockpt` (EINVAL),
+  `ptsname` and `ptsname_r` (ENOTTY); `crypt`, `encrypt` and `setkey` (ENOSYS) **together**.
 - **`__yalibc_fstat`**, the status `fstat`, `stat` and `lstat` give: `int __yalibc_fstat(int fd, struct
   stat *st)` writes `*st` with the status of the file open at `fd` and answers 0, or answers an error
   number (EBADF for an fd that is not open) with `*st` untouched; it may change `errno`, which `fstat`
@@ -619,7 +629,9 @@ an additive feedback one over the primitive trinomials of degrees 7, 15, 31 and 
 minimal standard generator — is the arrangement published for BSD's `random`, written here from
 that description alone, so from seed 1 it starts 1804289383, 846930886, as other systems' do; and POSIX's signals: the 32
 members from `__yalibc_sig_send` to `getpid` (`src/signal/` but for `signal.c` and `raise.c`,
-`strsignal`, `alarm`, `pause`, `getpid`). Nothing is taken from PDCLib or
+`strsignal`, `alarm`, `pause`, `getpid`); and `spawn.h` with `src/spawn/`'s 24
+members, `swab`, `getentropy`, `crypt`, `encrypt`, `setkey`, `posix_openpt`, `grantpt`, `unlockpt`,
+`ptsname` and `ptsname_r`. Nothing is taken from PDCLib or
 any other library.
 
 C11's additions are yalibc's own, written from C11 (N1570) and C17's defect resolutions alone:
