@@ -367,4 +367,9 @@ long pathconf(const char *path, int name);
 long fpathconf(int fildes, int name);
 size_t confstr(int name, char *buf, size_t len);
 
+/* The environment (docs/libc.md § The environment): an array of "name=value" strings ended by a null
+   pointer, which getenv searches and setenv, unsetenv and putenv change. A program may read it and
+   may point it at an array of its own. */
+extern char **environ;
+
 #endif

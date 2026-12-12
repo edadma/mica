@@ -1,7 +1,10 @@
 // The oracle of the pseudo-random generators' tests: writes `tests/posix_stdlib/pstd_rand_rand_r.out` and
 // `tests/posix_stdlib/pstd_rand_the_48_bit_generator.out` from the generators as the C standard and
 // POSIX.1-2024 give them, computed here in sysl's own arithmetic rather than by yalibc or by the
-// compiler under test. Run it from yalibc's root: `sysl run tests/gen/rand.sysl` (`tests/README.md`).
+// compiler under test, and `tests/posix_stdlib/pstd_random_the_generators.out` from yalibc's own
+// generator, stepped here a second way. Run it from yalibc's root: `sysl run tests/gen/rand.sysl`
+// (`tests/README.md`).
+import sysl.buf.{Buf, buf}
 import sysl.fs.write_text
 
 // rand's generator, next = next * 25173 + 13849 (mod 65536), answering next >> 1 (`docs/libc.md`
@@ -117,3 +120,63 @@ write_text("tests/stdlib/lib_srand_seeds_give_the_specified_sequences.out", seed
 write_text("tests/posix_stdlib/pstd_rand_rand_r.out",
     rand_r_sequence(1, 4) + rand_r_sequence(0, 3) + rand_r_sequence(65535, 3) + "1 1 1 1 1 \n").unwrap()
 write_text("tests/posix_stdlib/pstd_rand_the_48_bit_generator.out", rand48_out()).unwrap()
+
+// random's generator of degree `d` seeded with `seed` (`src/stdlib/__yalibc_random.c`): the numbers
+// `skip` to `skip + n - 1` after the seeding, each followed by a space. Degree 0 is the congruential
+// generator x = x * 1103515245 + 12345 modulo 2^32, a number its low 31 bits. Any other steps
+// x[m] = x[m - d] + x[m - s] modulo 2^32, s 3 for the degrees 7 and 31 and 1 for 15 and 63, a number
+// x[m] >> 1, after ten times d steps that are not numbers; it starts from a table of d words, the seed
+// and then 16807 times the word before modulo 2^31 - 1 (from the seed modulo 2^31 - 1, 1 for 0), whose
+// word (k + s) modulo d stands for x[k - d]. Here the sequence is kept whole, where yalibc steps a
+// table in place.
+random_sequence(d: int, seed: u64, skip: int, n: int) -> string
+    var out = ""
+
+    if d == 0
+        var x = seed
+
+        for i in 0..<(skip + n)
+            x = (x * 1103515245 + 12345) & 0xFFFF_FFFF
+            if i >= skip then out = out + s"${x & 0x7FFF_FFFF} "
+        return out
+
+    val s = if d == 7 || d == 31 then 3 else 1
+    var table: Buf[u64] = buf()
+    var w = seed % 2147483647
+
+    if w == 0 then w = 1
+    table.push(seed)
+
+    for _ in 1..<d
+        w = w * 16807 % 2147483647
+        table.push(w)
+
+    var x: Buf[u64] = buf()
+
+    for k in 0..<d do x.push(table[(k + s) % d])
+
+    for i in 0..<(10 * d + skip + n)
+        val m = int(x.len())
+        val next = (x[m - d] + x[m - s]) & 0xFFFF_FFFF
+
+        x.push(next)
+        if i >= 10 * d + skip then out = out + s"${next >> 1} "
+    out
+end random_sequence
+
+// The congruential generator's first two numbers from 1, worked by hand: 1103515245 + 12345, then
+// (1103527590 * 1103515245 + 12345) modulo 2^32 = 2524885223, less 2^31.
+assert_eq(random_sequence(0, 1, 0, 2), "1103527590 377401575 ")
+
+// What `pstd_random_the_generators.c` prints, line by line.
+write_text("tests/posix_stdlib/pstd_random_the_generators.out",
+    random_sequence(31, 1, 0, 4) + "\n" + random_sequence(31, 1, 0, 4) + "\n" + random_sequence(31, 0, 0, 3) + "\n" +
+    random_sequence(31, 65535, 0, 3) + "\n" + "1 " + random_sequence(7, 42, 0, 4) + "\n" +
+    "1 " + random_sequence(15, 42, 0, 4) + "\n" + "1 " + random_sequence(31, 42, 0, 4) + "\n" +
+    "1 " + random_sequence(63, 42, 0, 4) + "\n" + "1 " + random_sequence(0, 1, 0, 5) + "\n" +
+    "1 " + random_sequence(7, 42, 4, 3) + "\n" + "1 " + random_sequence(31, 65535, 3, 2) + "\n" +
+    "1 " + random_sequence(0, 1, 5, 2) + "\n" + "1 1 " + random_sequence(0, 1, 7, 1) + "\n" +
+    "1 1 1 " + random_sequence(0, 1, 8, 1) + "\n" + random_sequence(7, 9, 0, 3) + "\n" +
+    "0 " + random_sequence(7, 9, 203, 2) + "\n" + random_sequence(0, 7, 0, 1) + "\n" +
+    random_sequence(7, 42, 0, 1) + "\n" + random_sequence(15, 42, 0, 1) + "\n" + random_sequence(31, 42, 0, 1) + "\n" +
+    random_sequence(63, 42, 0, 1) + "\n").unwrap()

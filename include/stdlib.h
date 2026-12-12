@@ -131,4 +131,17 @@ int posix_memalign(void **memptr, size_t alignment, size_t size);
 void *reallocarray(void *ptr, size_t nelem, size_t elsize);
 void qsort_r(void *base, size_t nel, size_t width, int (*compar)(const void *, const void *, void *), void *arg);
 
+/* More of them (docs/libc.md § The environment, § Pseudo-random numbers, § POSIX utilities): putenv,
+   whose string itself joins the environment, secure_getenv, the radix-64 conversions, the additive
+   feedback generator and the suboption parser. */
+int putenv(char *string);
+char *secure_getenv(const char *name);
+long a64l(const char *s);
+char *l64a(long value);
+long random(void);
+void srandom(unsigned seed);
+char *initstate(unsigned seed, char *state, size_t size);
+char *setstate(char *state);
+int getsubopt(char **optionp, char *const *keylistp, char **valuep);
+
 #endif
