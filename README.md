@@ -376,7 +376,9 @@ port's toolchain alone can see — sizes, the members a program links, the libra
 compiler emits — stays in the port's suite.
 
 yalibc's own runner, `tests/run.sysl`, builds over `tests/host/port/` with the toolchain whose words
-are in `tests/host/toolchain`; `YALIBC_TEST_TOOLCHAIN` names another file of the same kind. It covers
+are in `tests/host/toolchain`, and leaves out the programs `tests/host/skip` lists;
+`YALIBC_TEST_PORT`, `YALIBC_TEST_TOOLCHAIN` and `YALIBC_TEST_SKIP` name another port directory,
+toolchain file and skip list, for a port whose programs run on the host. It covers
 the host's one configuration — `int` 32 bits, `double` binary64, the host's plain `char` — and the
 others are a consumer's runner's to exercise.
 
