@@ -15,7 +15,8 @@ addresses and ports, the databases are empty and there is no interface), `libgen
 `math.h` (`signgam` and the Bessel functions `j0` … `yn`, § Bessel functions),
 `dlfcn.h`, `ndbm.h`, `utmpx.h`, `pwd.h` and `grp.h` (no object to load and empty databases, § Databases and loading),
 its locale objects (`locale_t`, `newlocale` and the functions ending `_l`, `langinfo.h`; § Locale objects),
-and `signal.h`'s signals within the one process (`sigaction`, the mask and the pending set, `kill`, `sigqueue`, the waits, `alarm` and `pause`, `sig2str` and `str2sig`, `psiginfo`, `sigsetjmp`; § Porting) —
+and `signal.h`'s signals within the one process (`sigaction`, the mask and the pending set, `kill`, `sigqueue`, the waits, `alarm` and `pause`, `sig2str` and `str2sig`, `psiginfo`, `sigsetjmp`; § Porting),
+and the one process as POSIX sees it — `unistd.h`'s `fork`, `_Fork` and exec functions, which fail, the process, user and group ids, `getgroups`, `getlogin`, `gethostname`, `gethostid` and `nice`, `sys/wait.h`, `sys/resource.h`, `sys/times.h`, `sys/utsname.h`, and `stdio.h`'s `popen` and `pclose` (§ Porting's families) —
 and the POSIX functions over a port's system stubs: `unistd.h`'s `read`, `write`, `close`, `lseek`,
 `isatty`, `unlink`, `_exit` and `sleep`, `fcntl.h`'s `open` and `creat`, `stdio.h`'s `fileno` and
 `fdopen`, `time.h`'s clocks and sleeps (`clock_gettime`, `clock_getres`, `clock_nanosleep`,
@@ -37,8 +38,8 @@ whole library with the host's C compiler and runs its suite (`tests/README.md` �
 | --- | --- |
 | `include/` | the public headers, portable templates: a `@NAME@` is written in by the port's sysroot builder — `int`'s width, the types of `size_t`, `intptr_t`, `int16_t` and `int32_t`, the limits, constants and printf and scanf length modifiers that go with them, `BUFSIZ`, `FOPEN_MAX`, `FILENAME_MAX`, and `@CONFIG_HEADER@`, the port's configuration header |
 | `src/dlfcn/`, `src/ndbm/`, `src/utmpx/`, `src/pwd/`, `src/grp/` | `dlfcn.h`'s, `ndbm.h`'s, `utmpx.h`'s, `pwd.h`'s and `grp.h`'s functions, one to a file (§ Databases and loading) |
-| `include/sys/`, `include/netinet/`, `include/arpa/`, `include/net/` | POSIX's `sys/socket.h`, `netinet/in.h`, `arpa/inet.h` and `net/if.h` (`netdb.h` is in `include/`), `sys/stat.h`, a file's status, and the types and constants of `sys/types.h`, `sys/un.h` and `netinet/tcp.h`; `cpio.h` and `tar.h` are in `include/` |
-| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/langinfo/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s and `sys/socket.h`'s), `src/net/` (`net/if.h`'s), `src/netdb/`, `src/threads/`, `src/fenv/`, `src/iconv/`, `src/libintl/`, `src/nl_types/`, `src/monetary/`, `src/fmtmsg/`, `src/syslog/` | each header's functions, one to a file, with the internals only that header uses |
+| `include/sys/`, `include/netinet/`, `include/arpa/`, `include/net/` | POSIX's `sys/socket.h`, `netinet/in.h`, `arpa/inet.h` and `net/if.h` (`netdb.h` is in `include/`), `sys/stat.h`, a file's status, `sys/wait.h`, `sys/resource.h`, `sys/times.h` and `sys/utsname.h`, the one process's, and the types and constants of `sys/types.h`, `sys/un.h` and `netinet/tcp.h`; `cpio.h` and `tar.h` are in `include/` |
+| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/langinfo/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s, `sys/socket.h`'s, `sys/wait.h`'s, `sys/resource.h`'s, `sys/times.h`'s and `sys/utsname.h`'s), `src/net/` (`net/if.h`'s), `src/netdb/`, `src/threads/`, `src/fenv/`, `src/iconv/`, `src/libintl/`, `src/nl_types/`, `src/monetary/`, `src/fmtmsg/`, `src/syslog/` | each header's functions, one to a file, with the internals only that header uses |
 | `src/complex/` | `complex.h`'s functions, each × `f` and `l`, for a compiler with complex types (§ complex.h): not built where the compiler defines `__STDC_NO_COMPLEX__` |
 | `src/stdatomic/` | `stdatomic.h`'s functions — the two fences and the four `atomic_flag` operations — for a compiler with atomic types (§ stdatomic.h): not built where the compiler defines `__STDC_NO_ATOMICS__` |
 | `src/internal/` | what several headers share: `__fp.h`, `__stdio.h`, `__yalibc_pack.c`, `__yalibc_unpack.c`, `__yalibc_fpwork.c` |
@@ -374,7 +375,8 @@ and `src/manifest` (§ The manifest) over it. A port supplies, as newlib's sysca
 1. **`__port.h`**, the one header of the port's the core includes: the system stubs' declarations and
    `_open`'s `O_` flags, `__YALIBC_CONFIG_STREAM_BUFFER` and `__YALIBC_CONFIG_SINK_BUFFER`, the bytes
    of the streams' buffers and of printf's sink, and `__YALIBC_CYCLES_PER_SECOND`, what `_clock` counts
-   in a second.
+   in a second. It may define `__YALIBC_MACHINE`, the string `uname` gives as the machine (at most 15
+   characters); without it the machine is empty.
 2. **The system stubs** `_read`, `_write`, `_open`, `_close`, `_lseek`, `_isatty`, `_unlink`, `_rename`,
    `_time`, `_clock`, `_exit`, `_abort` and `_sbrk`: a failing one answers −1 with `errno` set
    (`_isatty` answers 0; `_time` and `_clock`, which answer 64-bit values, all ones). The stream
@@ -431,6 +433,21 @@ place:
   core's, over `longjmp`. `sigaltstack` fails with ENOSYS until a port supplies it. A port with
   processes replaces **together** `getpid` (1 here), `kill`, `killpg` and `sigqueue`, with the other
   process-id functions.
+- **The process and who it is** have no hook: each function is its own member, answering what is true
+  of one process with no parent, of user and group 0 without privileges, and a port with more
+  replaces it by name. The functions of a family share what they say, so a port replaces a family
+  **together**:
+
+  | family | here |
+  |---|---|
+  | `getpid`, `getppid`, `getpgrp`, `getpgid`, `getsid`, `setpgid`, `setsid` (with `kill`, `killpg`, `sigqueue`) | process 1, parent 0, leader of group and session 1; `setsid` EPERM, and `setpgid` of the process EPERM, as for a session leader. `getpgrp`, `getpgid`, `getsid`, `setpgid`, `getpriority` and `setpriority` call `getpid` for the process's own id, so a port's `getpid` alone moves them |
+  | `getuid`, `geteuid`, `getgid`, `getegid`, `getresuid`, `getresgid`, `setuid`, `seteuid`, `setgid`, `setegid`, `setreuid`, `setregid`, `setresuid`, `setresgid`, `getgroups` | every id 0 and no supplementary group; setting an id to 0 (or −1, "as it is", where the call takes it) is 0, to another EPERM |
+  | `fork`, `_Fork`, `execl`, `execle`, `execlp`, `execv`, `execve`, `execvp`, `fexecve`, `wait`, `waitpid`, `waitid`, `popen`, `pclose`, `system` | `fork`, `_Fork` and `popen` EAGAIN, `system` of a command −1 with EAGAIN, the exec functions ENOSYS, the waits and `pclose` ECHILD |
+  | `nice`, `getpriority`, `setpriority` | one nice value, `__yalibc_nice` (`src/unistd/__nice.h`), from 0 up to `NZERO` − 1; lowering it is EPERM (`nice`) or EACCES (`setpriority`) |
+  | `getrlimit`, `setrlimit` | no limit: `RLIM_INFINITY`; setting a lower one ENOSYS |
+  | `getrusage`, `times` | the processor time of `CLOCK_PROCESS_CPUTIME_ID` (through `__yalibc_clock`), in microseconds and in 100ths of a second; system and children's times 0 |
+  | `gethostname`, `uname` (`nodename`), `gethostid` | "localhost", id 0; `uname`'s system is "yalibc", its release and version empty, its machine `__YALIBC_MACHINE` |
+  | `getlogin`, `getlogin_r` | no controlling terminal: ENXIO |
 - **`__yalibc_fstat`**, the status `fstat`, `stat` and `lstat` give: `int __yalibc_fstat(int fd, struct
   stat *st)` writes `*st` with the status of the file open at `fd` and answers 0, or answers an error
   number (EBADF for an fd that is not open) with `*st` untouched; it may change `errno`, which `fstat`
@@ -619,7 +636,9 @@ an additive feedback one over the primitive trinomials of degrees 7, 15, 31 and 
 minimal standard generator — is the arrangement published for BSD's `random`, written here from
 that description alone, so from seed 1 it starts 1804289383, 846930886, as other systems' do; and POSIX's signals: the 32
 members from `__yalibc_sig_send` to `getpid` (`src/signal/` but for `signal.c` and `raise.c`,
-`strsignal`, `alarm`, `pause`, `getpid`). Nothing is taken from PDCLib or
+`strsignal`, `alarm`, `pause`, `getpid`), and POSIX's process and identity
+functions: the 48 members from `fork` to `pclose` (36 in `src/unistd/`, 10 in `src/sys/`, `popen` and
+`pclose`) and the headers `sys/wait.h`, `sys/resource.h`, `sys/times.h` and `sys/utsname.h`. Nothing is taken from PDCLib or
 any other library.
 
 C11's additions are yalibc's own, written from C11 (N1570) and C17's defect resolutions alone:

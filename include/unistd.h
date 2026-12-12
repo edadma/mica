@@ -366,6 +366,48 @@ pid_t getpid(void);
 unsigned alarm(unsigned seconds);
 int pause(void);
 
+/* The process and who it is (README.md § Porting). There is one process, 1, with no
+   parent, the leader of its group and session, of user and group 0 without privileges, with no
+   supplementary groups, no controlling terminal and no other program to run: fork and _Fork fail
+   with EAGAIN, the exec functions with ENOSYS, setsid and setpgid with EPERM; the get functions answer
+   what is so; a function setting an id succeeds where it changes nothing and fails where it would. nice keeps the
+   nice value sys/resource.h's getpriority and setpriority share. */
+pid_t fork(void);
+pid_t _Fork(void);
+int execl(const char *path, const char *arg0, ...);
+int execle(const char *path, const char *arg0, ...);
+int execlp(const char *file, const char *arg0, ...);
+int execv(const char *path, char *const argv[]);
+int execve(const char *path, char *const argv[], char *const envp[]);
+int execvp(const char *file, char *const argv[]);
+int fexecve(int fd, char *const argv[], char *const envp[]);
+pid_t getppid(void);
+pid_t getpgrp(void);
+pid_t getpgid(pid_t pid);
+pid_t getsid(pid_t pid);
+int setpgid(pid_t pid, pid_t pgid);
+pid_t setsid(void);
+uid_t getuid(void);
+uid_t geteuid(void);
+gid_t getgid(void);
+gid_t getegid(void);
+int setuid(uid_t uid);
+int seteuid(uid_t uid);
+int setgid(gid_t gid);
+int setegid(gid_t gid);
+int setreuid(uid_t ruid, uid_t euid);
+int setregid(gid_t rgid, gid_t egid);
+int setresuid(uid_t ruid, uid_t euid, uid_t suid);
+int setresgid(gid_t rgid, gid_t egid, gid_t sgid);
+int getresuid(uid_t *restrict ruid, uid_t *restrict euid, uid_t *restrict suid);
+int getresgid(gid_t *restrict rgid, gid_t *restrict egid, gid_t *restrict sgid);
+int getgroups(int gidsetsize, gid_t grouplist[]);
+char *getlogin(void);
+int getlogin_r(char *name, size_t namesize);
+int gethostname(char *name, size_t namelen);
+long gethostid(void);
+int nice(int incr);
+
 /* The configuration (README.md § Configuration): a limit or option by name, for the system, for a
    file named or open, and a string by name. */
 long sysconf(int name);

@@ -6,7 +6,7 @@ support, not a shipped port: a port lives with its consumer.
 | | |
 |---|---|
 | `include/` | `errno.h` (the `int` the stubs store into; Linux's numbers), `fcntl.h`, `setjmp.h`, `yalibc_host.h` (the configuration header) |
-| `src/__port.h` | the one header the core includes: the stubs, their word types, the buffers' sizes, `_clock`'s rate |
+| `src/__port.h` | the one header the core includes: the stubs, their word types, the buffers' sizes, `_clock`'s rate, `uname`'s machine ("host") |
 | `src/_*.c` | the system stubs, one a member, so a program defining its own `_time` or `_clock` links its own |
 | `src/setjmp.S` | `setjmp` and `longjmp` for arm64 |
 | `src/sigsetjmp.S` | `sigsetjmp` for arm64, a member of its own: it saves as `setjmp` does and branches to the core's `__yalibc_sigsetjmp` |

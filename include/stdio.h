@@ -33,8 +33,8 @@ typedef long off_t;
    buffers are the port's __YALIBC_CONFIG_STREAM_BUFFER bytes. */
 #define BUFSIZ @BUFSIZ@
 
-/* Streams open at once, the three standard ones among them: by default the emulator's limit on
-   descriptors. */
+/* Streams open at once, the three standard ones among them: the port's value, its limit
+   on descriptors. */
 #define FOPEN_MAX @FOPEN_MAX@
 
 /* The longest path and its NUL, the port's value. */
@@ -177,5 +177,10 @@ int getc_unlocked(FILE *stream);
 int getchar_unlocked(void);
 int putc_unlocked(int c, FILE *stream);
 int putchar_unlocked(int c);
+
+/* POSIX.1-2024's stream to or from a command (README.md § Porting): no process can
+   be made to run one, so popen fails as fork does and pclose finds no child. */
+FILE *popen(const char *command, const char *mode);
+int pclose(FILE *stream);
 
 #endif

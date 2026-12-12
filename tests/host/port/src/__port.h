@@ -22,6 +22,9 @@
    so the rate is a choice: the one the suite's expectations name, 3333 1/3 ns a cycle. */
 #define __YALIBC_CYCLES_PER_SECOND 300000
 
+/* The machine uname names. */
+#define __YALIBC_MACHINE "host"
+
 int _read(int fd, void *buf, unsigned int n);
 int _write(int fd, const void *buf, unsigned int n);
 int _open(const char *path, int flags, int mode);
