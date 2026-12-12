@@ -7,10 +7,19 @@
 
 #include <stddef.h>
 
-#define __YALIBC_USED 1u
+#define __YALIBC_USED ((size_t)1)
 
-/* The largest request: its block, a header and the payload rounded up to even, is 0xFFFE bytes. */
-#define __YALIBC_MOST 0xFFFCu
+/* A header's bytes, which every block's address and size are a multiple of: 2 where size_t is 16
+   bits, so every block is even. */
+#define __YALIBC_HEAD sizeof(size_t)
+
+/* The size of the block for a request of n bytes: a header and the payload, rounded up to a multiple
+   of a header's bytes. */
+#define __YALIBC_BLOCK(n) (((n) + 2 * __YALIBC_HEAD - 1) & ~(__YALIBC_HEAD - 1))
+
+/* The largest request, whose block's size a size_t still holds: 0xFFFC where size_t is 16 bits, its
+   block 0xFFFE bytes. */
+#define __YALIBC_MOST ((size_t)-1 - 2 * __YALIBC_HEAD + 1)
 
 /* The block after the one whose header is at h. */
 #define __YALIBC_NEXT(h) ((size_t *)((char *)(h) + (*(h) & ~__YALIBC_USED)))

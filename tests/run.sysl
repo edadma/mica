@@ -1,0 +1,635 @@
+// yalibc's own runner (`tests/README.md` § Running the suite): builds the whole library for the host
+// with the host's clang and runs every program under `tests/` natively. Run it from yalibc's root:
+//
+//     sysl run tests/run.sysl
+//
+// It prints each failure and each program it skipped with the reason, then one line of totals, and
+// exits 1 where any program failed or the suite is refused. It needs clang and sysl and nothing else:
+// the library is built from the layout of `src/` and `src/manifest`, over the port directory
+// `tests/host/port/` (the system stubs over the host's services, the header templates' values, `setjmp`,
+// the second names), as any consumer's build takes a port directory of its own.
+//
+// Three environment variables: `YALIBC_TEST_ONLY`, words of which a program's `<area>/<name>` must
+// contain one to be run (the rest are not counted); `YALIBC_TEST_CFLAGS`, words added to every
+// compilation and link (`--coverage`, say); and `YALIBC_TEST_KEEP`, which keeps the build directory and
+// prints its path.
+import sysl.buf.{Buf, buf}
+import sysl.env.{get as env_get, get_or as env_get_or}
+import sysl.fs.{copy_dir_all, current_dir, entries, exists, is_dir, make_dir_all, make_temp_dir, read_bytes, read_text, remove_dir_all, write_text}
+import sysl.process.{Status, Stdio, Var, capture}
+import sysl.text.{from_utf8_lossy}
+
+// The port directory the library is built over, and the skip list.
+val PORT = "tests/host/port"
+val SKIP_LIST = "tests/host/skip"
+
+// The toolchain's settings: every word that belongs to the compiler, the archiver and the linker — the
+// commands, their flags, how an include directory and a macro are spelled, how an object, an archive
+// and an executable are made. `YALIBC_TEST_TOOLCHAIN` names another file of the same kind.
+val TOOLCHAIN = "tests/host/toolchain"
+
+// The milliseconds a program may run.
+val TIME_LIMIT = 30000
+
+// The files a program may have beside it, each a suffix of its name.
+val SUFFIXES = [".host.out", ".int16.out", ".int32.out", ".double32.out", ".signed-char.out", ".merged.out", ".out", ".exit",
+    ".in", ".time", ".err", ".int16.nocompile", ".int32.nocompile", ".nocompile", ".ttys", ".build"]
+
+// The words of `text` between blanks.
+words(text: string) -> Buf[string]
+    var b: Buf[string] = buf()
+
+    for w in text.split(" ")
+        if w.trim().len > 0 then b.push(w.trim())
+    b
+
+// The lines of the data file at `path`, each without its outer blanks; the empty ones and the
+// comments, which start with `#`, are left out.
+data_lines(path: string) -> Buf[string]
+    var b: Buf[string] = buf()
+
+    for line in read_text(path).unwrap().split("\n")
+        val l = line.trim()
+
+        if l.len > 0 && !l.starts_with("#") then b.push(l)
+    b
+
+// The `name=value` lines of the data file at `path`, or what is wrong with it.
+settings(path: string) -> Result[Buf[(string, string)], string]
+    var b: Buf[(string, string)] = buf()
+
+    for line in data_lines(path)
+        val eq = line.index_of("=") match
+            Some(k) -> k
+            None -> return Err(s"${path}: a line with no '=': ${line}")
+
+        b.push((line[0..<eq], line[eq + 1..]))
+    Ok(b)
+
+// A list of the one word `s`.
+one(s: string) -> Buf[string]
+    var b: Buf[string] = buf()
+
+    b.push(s)
+    b
+
+// The words of the toolchain setting `key` with each `{name}` of `subs` written in: a word that is
+// `{name}` alone becomes that name's words, however many; within a longer word it becomes the first.
+// A `{name}` no entry of `subs` gives stays as it is, and a missing setting is no words.
+command(tools: Buf[(string, string)], key: string, subs: Buf[(string, Buf[string])]) -> Buf[string]
+    var out: Buf[string] = buf()
+
+    for (k, v) in tools
+        if k != key then continue
+
+        for w in words(v)
+            var whole = false
+            var word = w
+
+            for (name, values) in subs
+                if w == s"{${name}}" then
+                    whole = true
+                    for x in values do out.push(x)
+                else if !values.is_empty() then word = word.replace_all(s"{${name}}", values[0])
+            if !whole then out.push(word)
+    out
+end command
+
+// What the command `line` said where it failed, or None; it runs in `dir`, here where that is empty.
+tool(line: Buf[string], dir: string = "") -> Option[string]
+    if line.is_empty() then return Some("the toolchain's settings give no such command")
+
+    val r = capture(line[0], line.view()[1..], dir, stderr = true, stdin = Stdio.FromPath("/dev/null")).unwrap()
+
+    if r.status == Status.Exited(0) then None else Some(r.err.unwrap_or("") + r.text)
+
+// Whether `list` holds `s`.
+holds(list: Buf[string], s: string) -> bool
+    for x in list
+        if x == s then return true
+    false
+
+// The names in `dir`, sorted.
+sorted_entries(dir: string) -> Buf[string]
+    var names = entries(dir).unwrap()
+
+    names.sort_stable()
+    names
+
+// Every file beneath `dir`, each a path under it, in sorted order.
+files_beneath(dir: string, under: string = "") -> Buf[string]
+    var b: Buf[string] = buf()
+
+    for n in sorted_entries(dir)
+        if is_dir(s"${dir}/${n}") then
+            for f in files_beneath(s"${dir}/${n}", s"${under}${n}/") do b.push(f)
+        else b.push(under + n)
+    b
+
+// What `src/manifest` says: the sources built twice (path, member, macro), the directories a compiler
+// defining a macro leaves out (macro, directory), the small tier's directory and the members only the
+// exact tier builds.
+struct Manifest
+    twice: Buf[(string, string, string)]
+    unless: Buf[(string, string)]
+    small: string
+    exact: Buf[string]
+    binary64: Buf[string]
+
+// The manifest, or what is wrong with it.
+manifest() -> Result[Manifest, string]
+    var m = Manifest(buf(), buf(), "", buf(), buf())
+
+    for line in data_lines("src/manifest")
+        val w = words(line)
+
+        if w[0] == "twice" && w.len() == 4 then m.twice.push((w[1], w[2], w[3]))
+        else if w[0] == "unless" && w.len() == 3 then m.unless.push((w[1], w[2]))
+        else if w[0] == "tier" && w.len() == 3 && w[1] == "small" then m.small = w[2]
+        else if w[0] == "exact" then
+            for i in 1..<w.len() do m.exact.push(w[i])
+        else if w[0] == "binary64" then
+            for i in 1..<w.len() do m.binary64.push(w[i])
+        else return Err(s"src/manifest: a line of no kind: ${line}")
+
+    for (p, _, _) in m.twice
+        if !exists(p) then return Err(s"src/manifest: no file ${p}")
+    for (_, d) in m.unless
+        if !is_dir(d) then return Err(s"src/manifest: no directory ${d}")
+    if !is_dir(m.small) then return Err(s"src/manifest: no tier directory '${m.small}'")
+    Ok(m)
+end manifest
+
+// One member of a library: its name, the file it is compiled from and the macro it is compiled with,
+// empty for none.
+struct Member
+    name: string
+    file: string
+    define: string
+
+// Whether the compiler whose predefined macros are `probe` leaves `macro` undefined.
+undefined(probe: string, macro: string) -> bool = !probe.contains(s"#define ${macro} ")
+
+// Whether the port supplies the member `name` (a `.c` file's name) in its own way.
+port_has(name: string) -> bool
+    val stem = name[0..<name.len - 2]
+
+    exists(s"${PORT}/src/${name}") || exists(s"${PORT}/src/${stem}.s") || exists(s"${PORT}/src/${stem}.S")
+
+// The members of a build of the library, as the layout and the manifest give them: the core's, the
+// small tier's in place of the exact one's where `small`, each left out where the port supplies it and
+// `overrides`, then the port's own. `probe` is the macros the compiler predefines.
+members(m: Manifest, small: bool, overrides: bool, probe: string) -> Result[Buf[Member], string]
+    var all: Buf[Member] = buf()
+
+    for d in sorted_entries("src")
+        val dir = s"src/${d}"
+        var built = is_dir(dir)
+
+        for (macro, left) in m.unless
+            if left == dir && !undefined(probe, macro) then built = false
+        if !built then continue
+
+        for f in sorted_entries(dir)
+            if !f.ends_with(".c") || is_dir(s"${dir}/${f}") then continue
+            if overrides && port_has(f) then continue
+            if small && (holds(m.exact, f) || (m.small == s"${dir}/small" && exists(s"${m.small}/${f}"))) then continue
+            all.push(Member(f, s"${dir}/${f}", ""))
+
+    if small then
+        for f in sorted_entries(m.small)
+            if f.ends_with(".c") && !(overrides && port_has(f)) then all.push(Member(f, s"${m.small}/${f}", ""))
+
+    for (file, name, macro) in m.twice
+        if !(overrides && port_has(name)) then all.push(Member(name, file, macro))
+
+    for f in sorted_entries(s"${PORT}/src")
+        if f.ends_with(".c") || f.ends_with(".s") || f.ends_with(".S") then all.push(Member(f, s"${PORT}/src/${f}", ""))
+
+    var names: Buf[string] = buf()
+
+    for x in all
+        val stem = x.name[0..<x.name.len - 2]
+
+        if holds(names, stem) then return Err(s"two members are named ${stem}: one is ${x.file}")
+        names.push(stem)
+    Ok(all)
+end members
+
+// Every directory of `src/` that holds an internal header, with the port's.
+internal_dirs(dir: string = "src") -> Buf[string]
+    var b: Buf[string] = buf()
+    var has = false
+
+    for n in sorted_entries(dir)
+        if is_dir(s"${dir}/${n}") then
+            for a in internal_dirs(s"${dir}/${n}") do b.push(a)
+        else if n.ends_with(".h") then has = true
+
+    if has then b.push(dir)
+    if dir == "src" then
+        for a in [s"${PORT}/src", s"${PORT}/sys"] do b.push(a)
+    b
+
+// The words of `YALIBC_TEST_CFLAGS`, none where it is unset.
+extra_flags() -> Buf[string] = words(env_get_or("YALIBC_TEST_CFLAGS", ""))
+
+// `template` with each `@NAME@` written as its value in `values`, or what is wrong with it.
+filled(name: string, template: string, values: Buf[(string, string)]) -> Result[string, string]
+    var out = ""
+    var rest = template
+
+    loop
+        val open = rest.index_of("@") match
+            Some(k) -> k
+            None -> break
+        val after = rest[open + 1..]
+        val close = after.index_of("@") match
+            Some(k) -> k
+            None -> return Err(s"${name}: an '@' with no partner")
+        val key = after[0..<close]
+        var text: Option[string] = None
+
+        for (k, v) in values
+            if k == key then text = Some(v)
+
+        out = out + rest[0..<open] + (text match
+            Some(v) -> v
+            None -> return Err(s"${name}: ${PORT}/values has no @${key}@"))
+        rest = after[close + 1..]
+
+    Ok(out + rest)
+end filled
+
+// yalibc's headers and the port's under `tmp`/include, each template filled from the port's values;
+// the directory, or what is wrong.
+install_headers(tmp: string) -> Result[string, string]
+    val inc = s"${tmp}/include"
+    val values = settings(s"${PORT}/values")?
+
+    for from in ["include", s"${PORT}/include"]
+        for f in files_beneath(from)
+            val p = s"${inc}/${f}"
+
+            make_dir_all(p[0..<p.last_index_of("/").unwrap()]).unwrap()
+            write_text(p, filled(f, read_text(s"${from}/${f}").unwrap(), values)?).unwrap()
+    Ok(inc)
+end install_headers
+
+// The archive `name` of `all` under `tmp`, each member compiled once however many archives hold it;
+// or what clang said.
+archive(tools: Buf[(string, string)], tmp: string, inc: string, name: string, all: Buf[Member]) -> Result[string, string]
+    var objects: Buf[string] = buf()
+    var errors: Buf[string] = buf()
+    var internal: Buf[string] = buf()
+
+    for d in internal_dirs()
+        var subs: Buf[(string, Buf[string])] = buf()
+
+        subs.push(("dir", one(d)))
+        for a in command(tools, "internal", subs) do internal.push(a)
+
+    make_dir_all(s"${tmp}/obj").unwrap()
+
+    for x in all
+        val o = s"${tmp}/obj/${x.file.replace_all("/", "_")}${x.define}.o"
+
+        if !exists(o) then
+            var subs: Buf[(string, Buf[string])] = buf()
+            var define: Buf[(string, Buf[string])] = buf()
+
+            define.push(("name", one(x.define)))
+            subs.push(("extra", extra_flags()))
+            subs.push(("include", one(inc)))
+            subs.push(("internal", internal))
+            subs.push(("define", if x.define.len > 0 then command(tools, "define", define) else buf()))
+            subs.push(("source", one(x.file)))
+            subs.push(("object", one(o)))
+            tool(command(tools, "member", subs)) match
+                Some(e) -> errors.push(s"${x.file}:\n${e}")
+                None -> ()
+        objects.push(o)
+
+    if !errors.is_empty() then return Err(errors.join("\n"))
+
+    val lib = s"${tmp}/lib${name}.a"
+    var subs: Buf[(string, Buf[string])] = buf()
+
+    subs.push(("archive", one(lib)))
+    subs.push(("objects", objects))
+    tool(command(tools, "archive", subs)) match
+        Some(e) -> Err(s"${lib}: ${e}")
+        None -> Ok(lib)
+end archive
+
+// The library of the host's services (`tests/host/port/sys/host_sys.c`), compiled against the host's
+// own headers; or what the compiler said.
+host_services(tools: Buf[(string, string)], tmp: string) -> Result[string, string]
+    val lib = s"${tmp}/libyalibc_host_sys.dylib"
+    var subs: Buf[(string, Buf[string])] = buf()
+
+    subs.push(("source", one(s"${PORT}/sys/host_sys.c")))
+    subs.push(("out", one(lib)))
+    tool(command(tools, "services", subs)) match
+        Some(e) -> Err(s"${PORT}/sys/host_sys.c:\n${e}")
+        None -> Ok(lib)
+
+// Whether `a` and `b` are the same bytes.
+same(a: []const u8, b: []const u8) -> bool
+    if a.len != b.len then return false
+    for i in 0..<a.len
+        if a[i] != b[i] then return false
+    true
+
+// The bytes of `path`, or none where there is no such file.
+bytes_or_none(path: string) -> []u8 = if exists(path) then read_bytes(path).unwrap() else []
+
+// Where `got` first differs from `want`: the line's number and both lines.
+first_difference(got: []const u8, want: []const u8) -> string
+    val g = from_utf8_lossy(got).split("\n")
+    val w = from_utf8_lossy(want).split("\n")
+    var i: usize = 0
+
+    while i < g.len && i < w.len && g[i] == w[i] do i += 1
+
+    val gl = if i < g.len then g[i] else "(the end)"
+    val wl = if i < w.len then w[i] else "(the end)"
+
+    s"line ${i + 1}\n  got:  ${gl}\n  want: ${wl}"
+
+// How a program fared: it passed, it failed (why), or it was not run (why).
+enum Outcome
+    Passed
+    Failed(why: string)
+    Skipped(why: string)
+
+// What the runner made once and every program uses: the build directory, the headers, the host's
+// services, the archive of each build it makes by the build's name, whether plain `char` is signed,
+// and yalibc's root.
+struct Built
+    tools: Buf[(string, string)]
+    tmp: string
+    inc: string
+    services: string
+    libraries: Buf[(string, string)]
+    signed_char: bool
+    root: string
+
+// The program `name` of the directory `dir` run over the library `lib`: nothing where it did as the
+// files beside it say, or what differed.
+run_over(b: Built, dir: string, name: string, lib: string, serial: usize) -> Option[string]
+    val base = s"${dir}/${name}"
+    val exe = s"${b.tmp}/p${serial}"
+    var subs: Buf[(string, Buf[string])] = buf()
+    var helpers: Buf[string] = buf()
+
+    for d in [s"${b.root}/tests", s"${b.root}/${PORT}/tests"]
+        var h: Buf[(string, Buf[string])] = buf()
+
+        h.push(("dir", one(d)))
+        for a in command(b.tools, "helper", h) do helpers.push(a)
+
+    subs.push(("extra", extra_flags()))
+    subs.push(("include", one(b.inc)))
+    subs.push(("helpers", helpers))
+    subs.push(("source", one(s"${name}.c")))
+    subs.push(("archive", one(lib)))
+    subs.push(("services", one(b.services)))
+    subs.push(("exe", one(exe)))
+
+    // The program is compiled in its own directory, so its file's name is the whole of `__FILE__`.
+    val refused = tool(command(b.tools, "program", subs), s"${b.root}/${dir}")
+
+    if exists(s"${base}.nocompile") || exists(s"${base}.int32.nocompile") then
+        return if refused == None then Some("compiles, and must not") else None
+
+    refused match
+        Some(e) -> return Some(s"does not compile:\n${e}")
+        None -> ()
+
+    val merged = exists(s"${base}.merged.out")
+    var out = s"${base}.out"
+
+    if merged then out = s"${base}.merged.out"
+    else if exists(s"${base}.host.out") then out = s"${base}.host.out"
+    else if b.signed_char && exists(s"${base}.signed-char.out") then out = s"${base}.signed-char.out"
+    else if exists(s"${base}.int32.out") then out = s"${base}.int32.out"
+    val rooted = is_dir(s"${base}.files") || is_dir(s"${base}.after")
+    val root = s"${exe}.root"
+    var env: Buf[Var] = buf()
+
+    if rooted then
+        if is_dir(s"${base}.files") then copy_dir_all(s"${base}.files", root).unwrap() else make_dir_all(root).unwrap()
+        env.push(Var("YALIBC_TEST_ROOT", root))
+    if exists(s"${base}.time") then env.push(Var("YALIBC_TEST_TIME", read_text(s"${base}.time").unwrap().trim()))
+    if exists(s"${base}.ttys") then env.push(Var("YALIBC_TEST_TTYS", data_lines(s"${base}.ttys").join(",")))
+
+    val input = Stdio.FromPath(if exists(s"${base}.in") then s"${base}.in" else "/dev/null")
+    // Both streams on one file, in the order the bytes were written, where the test compares them so.
+    val program = if merged then "/bin/sh" else exe
+    val words: []const string = if merged then ["-c", "exec \"$0\" 2>&1", exe] else []
+    val r = capture(program, words, env = env.view(), stderr = !merged, timeout = TIME_LIMIT, inherit_env = false, stdin = input).unwrap()
+    val want_exit = if exists(s"${base}.exit") then read_text(s"${base}.exit").unwrap().trim() else "0"
+    val got_exit = r.status match
+        Status.Exited(c) -> s"${c}"
+        Status.Signalled(s) -> s"${128 + s} (signal ${s})"
+        Status.TimedOut -> s"none: still running after ${TIME_LIMIT / 1000} s"
+    var wrong: Option[string] = None
+
+    if !same(r.bytes, read_bytes(out).unwrap()) then wrong = Some(s"stdout, ${first_difference(r.bytes, read_bytes(out).unwrap())}")
+    else if !merged && !same(r.err_bytes.unwrap_or([]), bytes_or_none(s"${base}.err")) then
+        wrong = Some(s"stderr, ${first_difference(r.err_bytes.unwrap_or([]), bytes_or_none(s"${base}.err"))}")
+    else if got_exit != want_exit then wrong = Some(s"exit status ${got_exit}, not ${want_exit}")
+    else if rooted then
+        val left = files_beneath(root)
+        val after = if is_dir(s"${base}.after") then files_beneath(s"${base}.after") else buf()
+
+        for f in left
+            if !holds(after, f) then wrong = Some(s"left ${f} behind")
+        for f in after
+            if !holds(left, f) then wrong = Some(s"${f} is missing afterwards")
+            else if !same(read_bytes(s"${root}/${f}").unwrap(), read_bytes(s"${base}.after/${f}").unwrap()) then
+                wrong = Some(s"${f} afterwards, ${first_difference(read_bytes(s"${root}/${f}").unwrap(), read_bytes(s"${base}.after/${f}").unwrap())}")
+
+    if rooted then remove_dir_all(root).unwrap()
+    // A program that ended some other way than the test says is named so beside what it printed.
+    wrong match
+        Some(w) -> Some(if got_exit != want_exit && !w.starts_with("exit status") then s"${w}\n  exit status ${got_exit}, not ${want_exit}" else w)
+        None -> None
+end run_over
+
+// The program `name` of the directory `dir`, over each build its `.build` names.
+run_program(b: Built, dir: string, name: string, serial: usize) -> Outcome
+    val base = s"${dir}/${name}"
+    val compiles = !exists(s"${base}.nocompile") && !exists(s"${base}.int32.nocompile")
+
+    if compiles && !exists(s"${base}.out") && !exists(s"${base}.int32.out") && !exists(s"${base}.merged.out") && !exists(s"${base}.host.out") then
+        if exists(s"${base}.double32.out") then return Outcome.Skipped("for a binary32 double alone")
+        return Outcome.Failed("no expected output beside it")
+
+    var builds: Buf[string] = buf()
+
+    if exists(s"${base}.build") then builds = data_lines(s"${base}.build") else builds.push("default")
+    if builds.is_empty() then return Outcome.Failed(".build names no build")
+
+    var ran: Buf[string] = buf()
+
+    for build in builds
+        var lib = ""
+
+        for (n, l) in b.libraries
+            if n == build then lib = l
+        if lib.len == 0 then return Outcome.Failed(s".build names '${build}', no build the runner makes")
+        // Two builds of one archive are one run.
+        if holds(ran, lib) then continue
+        ran.push(lib)
+        run_over(b, dir, name, lib, serial) match
+            Some(why) -> return Outcome.Failed(if builds.len() > 1 then s"over ${build}: ${why}" else why)
+            None -> ()
+    Outcome.Passed
+end run_program
+
+// What is wrong with the files of the directory `dir` of programs, or nothing.
+refusal(dir: string) -> Option[string]
+    for f in sorted_entries(dir)
+        if f == "host-links" || f.ends_with(".c") then continue
+
+        var known = false
+
+        for s in [".files", ".after"]
+            if f.ends_with(s) && is_dir(s"${dir}/${f}") then
+                known = true
+                if !exists(s"${dir}/${f[0..<f.len - s.len]}.c") then return Some(s"${dir}/${f}: no program beside it")
+        for s in SUFFIXES
+            if !known && f.ends_with(s) then
+                known = true
+                if !exists(s"${dir}/${f[0..<f.len - s.len]}.c") then return Some(s"${dir}/${f}: no program beside it")
+        if !known then return Some(s"${dir}/${f}: a file of no kind the format knows")
+    None
+
+// The count of each reason in `reasons`, as `n reason, m reason`.
+tally(reasons: Buf[string]) -> string
+    var kinds: Buf[string] = buf()
+    var parts: Buf[string] = buf()
+
+    for r in reasons
+        if !holds(kinds, r) then kinds.push(r)
+    for k in kinds
+        var n = 0
+
+        for r in reasons
+            if r == k then n += 1
+        parts.push(s"${n} ${k}")
+    parts.join(", ")
+
+// The headers, the host's services and each build of the library, made under `tmp`; `probe` is the
+// macros the compiler predefines. `portable` is `default` where the port supplies no member in the
+// core's place.
+build(tmp: string, root: string) -> Result[Built, string]
+    val tools = settings(env_get_or("YALIBC_TEST_TOOLCHAIN", TOOLCHAIN))?
+    val asked = command(tools, "macros", buf())
+
+    if asked.is_empty() then return Err("the toolchain's settings have no 'macros'")
+
+    val probe = capture(asked[0], asked.view()[1..], stdin = Stdio.FromPath("/dev/null")).unwrap().text
+    val m = manifest()?
+    val inc = install_headers(tmp)?
+    val services = host_services(tools, tmp)?
+    val standard = members(m, false, true, probe)?
+    val portable = members(m, false, false, probe)?
+    val lib = archive(tools, tmp, inc, "yalibc", standard)?
+    var libraries: Buf[(string, string)] = buf()
+
+    libraries.push(("default", lib))
+    libraries.push(("portable", if portable.len() == standard.len() then lib else archive(tools, tmp, inc, "yalibc_portable", portable)?))
+    libraries.push(("math-small", archive(tools, tmp, inc, "yalibc_small", members(m, true, true, probe)?)?))
+    Ok(Built(tools, tmp, inc, services, libraries, undefined(probe, "__CHAR_UNSIGNED__"), root))
+
+main(args: []string)
+    if !exists("tests/README.md") || !exists("src/manifest") then
+        println("run this from yalibc's root: sysl run tests/run.sysl")
+        exit(1)
+
+    val tmp = make_temp_dir("yalibc-tests").unwrap()
+    var failed: usize = 0
+    var passed: usize = 0
+    var skipped: Buf[string] = buf()
+    var refused = false
+
+    build(tmp, current_dir().unwrap()) match
+        Err(e) ->
+            println(e)
+            refused = true
+        Ok(b) ->
+            var listed: Buf[(string, string)] = buf()
+
+            if exists(SKIP_LIST) then
+                for line in data_lines(SKIP_LIST)
+                    val sp = line.index_of(" ").unwrap_or(line.len)
+
+                    listed.push((line[0..<sp], line[sp..].trim()))
+
+            val only = words(env_get_or("YALIBC_TEST_ONLY", ""))
+            var serial: usize = 0
+            var seen: Buf[string] = buf()
+
+            for top in ["tests", s"${PORT}/tests"]
+                if !is_dir(top) then continue
+
+                for area in sorted_entries(top)
+                    val dir = s"${top}/${area}"
+
+                    if !is_dir(dir) || (top == "tests" && (area == "gen" || area == "host")) then continue
+
+                    refusal(dir) match
+                        Some(e) ->
+                            println(e)
+                            refused = true
+                            continue
+                        None -> ()
+
+                    for f in sorted_entries(dir)
+                        if !f.ends_with(".c") then continue
+
+                        val name = f[0..<f.len - 2]
+                        val id = s"${area}/${name}"
+                        var wanted = only.is_empty()
+
+                        for w in only
+                            if id.contains(w) then wanted = true
+                        if !wanted then continue
+
+                        var outcome = Outcome.Passed
+                        var is_listed = false
+
+                        seen.push(id)
+                        for (p, why) in listed
+                            if p == id then
+                                is_listed = true
+                                outcome = Outcome.Skipped(s"listed in ${SKIP_LIST}: ${why}")
+                        if !is_listed then
+                            serial += 1
+                            outcome = run_program(b, dir, name, serial)
+
+                        outcome match
+                            Outcome.Passed -> passed += 1
+                            Outcome.Failed(why) ->
+                                println(s"FAILED ${dir}/${f}: ${why}")
+                                failed += 1
+                            Outcome.Skipped(why) ->
+                                println(s"skipped ${dir}/${f}: ${why}")
+                                skipped.push(if is_listed then s"listed in ${SKIP_LIST}" else why)
+
+            if only.is_empty() then
+                for (p, _) in listed
+                    if !holds(seen, p) then
+                        println(s"${SKIP_LIST} names ${p}, no program of the suite")
+                        refused = true
+
+    if env_get("YALIBC_TEST_KEEP") != None then println(s"kept ${tmp}") else remove_dir_all(tmp).unwrap()
+
+    val detail = if skipped.is_empty() then "" else s" (${tally(skipped)})"
+
+    println(s"yalibc tests: ${passed + failed + skipped.len()} programs, ${passed} passed, ${failed} failed, ${skipped.len()} skipped${detail}")
+    flush()
+    exit(if failed > 0 || refused then 1 else 0)

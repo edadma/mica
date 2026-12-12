@@ -18,7 +18,7 @@ void *realloc(void *p, size_t n)
         errno = ENOMEM;
         return NULL;
     }
-    need = (n + 3) & ~1u;
+    need = __YALIBC_BLOCK(n);
     h = (size_t *)p - 1;
 
     __yalibc_absorb(h);
@@ -31,7 +31,7 @@ void *realloc(void *p, size_t n)
        is copied. */
     q = malloc(n);
     if (q) {
-        memcpy(q, p, (*h & ~__YALIBC_USED) - 2);
+        memcpy(q, p, (*h & ~__YALIBC_USED) - __YALIBC_HEAD);
         free(p);
     }
     return q;

@@ -1,0 +1,41 @@
+# yalibc's source manifest: what the directory layout does not already say about which files make
+# the library. A build reads the layout and this file (README.md § The manifest); tests/run.sysl does.
+#
+# The layout says:
+#   - every `.c` directly under a directory of `src/` is a member, named by its file's name;
+#   - every `.h` under `src/` is an internal header, included by its bare name;
+#   - `src/math/small/` holds the small math tier's members;
+#   - a file of a port's `src/` named as a member is (`<member>.c`, `.s` or `.S`) takes its place;
+#   - a header under `include/` holding an `@NAME@` is a template.
+#
+# Each line below is a kind and its words; a `#` starts a comment.
+
+# A source built a second time, as another member, with a macro defined as 1.
+twice src/stdio/__format.c __yalibc_wformat.c __YALIBC_WIDE_BUILD
+twice src/stdio/__yalibc_scan.c __yalibc_wscan.c __YALIBC_WIDE_BUILD
+twice src/stdio/__yalibc_scan_float.c __yalibc_wscan_float.c __YALIBC_WIDE_BUILD
+twice src/time/strftime.c wcsftime.c __YALIBC_WIDE_BUILD
+
+# A directory built only by a compiler that does not define the macro.
+unless __STDC_NO_COMPLEX__ src/complex
+unless __STDC_NO_ATOMICS__ src/stdatomic
+
+# The tiers of math.h's double transcendental functions: `math = exact` builds the members of
+# `src/math/` and leaves the tier directory out; `math = small` builds the tier directory's members,
+# each in place of `src/math/`'s of the same name, and leaves out the members named `exact`, which
+# only the exact functions reach.
+tier small src/math/small
+exact __yalibc_mul_dd.c __yalibc_div_dd.c __yalibc_scaled.c __yalibc_expk.c __yalibc_logk.c
+exact __yalibc_log_dd.c __yalibc_rem_pio2.c __yalibc_sin_k.c __yalibc_cos_k.c __yalibc_atan_k.c
+exact __yalibc_asin_k.c __yalibc_sqrt_dd.c __yalibc_ehalf.c __yalibc_log_root.c __yalibc_erf_small.c
+exact __yalibc_erfc_core.c __yalibc_rgam.c __yalibc_gamma_small.c __yalibc_lgamma_big.c
+exact __yalibc_sinpi.c __yalibc_lgamma_neg.c
+
+# The members built only where `double` is IEEE binary64, beside every member of either tier: a
+# `double` function of math.h or a core only they reach. Where `double` is binary32 a port leaves
+# them out and gives each function's name to the float one.
+binary64 __yalibc_unpack.c __yalibc_pack.c strtod.c wcstod.c __yalibc_integral.c __yalibc_remainder.c
+binary64 __yalibc_fma.c __yalibc_fpclassify.c __yalibc_signbit.c fabs.c floor.c ceil.c trunc.c round.c
+binary64 lround.c llround.c rint.c lrint.c llrint.c fmod.c remainder.c remquo.c sqrt.c frexp.c
+binary64 scalbln.c scalbn.c ilogb.c logb.c modf.c copysign.c nan.c nextafter.c fdim.c fmax.c fmin.c
+binary64 fma.c nexttowardf.c __yalibc_poly.c __yalibc_scale2.c __yalibc_tiny.c cbrt.c

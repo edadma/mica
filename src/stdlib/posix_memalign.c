@@ -34,7 +34,7 @@ int posix_memalign(void **memptr, size_t alignment, size_t size)
                 h = a;
                 p += gap;
             }
-            __yalibc_take(h, (size + 3) & ~1u);
+            __yalibc_take(h, __YALIBC_BLOCK(size));
         }
     }
     if (!p) {

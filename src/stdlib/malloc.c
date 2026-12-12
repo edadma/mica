@@ -31,20 +31,24 @@ void __yalibc_take(size_t *h, size_t need)
 }
 
 /* The break moved up by incr bytes, all of it or none. _sbrk takes an int, so a move past 0x7FFF
-   is two, the first undone when the second is refused. */
+   is several, those made undone when one is refused. */
 static int grow(size_t incr)
 {
-    if (incr > 0x7FFF) {
-        if (_sbrk(0x7FFF) == (void *)-1)
-            return 0;
-        incr -= 0x7FFF;
-        if (_sbrk((int)incr) == (void *)-1) {
-            _sbrk(-0x7FFF);
+    size_t done = 0, step;
+
+    while (done < incr) {
+        step = incr - done > 0x7FFF ? 0x7FFF : incr - done;
+        if (_sbrk((int)step) == (void *)-1) {
+            while (done) {
+                step = done > 0x7FFF ? 0x7FFF : done;
+                _sbrk(-(int)step);
+                done -= step;
+            }
             return 0;
         }
-        return 1;
+        done += step;
     }
-    return _sbrk((int)incr) != (void *)-1;
+    return 1;
 }
 
 void *malloc(size_t n)
@@ -55,15 +59,16 @@ void *malloc(size_t n)
         errno = ENOMEM;
         return NULL;
     }
-    need = (n + 3) & ~1u;
+    need = __YALIBC_BLOCK(n);
 
     if (!__yalibc_heap_end) {
         char *b = _sbrk(0);
+        size_t gap = (0 - (size_t)b) & (__YALIBC_HEAD - 1);
 
-        if ((size_t)b & 1) {
-            if (_sbrk(1) == (void *)-1)
+        if (gap) {
+            if (_sbrk((int)gap) == (void *)-1)
                 return NULL;
-            b++;
+            b += gap;
         }
         heap_start = __yalibc_heap_end = (size_t *)b;
     }

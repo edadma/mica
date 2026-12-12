@@ -234,12 +234,13 @@ int __YALIBC_FORMAT(__YALIBC_SINK *s, const __YALIBC_CHAR *f, va_list ap)
             else {
                 if (l)
                     lv = va_arg(args, unsigned long);
-                else {
 #if __SIZEOF_INT__ != __SIZEOF_POINTER__
-                    w = i == 6 ? (unsigned)ptr_arg() : arg();
-#else
-                    w = arg();
+                /* A pointer wider than an int is printed whole: unsigned long holds it. */
+                else if (i == 6)
+                    lv = (unsigned long)ptr_arg();
 #endif
+                else {
+                    w = arg();
 #if __SIZEOF_INT__ != __SIZEOF_SHORT__
                     if (h && i < 6)
                         w = i < 2 ? (unsigned)(short)w : (unsigned short)w;
@@ -254,7 +255,7 @@ int __YALIBC_FORMAT(__YALIBC_SINK *s, const __YALIBC_CHAR *f, va_list ap)
             if (i == 6) {
                 prefix = "0x";
                 pre = 2;
-                prec = 4;
+                prec = 2 * __SIZEOF_POINTER__;
             } else {
                 if (i < 2) {
                     /* No sign, then +, space, and + again for both. */

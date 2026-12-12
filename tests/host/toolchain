@@ -1,0 +1,31 @@
+# The toolchain tests/run.sysl builds and links with: every word that is the compiler's, the archiver's
+# or the linker's is here and nowhere in the runner. Each line is `name=command`; the runner writes a
+# `{name}` in — a word that is `{name}` alone becomes as many words as the runner has for it — and runs
+# the words. Another toolchain is another file of these lines, named by YALIBC_TEST_TOOLCHAIN.
+#
+# clang, for the host it runs on: yalibc's headers alone (-nostdinc), no code of the compiler's own in
+# place of a call (-fno-builtin), no product and sum fused where the source rounds twice
+# (-ffp-contract=off).
+
+# Prints the macros the compiler predefines, as `#define NAME value` lines: the runner reads
+# __CHAR_UNSIGNED__ and the manifest's `unless` macros there.
+macros=clang -dM -E -x c /dev/null
+
+# One member of the library, {source}, to the object {object}: {include} is the installed headers,
+# {internal} every directory of internal headers as `internal` spells one, {define} the member's macro
+# as `define` spells it (no words for a member with none), {extra} YALIBC_TEST_CFLAGS's words.
+member=clang -std=c17 -nostdinc -fno-builtin -ffp-contract=off -O1 -Wall -Werror {extra} -isystem {include} {internal} {define} -c {source} -o {object}
+internal=-I {dir}
+define=-D{name}=1
+
+# The objects {objects} to the archive {archive}.
+archive=ar rcs {archive} {objects}
+
+# A program, {source}, compiled and linked to the executable {exe} with the library {archive} and the
+# host's services {services}; {helpers} is each directory of the tests' helper headers as `helper`
+# spells one. The program starts at the host port's entry, not at the host C library's.
+program=clang -std=c17 -nostdinc -fno-builtin -ffp-contract=off -O1 {extra} -isystem {include} {helpers} {source} {archive} {services} -Wl,-e,___yalibc_host_start -o {exe}
+helper=-I {dir}
+
+# The host's services, {source}, compiled against the host's own headers to the dynamic library {out}.
+services=clang -std=c17 -Wall -Werror -O1 -dynamiclib -install_name {out} {source} -o {out}
