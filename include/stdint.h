@@ -13,7 +13,10 @@ typedef signed char int8_t;
 typedef unsigned char uint8_t;
 typedef @INT16_TYPE@ int16_t;
 typedef @UINT16_TYPE@ uint16_t;
+#ifndef __YALIBC_INTPTR_T
+#define __YALIBC_INTPTR_T
 typedef @INTPTR_TYPE@ intptr_t;
+#endif
 typedef @UINTPTR_TYPE@ uintptr_t;
 typedef @INT32_TYPE@ int32_t;
 typedef @UINT32_TYPE@ uint32_t;

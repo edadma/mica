@@ -40,6 +40,12 @@ typedef unsigned int uid_t;
 typedef unsigned int gid_t;
 #endif
 
+/* A signed integer that holds a pointer, as stdint.h has it. */
+#ifndef __YALIBC_INTPTR_T
+#define __YALIBC_INTPTR_T
+typedef @INTPTR_TYPE@ intptr_t;
+#endif
+
 #define NULL ((void *)0)
 
 /* The version of POSIX.1 and of its Shell and Utilities volume this library follows. It does not

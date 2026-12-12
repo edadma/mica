@@ -5,7 +5,9 @@ files, temporary files and the `printf` and `scanf` families with exact floating
 the transcendental ones, each within 1 ulp, the float forms in float arithmetic of their own), `setjmp.h`, `assert.h`, `signal.h`, `locale.h` (the "C" locale), `time.h` (UTC, with a 64-bit `time_t`), `wchar.h` (its wide input and output and the wprintf and wscanf families among it) and `wctype.h` (UTF-8 multibyte characters of the Basic Multilingual Plane, ASCII classified), C11's `uchar.h` (UTF-16 and UTF-32 over the same UTF-8) and the freestanding headers, C11's `stdalign.h` and `stdnoreturn.h` among them, C11's `threads.h` (one thread: a second cannot be started, and the mutexes, condition variables, `call_once` and thread-specific storage serve the one there is),
 with POSIX.1-2024's functions that need no system — `strings.h`, `endian.h`, `arpa/inet.h` with the
 OS-free parts of `netinet/in.h` and `sys/socket.h`, `libgen.h`, `search.h`, `fnmatch.h`, `regex.h`
-(basic and extended regular expressions), `unistd.h`'s `getopt`, and the additions to `string.h`, `stdlib.h` (the environment, `drand48`, `posix_memalign`),
+(basic and extended regular expressions), `unistd.h`'s `getopt` and its configuration (`sysconf`,
+`pathconf`, `fpathconf`, `confstr`; § Configuration), the types and constants of `sys/types.h`,
+`sys/un.h`, `netinet/tcp.h`, `cpio.h` and `tar.h`, and the additions to `string.h`, `stdlib.h` (the environment, `drand48`, `posix_memalign`),
 `stdio.h` (`getline`, `asprintf`, memory streams) and `time.h` (`gmtime_r`, `strptime`, `timegm`) —
 and the POSIX functions over a port's system stubs: `unistd.h`'s `read`, `write`, `close`, `lseek`,
 `isatty`, `unlink`, `_exit` and `sleep`, `fcntl.h`'s `open` and `creat`, `stdio.h`'s `fileno` and
@@ -21,7 +23,7 @@ in the Bitty8 repository.
 | Directory | What is in it |
 | --- | --- |
 | `include/` | the public headers, portable templates: a `@NAME@` is written in by the port's sysroot builder — `int`'s width, the types of `size_t`, `intptr_t`, `int16_t` and `int32_t`, the limits, constants and printf and scanf length modifiers that go with them, `BUFSIZ`, `FOPEN_MAX`, `FILENAME_MAX`, and `@CONFIG_HEADER@`, the port's configuration header |
-| `include/sys/`, `include/netinet/`, `include/arpa/` | POSIX's `sys/socket.h`, `netinet/in.h` and `arpa/inet.h`, the parts that need no system, and `sys/stat.h`, a file's status |
+| `include/sys/`, `include/netinet/`, `include/arpa/` | POSIX's `sys/socket.h`, `netinet/in.h` and `arpa/inet.h`, the parts that need no system, `sys/stat.h`, a file's status, and the types and constants of `sys/types.h`, `sys/un.h` and `netinet/tcp.h`; `cpio.h` and `tar.h` are in `include/` |
 | `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s), `src/threads/` | each header's functions, one to a file, with the internals only that header uses |
 | `src/complex/` | `complex.h`'s functions, each × `f` and `l`, for a compiler with complex types (§ complex.h): not built where the compiler defines `__STDC_NO_COMPLEX__`, as Bitty8's b8cc does |
 | `src/internal/` | what several headers share: `__fp.h`, `__stdio.h`, `__yalibc_pack.c`, `__yalibc_unpack.c`, `__yalibc_fpwork.c` |
@@ -95,6 +97,24 @@ Bitty8 does not build it: b8cc has no complex types and defines `__STDC_NO_COMPL
 implementation leave the header out (C11 §6.10.8.3), so neither the header nor `src/complex/`'s
 members are in Bitty8's sysroot or `libc.b8a`. Its tests run on the host (`tests/complex/`, through
 `tests/host/run.sysl`).
+
+## Configuration
+
+`unistd.h` claims POSIX.1-2024 (`_POSIX_VERSION` and `_POSIX2_VERSION` 202405L) and not the XSI
+option: XSI's least `PATH_MAX` is 1024 and yalibc's is 256, so `_XOPEN_VERSION` and the `_XOPEN_`
+options are left out and `sysconf` answers -1 for them. Each option POSIX makes mandatory is 202405L
+(or greater than zero where its page asks only that); an optional one is 202405L where its functions
+work here — `_POSIX_ADVISORY_INFO`, `_POSIX_CPUTIME`, `_POSIX_FSYNC` and `_POSIX_SYNCHRONIZED_IO`
+among them — and `_POSIX_ASYNC_IO` is 1; one whose functions can only fail here is 0, supported for
+compilation, and `sysconf` answers -1 for it. `limits.h` holds the minimum-or-more values a small
+system has: `PATH_MAX` 256, `NAME_MAX` 255, `NGROUPS_MAX` 8 (`sysconf`'s `_SC_STREAM_MAX` is `FOPEN_MAX`); there is no
+`PTHREAD_THREADS_MAX` or `TIMER_MAX` (indeterminate) and `sysconf` answers -1 for them. `sysconf`
+answers `_SC_CLK_TCK` 100, `_SC_PAGESIZE` 256 and `_SC_NSIG` 40, and -1 with `EINVAL` for a name of no
+variable. `pathconf` and `fpathconf` answer the same values for every file (`__yalibc_pathconf`'s
+table), after `stat` or `fstat` finds it; `confstr`'s `_CS_PATH` is `/bin:/usr/bin`, the threads flags, the
+environment and the width-restricted environments are empty strings, and a programming environment's
+flags have no value (none is supported, `int` being narrower than ILP32's): 0, `errno` unchanged. The types of `sys/types.h` are re-homed under `__YALIBC_<TYPE>` guards in every header that
+must declare one too (`intptr_t` among them, in `stdint.h` and `unistd.h`).
 
 ## Porting
 
