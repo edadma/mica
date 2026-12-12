@@ -14,6 +14,7 @@ float lgammaf(float x)
     struct __yalibc_ff g, l, m;
     float a = x < 0.0f ? -x : x, t, h, e;
 
+    signgam = 1;
     if (x != x)
         return x + x;
     if (a == HUGE_VALF)
@@ -21,6 +22,12 @@ float lgammaf(float x)
     if (x <= 0.0f && __yalibc_kindf(x)) {
         errno = ERANGE;
         return HUGE_VALF;
+    }
+    if (x < 0.0f) {
+        /* signgam is Γ's sign (as lgamma's): negative where the integer below x is odd. */
+        t = floorf(x);
+        if (t * 0.5f != floorf(t * 0.5f))
+            signgam = -1;
     }
     if (a < 0x1p-30f) {
         l = __yalibc_logf_k(a, 0.0f);

@@ -83,6 +83,31 @@ struct __yalibc_dd __yalibc_atan_big(double a);
 /* asin(s) - s for s^2 = z <= 1/4 (__yalibc_asin_k.c). */
 double __yalibc_asin_k(double s, double z);
 
+/* The Bessel functions of orders 0 and 1 at a finite x > 0 as pairs, r[0] and r[1]: J0 and J1, or
+   with `second` Y0 and Y1 (__yalibc_bessel.c); and one step of their recurrence, k · inv · b - a for
+   inv = 2/x, which is the function of order k + 1 from those of orders k (b) and k - 1 (a), or of
+   order k - 1 from k and k + 1 (__yalibc_bessel_step.c). */
+void __yalibc_bessel(double x, int second, struct __yalibc_dd *r);
+struct __yalibc_dd __yalibc_bessel_step(struct __yalibc_dd inv, double k, struct __yalibc_dd b, struct __yalibc_dd a);
+
+/* The Bessel functions in the type's own arithmetic (README.md § Bessel functions): the float ones,
+   j0f … ynf over __yalibc_besself, and — the same sources compiled with __YALIBC_BESSEL_DOUBLE — the
+   small tier's double ones, j0 … yn over __yalibc_small_bessel. __YALIBC_BN names a function of the
+   type, the library's or one of the family. */
+#ifdef __YALIBC_BESSEL_DOUBLE
+#define __YALIBC_BT double
+#define __YALIBC_BN(name) name
+#define __YALIBC_BK __yalibc_small_bessel
+#define __YALIBC_BV(d, f) d
+#else
+#define __YALIBC_BT float
+#define __YALIBC_BN(name) name##f
+#define __YALIBC_BK __yalibc_besself
+#define __YALIBC_BV(d, f) f
+#endif
+/* J0 and J1, or with `second` Y0 and Y1, at a finite x > 0 (__yalibc_besself.c). */
+void __YALIBC_BK(__YALIBC_BT x, int second, __YALIBC_BT *r);
+
 /* sqrt(v) as a pair, v >= 0 (__yalibc_sqrt_dd.c). */
 struct __yalibc_dd __yalibc_sqrt_dd(double v);
 
