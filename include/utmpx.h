@@ -21,8 +21,8 @@ typedef long suseconds_t;
 #endif
 
 /* A time in seconds and microseconds, as sys/time.h has it. */
-#ifndef __YALIBC_TIMEVAL
-#define __YALIBC_TIMEVAL
+#ifndef __YALIBC_STRUCT_TIMEVAL
+#define __YALIBC_STRUCT_TIMEVAL
 struct timeval {
     time_t tv_sec;
     suseconds_t tv_usec;
