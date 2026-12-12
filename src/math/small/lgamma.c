@@ -5,8 +5,7 @@
    Stirling's series as a pair (__yalibc_small_lgamma_big), past 2^1000 scaled down and back once,
    overflowing with ERANGE; at or below -8, log π - log |x sin π x| - log Γ(-x). Near the zeros below -2
    the error is small absolutely, not relatively. Below 2^-54 in magnitude it is -log |x|. lgamma 1 and
-   2 are +0, ±∞ +∞, and a non-positive integer +∞ with ERANGE (a pole) (docs/libc.md § The small math
-   tier). */
+   2 are +0, ±∞ +∞, and a non-positive integer +∞ with ERANGE (a pole). */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

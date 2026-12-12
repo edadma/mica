@@ -5,7 +5,7 @@
    -3, π/(|x| |sin(π x)| Γ(-x)), Γ(-x) = (1 + e) 2^n found the first way with 1 + e kept as a pair, and
    Γ's sign that of sin(π x); below -190 the result is ±0 with ERANGE. Below 2^-54 in magnitude it is
    1/x. Γ(±0) is ±∞ with ERANGE (a pole); a negative integer and -∞ are a NaN with EDOM; +∞ is +∞;
-   overflow and underflow set ERANGE (docs/libc.md § The small math tier). */
+   overflow and underflow set ERANGE. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

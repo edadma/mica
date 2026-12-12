@@ -1,6 +1,6 @@
 /* __yalibc_cos_k: cos(rh + rl) as a pair for |rh| <= π/4: 1 - rh^2/2 + rh^4 C(rh^2) - rh rl, C a minimax
    polynomial of degree 5 in rh^2 (error under 2^-64). rh^2/2 is split so its top part is exact and
-   1 - that part's rounding error is recovered exactly (docs/libc.md § Transcendental functions). */
+   1 - that part's rounding error is recovered exactly. */
 #include "__math.h"
 
 static const double SC[6] = {

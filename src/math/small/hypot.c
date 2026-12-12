@@ -2,7 +2,7 @@
    a the larger magnitude and b the smaller, both are scaled by the power of two that brings a into
    [1, 2), a^2 + b^2 is summed in doubles and its square root scaled back and rounded once. When b is
    below a by more than 2^60 the answer is a + b. hypot(±∞, y) is +∞ even for a NaN y, hypot(x, ±0) is
-   |x|; overflow sets ERANGE (docs/libc.md § The small math tier). */
+   |x|; overflow sets ERANGE. */
 #include <math.h>
 #include "__math.h"
 

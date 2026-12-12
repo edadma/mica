@@ -3,7 +3,7 @@
    2^-900), and π - θ for a negative x,
    π's low part added with θ. The special cases are Annex F's, as the exact tier's: a zero y is
    ±0 or ±π by the sign of x, a zero x ±π/2, the infinities' angles their limits; atan2 of two zeros
-   is no error; a tiny result is ERANGE (docs/libc.md § The small math tier). */
+   is no error; a tiny result is ERANGE. */
 #include <math.h>
 #include "__math.h"
 

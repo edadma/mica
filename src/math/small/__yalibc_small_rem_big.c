@@ -9,7 +9,7 @@
    bytes from the first nonzero one hold 89 good bits at least. Their product with π/2 to 2^-88, 12
    bytes too, is r; its first 12 bytes from the first nonzero one, two 48-bit integers each exactly a
    double, summed by a fast two-sum, are r[0] + r[1] to some 2^-86 of r, r[0] rounded; |r| is at most
-   π/4. q mod 4 is answered (docs/libc.md § The small math tier). */
+   π/4. q mod 4 is answered. */
 #include "__math.h"
 
 #define N 25

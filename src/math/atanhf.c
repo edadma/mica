@@ -1,7 +1,6 @@
 /* atanhf (C99 §7.12.5.3, F.9.2.3): sign · log((1 + |x|)/(1 - |x|))/2, numerator and denominator exact
    pairs, the quotient a pair (__yalibc_div_ff) and its logarithm __yalibc_logf_k's. ±0 and a tiny x are
-   themselves, a subnormal one with ERANGE; ±1 is ±∞ with ERANGE (a pole); |x| > 1 is a NaN with EDOM
-   (docs/libc.md § The float forms). */
+   themselves, a subnormal one with ERANGE; ±1 is ±∞ with ERANGE (a pole); |x| > 1 is a NaN with EDOM. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

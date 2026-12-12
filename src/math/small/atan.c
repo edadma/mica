@@ -1,5 +1,5 @@
 /* atan, small tier (C99 §7.12.4.3, F.9.1.3): __yalibc_small_atan of |x|, the sign restored. ±0 is ±0, a tiny
-   x itself, ±∞ ±π/2 (docs/libc.md § The small math tier). */
+   x itself, ±∞ ±π/2. */
 #include <math.h>
 #include "__math.h"
 

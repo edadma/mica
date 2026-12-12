@@ -1,7 +1,6 @@
 /* exp2f: 2^x (C99 §7.12.6.2, F.9.3.2) as e^(x · log 2) by __yalibc_expf_k, the product a pair: x split
    into its top 12 bits and the rest, log 2 into 12 bits and a float. An integer x gives 2^x exactly,
-   a subnormal one without ERANGE. 2^±0 is 1, 2^-∞ +0 and 2^+∞ +∞; overflow and underflow set ERANGE
-   (docs/libc.md § The float forms). */
+   a subnormal one without ERANGE. 2^±0 is 1, 2^-∞ +0 and 2^+∞ +∞; overflow and underflow set ERANGE. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

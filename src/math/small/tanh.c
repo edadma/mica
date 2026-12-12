@@ -1,6 +1,6 @@
 /* tanh, small tier (C99 §7.12.5.6, F.9.2.6): for |x| < 0.55, x + x^3 T(x^2), T a minimax polynomial of
    degree 10 fitted for this library (relative error 2^-60.4); to 22, E/(E + 2) with E = e^2|x| - 1 by
-   expm1; beyond, ±1. ±0 and a tiny x are themselves, ±∞ ±1 (docs/libc.md § The small math tier). */
+   expm1; beyond, ±1. ±0 and a tiny x are themselves, ±∞ ±1. */
 #include <math.h>
 #include "__math.h"
 

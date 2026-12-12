@@ -1,6 +1,5 @@
 /* log2f: the base-2 logarithm (C99 §7.12.6.10, F.9.3.10): the pair of __yalibc_logf_k times 1/log 2 as a
-   pair, the leading product exact, so log2 of a power of two is exact. Special values as logf's
-   (docs/libc.md § The float forms). */
+   pair, the leading product exact, so log2 of a power of two is exact. Special values as logf's. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

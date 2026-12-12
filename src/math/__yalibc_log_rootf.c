@@ -1,7 +1,7 @@
 /* __yalibc_log_rootf: log(a + sqrt(a^2 + one)) rounded once, one ±1, a >= 2^-12 (and a >= 1 for -1): a^2
    an exact pair, one added exactly, its square root a pair (__yalibc_sqrt_ff), a added exactly and the
    logarithm of the pair taken by __yalibc_logf_k, so near 0 and near 1 the small part is kept whole;
-   past 2^12, log a + log 2 as pairs (docs/libc.md § The float forms). */
+   past 2^12, log a + log 2 as pairs. */
 #include "__math.h"
 
 #define LN2_HI 0x1.62e43p-1f

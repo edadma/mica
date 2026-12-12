@@ -1,7 +1,6 @@
 /* erf, small tier (C99 §7.12.8.1, F.9.5.1): below 0.75, x + x E(x^2), E a minimax polynomial of degree
    10 fitted for this library (relative error 2^-56.1), x scaled up first when it is below 2^-1000 so a
-   subnormal result rounds once; to 6, 1 - erfc by __yalibc_small_erfc_k; beyond, ±1. ±0 is ±0, ±∞ ±1
-   (docs/libc.md § The small math tier). */
+   subnormal result rounds once; to 6, 1 - erfc by __yalibc_small_erfc_k; beyond, ±1. ±0 is ±0, ±∞ ±1. */
 #include <math.h>
 #include "__math.h"
 

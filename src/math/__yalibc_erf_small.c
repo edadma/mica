@@ -1,4 +1,4 @@
-/* __yalibc_erf_small: erf(a) as a pair for 0 <= a < 0.5 (docs/libc.md § Transcendental functions):
+/* __yalibc_erf_small: erf(a) as a pair for 0 <= a < 0.5:
    (2/√π) a with 2/√π as a pair and the product exact (__yalibc_mul_dd), plus a^3 P(a^2), P a minimax
    polynomial of degree 8 (error under 2^-64 relative). */
 #include "__math.h"

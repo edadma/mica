@@ -1,8 +1,7 @@
 /* __yalibc_gammaf_small: Γ(x) as a signed pair for -8 < x < 8, x not an integer <= 0. With n the integer
    nearest x and t = x - n, |t| <= 1/2 (exact), Γ(x) = (t + 1)(t + 2)...(t + n - 1) / (1/Γ(1 + t)) for
    n >= 1, and 1 / ((1/Γ(1 + t)) x (x + 1)...(t)) for n <= 0: every factor x + j is exact, the products
-   are pairs, 1/Γ(1 + t) comes from __yalibc_rgamf and the quotient from __yalibc_div_ff (docs/libc.md § The
-   float forms). */
+   are pairs, 1/Γ(1 + t) comes from __yalibc_rgamf and the quotient from __yalibc_div_ff. */
 #include "__math.h"
 
 struct __yalibc_ff __yalibc_gammaf_small(float x)

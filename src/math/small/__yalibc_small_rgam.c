@@ -3,7 +3,7 @@
    |t| <= 1/2 — 1/Γ is entire, so a polynomial serves: for 1 + t, w = γ + t P(t), γ (Euler's constant) a pair and P a
    minimax polynomial of degree 15 (relative error 2^-54.4 of 1/Γ(1 + t) - 1); for 2 + t, w = V(t) of
    degree 16 (2^-56.2 of 1/Γ(2 + t) - 1), fitted apart so lgamma near 2 needs no difference of the two;
-   all fitted for this library (docs/libc.md § The small math tier). */
+   all fitted for this library. */
 #include "__math.h"
 
 #define G_HI 0x1.2788cfc6fb619p-1

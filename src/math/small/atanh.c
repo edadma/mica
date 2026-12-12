@@ -1,7 +1,6 @@
 /* atanh, small tier (C99 §7.12.5.3, F.9.2.3): with a = |x|, log1p(2a/(1 - a))/2, below 1/2 written
    log1p(2a + 2a^2/(1 - a))/2 so the small part is rounded apart from 2a. ±0 and a tiny x are
-   themselves; ±1 is ±∞ with ERANGE (a pole) and |x| > 1 a NaN with EDOM (docs/libc.md § The small math
-   tier). */
+   themselves; ±1 is ±∞ with ERANGE (a pole) and |x| > 1 a NaN with EDOM. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

@@ -1,5 +1,5 @@
-/* __yalibc_logf_k: log(h + l) as a pair to some 2^-36 of it, the float functions' logarithm (docs/libc.md
-   § The float forms). Tang's method: h = z · 2^m with z in [0.75, 1.5), c = C/128 an 8-bit reciprocal of
+/* __yalibc_logf_k: log(h + l) as a pair to some 2^-36 of it, the float functions' logarithm.
+Tang's method: h = z · 2^m with z in [0.75, 1.5), c = C/128 an 8-bit reciprocal of
    the nearest point w/32 to z (25 entries, c = 1 near 1), and u = z c - 1, |u| <= 0.0229, found exactly
    as the 32-bit integer z's significand times C and split into a float and the float of what is left;
    l enters as l c 2^-m, summed into u exactly (ignored past 2^126, where it is far below the result's

@@ -1,5 +1,5 @@
 /* __yalibc_tinyf: x as the result of a function that is x + O(x^2) near 0, with ERANGE when x is
-   subnormal, the result then never exact (docs/libc.md § Range errors). */
+   subnormal, the result then never exact. */
 #include <errno.h>
 #include "__math.h"
 

@@ -1,6 +1,5 @@
 /* __yalibc_scale2: y · 2^n by adding n to y's exponent field, for a normal y (or 0) whose result is
-   normal — the exact scalings inside the transcendental functions, without scalbn's rounding
-   (docs/libc.md § Transcendental functions). */
+   normal — the exact scalings inside the transcendental functions, without scalbn's rounding. */
 #include "__math.h"
 
 double __yalibc_scale2(double y, int n)

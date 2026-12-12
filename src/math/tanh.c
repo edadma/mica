@@ -1,7 +1,7 @@
 /* tanh (C99 §7.12.5.6, F.9.2.6): for |x| < 0.55, x + x^3 T(x^2), T a minimax polynomial of degree 10
    (error under 2^-60 relative); to 22, 1 - 2/(e^2|x| + 1) with e^2|x| a pair from __yalibc_expk and the
    quotient a pair (__yalibc_div_dd), summed with 1 exactly before the one rounding; beyond, ±1. ±0 and a
-   tiny x are themselves, ±∞ ±1 (docs/libc.md § Transcendental functions). */
+   tiny x are themselves, ±∞ ±1. */
 #include <math.h>
 #include "__math.h"
 

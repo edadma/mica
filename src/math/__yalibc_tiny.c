@@ -1,6 +1,6 @@
 /* __yalibc_tiny: x, with ERANGE when it is subnormal — the answer of a function whose value near zero
    is x less something far below x's last bit (sin, tan, asin, atan, sinh, tanh, asinh, atanh,
-   expm1, log1p), which is tiny and inexact there (docs/libc.md § Range errors). */
+   expm1, log1p), which is tiny and inexact there. */
 #include <errno.h>
 #include "__math.h"
 

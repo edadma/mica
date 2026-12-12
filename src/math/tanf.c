@@ -3,7 +3,7 @@
    with s summed exactly and |s| <= π/8, and tan r = (±1 + t)/(1 ∓ t) with t = tan s, so the sine
    kernel's correction stays a few hundredths of its value. For an odd q the quotient is turned over
    and negated. The quotient is rounded once. ±0 is ±0, a tiny x itself (a subnormal one with ERANGE);
-   ±∞ is a NaN with EDOM (docs/libc.md § The float forms). */
+   ±∞ is a NaN with EDOM. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

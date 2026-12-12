@@ -2,8 +2,7 @@
    so cbrt |x| = 2^q · cbrt(f · 2^r). A minimax polynomial of degree 5 gives cbrt f to 2^-19 and a
    constant cbrt 2^r scales it; that estimate t is cut to 17 bits, so t^3 is exact, and one step of
    the binomial series finishes: cbrt(w) = t (1 + d)^(1/3), d = (w - t^3)/t^3 below 2^-15, to the d^3
-   term (the next is under 2^-64). ±0, ±∞ and a NaN are themselves (docs/libc.md § Transcendental
-   functions). */
+   term (the next is under 2^-64). ±0, ±∞ and a NaN are themselves. */
 #include <math.h>
 #include "__math.h"
 

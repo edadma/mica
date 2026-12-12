@@ -1,5 +1,5 @@
-/* __yalibc_atan_k: atan(t) as a pair for t = th + tl in [0, 1] within 1/32 of c = j/16 (docs/libc.md
-   § Transcendental functions): atan t = atan c + atan u, u = (t - c)/(1 + t c) formed as a pair
+/* __yalibc_atan_k: atan(t) as a pair for t = th + tl in [0, 1] within 1/32 of c = j/16:
+atan t = atan c + atan u, u = (t - c)/(1 + t c) formed as a pair
    (t - c exact, t c exact by splitting t, the quotient by __yalibc_div_dd), |u| <= 1/32, and
    atan u = u + u^3 A(u^2), A a minimax polynomial of degree 3 (error under 2^-62 relative). The
    table holds atan(j/16) as pairs. __yalibc_atan_big, for t = 1/a past 1, shares them. */

@@ -1,6 +1,6 @@
 /* acos, small tier (C99 §7.12.4.1, F.9.1.1): for |x| <= 1/2, π/2 - x - __yalibc_small_asin_k; beyond, from
    s = sqrt((1 - |x|)/2) as f + c (asin.c), 2 asin s for x > 0 and π - 2 asin s for x < 0, π - 2f exact.
-   acos 1 is +0; |x| > 1 is a NaN with EDOM (docs/libc.md § The small math tier). */
+   acos 1 is +0; |x| > 1 is a NaN with EDOM. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

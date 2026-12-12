@@ -1,6 +1,6 @@
 /* log2: the base-2 logarithm (C99 §7.12.6.10, F.9.3.10): m + log z / log 2 for x = z · 2^m, log z by
    __yalibc_logk and the product with 1/log 2 carried as a pair, so log2 of a power of two is exact. The
-   special values and errors are log's (docs/libc.md § Transcendental functions). */
+   special values and errors are log's. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

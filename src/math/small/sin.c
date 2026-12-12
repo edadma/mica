@@ -1,6 +1,6 @@
 /* sin, small tier (C99 §7.12.4.6, F.9.1.6): x reduced by __yalibc_small_rem_pio2 to r in [-π/4, π/4] and
    the quadrant q, then ±sin r or ±cos r by the kernels. ±0 is ±0, a tiny x itself; ±∞ is a NaN with
-   EDOM (docs/libc.md § The small math tier). */
+   EDOM. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

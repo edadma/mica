@@ -3,7 +3,7 @@
    a^2 + b^2 is then formed as a pair from exact products, its square root r corrected once by the
    remainder, and the sum scaled back and rounded once — exact when the remainder is 0. When b is
    below a by more than 2^60 the answer is a + b. hypot(±∞, y) is +∞ even for a NaN y, hypot(x, ±0)
-   is |x|; overflow sets ERANGE (docs/libc.md § Transcendental functions). */
+   is |x|; overflow sets ERANGE. */
 #include <math.h>
 #include "__math.h"
 

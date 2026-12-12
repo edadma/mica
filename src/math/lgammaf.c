@@ -4,7 +4,7 @@
    __yalibc_gammaf_small's pair; from 8, __yalibc_lgammaf_big; past 2^40, x (log x - 1) scaled once,
    overflowing with ERANGE; at or below -8, __yalibc_lgammaf_neg. Near the zeros below -2 the error is small
    absolutely, not relatively. Below 2^-30 in magnitude it is -log |x|. lgamma 1 and 2 are +0, ±∞ +∞,
-   and a non-positive integer +∞ with ERANGE (a pole) (docs/libc.md § The float forms). */
+   and a non-positive integer +∞ with ERANGE (a pole). */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

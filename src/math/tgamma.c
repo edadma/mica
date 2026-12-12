@@ -2,8 +2,7 @@
    171.7, e^log Γ(x) with log Γ a pair from __yalibc_lgamma_big and __yalibc_expk; below -8, the same through
    __yalibc_lgamma_neg, with Γ's sign, that of sin(π x); below -190 the result is ±0 with ERANGE. Below
    2^-54 in magnitude it is 1/x. Γ(±0) is ±∞ with ERANGE (a pole); a negative integer and -∞ are a NaN
-   with EDOM; +∞ is +∞; overflow and underflow set ERANGE (docs/libc.md § Transcendental
-   functions). */
+   with EDOM; +∞ is +∞; overflow and underflow set ERANGE. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

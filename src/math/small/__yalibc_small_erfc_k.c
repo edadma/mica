@@ -3,7 +3,7 @@
    0.4) with t = 1/(1 + x/2) and Q a minimax polynomial of degree 21 fitted for this library over the
    whole range, relative error 2^-54.2. g moves with t some 1.6 times as fast, so the error of the
    rounded t, tl, is found — its product with 1 + x/2, split, exact — and taken in at first order:
-   g(t + tl) = g + tl (Q + t Q'), Q' from Q's first terms (docs/libc.md § The small math tier). */
+   g(t + tl) = g + tl (Q + t Q'), Q' from Q's first terms. */
 #include "__math.h"
 
 static const double Q[22] = {

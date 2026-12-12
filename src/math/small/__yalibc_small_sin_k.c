@@ -1,6 +1,5 @@
 /* __yalibc_small_sin_k: sin(r + rl) = r + (rl + r^3 S(r^2)) for |r| <= π/4 and rl below an ulp of r, S a
-   minimax polynomial of degree 5 fitted for this library, relative error 2^-57.7 of the sine
-   (docs/libc.md § The small math tier). */
+   minimax polynomial of degree 5 fitted for this library, relative error 2^-57.7 of the sine. */
 #include "__math.h"
 
 static const double S[6] = {

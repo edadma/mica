@@ -1,5 +1,5 @@
-/* __yalibc_ehalf: e^a/2 + sign · e^-a/2 for 0.5 <= a < 22, sign ±1 — cosh and sinh there (docs/libc.md
-   § Transcendental functions). E = e^a/2 is a pair from __yalibc_expk; 1/(4E) = e^-a/2 is the quotient
+/* __yalibc_ehalf: e^a/2 + sign · e^-a/2 for 0.5 <= a < 22, sign ±1 — cosh and sinh there.
+E = e^a/2 is a pair from __yalibc_expk; 1/(4E) = e^-a/2 is the quotient
    0.25/E corrected once by its remainder, found exactly, so the difference, which loses up to a bit
    for sinh near 0.5, is summed exactly before the one rounding. */
 #include "__math.h"

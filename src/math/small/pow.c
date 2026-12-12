@@ -4,8 +4,7 @@
    is ±∞ for an odd integer, +∞ otherwise, with ERANGE (a pole), to a positive one ±0 or +0; |x| < 1 or
    > 1 to ±∞ is +0 or +∞ as the limit says; (±∞)^y is ±0 or ±∞, the sign kept for an odd integer y; a
    negative finite x to a finite non-integer is a NaN with EDOM; overflow and underflow set ERANGE. For
-   x = ±2^k with k y an integer the result is 2^(k y) exactly, and a tiny one is no error
-   (docs/libc.md § The small math tier). */
+   x = ±2^k with k y an integer the result is 2^(k y) exactly, and a tiny one is no error. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

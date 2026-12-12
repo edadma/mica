@@ -2,7 +2,7 @@
    y + yl exactly, y its top 21 bits h and the rest, and 1/log 10 a part of 21 bits and the rest, so h
    times the first is exact and the result is rounded once beside m log10 2, itself in two parts with
    the first of 42 bits. log10 1 is +0, log10 +∞ +∞; log10 ±0 is -∞ with ERANGE (a pole) and a negative
-   x a NaN with EDOM (docs/libc.md § The small math tier). */
+   x a NaN with EDOM. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

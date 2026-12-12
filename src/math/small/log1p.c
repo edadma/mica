@@ -1,7 +1,6 @@
 /* log1p, small tier (C99 §7.12.6.9, F.9.3.9): u = 1 + x rounded, e = 1 + x - u exactly, and
    log(1 + x) = log u + e/u, log u by __yalibc_small_logk as log's. ±0 is ±0, a tiny x itself, +∞ +∞;
-   log1p(-1) is -∞ with ERANGE (a pole) and below -1 a NaN with EDOM (docs/libc.md § The small math
-   tier). */
+   log1p(-1) is -∞ with ERANGE (a pole) and below -1 a NaN with EDOM. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

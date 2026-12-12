@@ -1,7 +1,6 @@
 /* erfc (C99 §7.12.8.2, F.9.5.2): below 0.5 in magnitude, 1 ∓ erf with erf a pair from __yalibc_erf_small;
    beyond, from __yalibc_erfc_core: scaled once for x > 0 (0 with ERANGE past 27.3, an inexact tiny result
-   ERANGE too), and 2 - erfc |x| for x < 0, which is 2 below -6. erfc -∞ is 2 and erfc +∞ +0
-   (docs/libc.md § Transcendental functions). */
+   ERANGE too), and 2 - erfc |x| for x < 0, which is 2 below -6. erfc -∞ is 2 and erfc +∞ +0. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

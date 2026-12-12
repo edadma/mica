@@ -1,6 +1,5 @@
 /* log: the natural logarithm (C99 §7.12.6.7, F.9.3.7) by __yalibc_log_dd. log ±0 is -∞ with ERANGE (a
-   pole), log 1 is +0, log +∞ is +∞, and a negative x is a NaN with EDOM (docs/libc.md
-   § Transcendental functions). */
+   pole), log 1 is +0, log +∞ is +∞, and a negative x is a NaN with EDOM. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

@@ -1,6 +1,6 @@
 /* asinh, small tier (C99 §7.12.5.2, F.9.2.2): with a = |x|, below 2 log1p(a + a^2/(1 + sqrt(1 + a^2))),
    which keeps the small part whole; to 2^28 log(2a + 1/(a + sqrt(a^2 + 1))); beyond, log a + log 2.
-   ±0, ±∞ and a tiny x are themselves (docs/libc.md § The small math tier). */
+   ±0, ±∞ and a tiny x are themselves. */
 #include <math.h>
 #include "__math.h"
 

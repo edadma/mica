@@ -3,7 +3,7 @@
    minimax polynomial of degree 6 fitted for this library (relative error 2^-59.3 of the logarithm);
    since 2s = f - s f, the sum is f - P with P = s (f - s^2 W), some f/2 smaller than f, which the
    caller subtracts last with its own small terms, so the result is rounded once and keeps its relative
-   precision (docs/libc.md § The small math tier). */
+   precision. */
 #include "__math.h"
 
 static const double W[7] = {

@@ -1,8 +1,7 @@
 /* log2, small tier (C99 §7.12.6.10, F.9.3.10): m + log z / log 2 by __yalibc_small_logk, so log2 of a
    power of two is exact. log z is y + yl exactly, y its top 21 bits h and the rest, and 1/log 2 a part
    of 21 bits and the rest, so h times the first is exact and the result is rounded once beside m.
-   log2 1 is +0, log2 +∞ +∞; log2 ±0 is -∞ with ERANGE (a pole) and a negative x a NaN with EDOM
-   (docs/libc.md § The small math tier). */
+   log2 1 is +0, log2 +∞ +∞; log2 ±0 is -∞ with ERANGE (a pole) and a negative x a NaN with EDOM. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

@@ -1,6 +1,5 @@
 /* __yalibc_sqrt_dd: sqrt(v) as a pair for v >= 0: the correctly rounded root s and the remainder's
-   correction (v - s^2)/(2s), s^2 exact by __yalibc_mul_dd; 0 for 0 (docs/libc.md § Transcendental
-   functions). */
+   correction (v - s^2)/(2s), s^2 exact by __yalibc_mul_dd; 0 for 0. */
 #include <math.h>
 #include "__math.h"
 

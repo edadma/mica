@@ -1,6 +1,5 @@
 /* log10: the base-10 logarithm (C99 §7.12.6.8, F.9.3.8): m · log10 2 + log z / log 10 for x = z · 2^m,
-   log z by __yalibc_logk and both products carried as pairs. The special values and errors are log's
-   (docs/libc.md § Transcendental functions). */
+   log z by __yalibc_logk and both products carried as pairs. The special values and errors are log's. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

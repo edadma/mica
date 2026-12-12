@@ -1,5 +1,5 @@
-/* __yalibc_gamma_small: Γ(x) as a pair, its sign included, for -8 < x < 8 not an integer at or below 0
-   (docs/libc.md § Transcendental functions). With t = x - round(x) and n = round(x) - 1, Γ(x) is
+/* __yalibc_gamma_small: Γ(x) as a pair, its sign included, for -8 < x < 8 not an integer at or below 0.
+With t = x - round(x) and n = round(x) - 1, Γ(x) is
    Γ(1 + t) times (t + 1)…(t + n) for n > 0 and divided by t (t - 1)…(t + n + 1) for n < 0: each
    factor is exact, x's own bits shifted by an integer no larger than x, and the product a pair, so
    Γ(x) = product / __yalibc_rgam(t) or 1 / (__yalibc_rgam(t) · product), the quotient a pair. */

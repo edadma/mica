@@ -1,4 +1,4 @@
-/* What math.h's transcendental members share (docs/libc.md § Transcendental functions). A value
+/* What math.h's transcendental members share. A value
    carried beyond a double's precision is a pair hi + lo, |lo| at most an ulp of hi; products are
    made exact by splitting each factor into its top 21 bits and the rest, so no fma is needed. */
 #ifndef __YALIBC_MATH_INTERNAL_H
@@ -107,7 +107,7 @@ struct __yalibc_dd __yalibc_lgamma_big(double x);
 struct __yalibc_dd __yalibc_lgamma_neg(double x);
 struct __yalibc_dd __yalibc_sinpi(double x);
 
-/* The float functions' own members (docs/libc.md § The float forms): float arithmetic and 32-bit
+/* The float functions' own members: float arithmetic and 32-bit
    integers throughout, nothing of binary64. A value carried beyond a float's precision is a pair
    hi + lo, |lo| at most about an ulp of hi; a product is made exact by splitting each factor into its
    top 12 bits and the rest. */
@@ -155,7 +155,7 @@ struct __yalibc_ff __yalibc_sqrt_ff(float vh, float vl);
 
 /* The value q · 2^e, made negative when neg, rounded once to the nearest binary32, ties to even, into
    the subnormals; ERANGE when it overflows to an infinity, or when it is subnormal or zero and not
-   exact (docs/libc.md § Range errors). q is 0 for a zero (__yalibc_packf.c). */
+   exact. q is 0 for a zero (__yalibc_packf.c). */
 float __yalibc_packf(__yalibc_u32 q, int e, int neg);
 
 /* The magnitude of a finite nonzero float as m · 2^e, m with bit 23 set: subnormals are normalized
@@ -219,8 +219,8 @@ struct __yalibc_ff __yalibc_gammaf_small(float x);
 struct __yalibc_ff __yalibc_lgammaf_big(float x);
 struct __yalibc_ff __yalibc_lgammaf_neg(float x);
 
-/* The small tier's own members (docs/libc.md § The small math tier, libc/src/math/small/): the double
-   transcendental functions of a sysroot built with -mmath=small, in plain binary64 arithmetic with
+/* The small tier's own members (src/math/small/): the double
+   transcendental functions of a library built with the small math tier, in plain binary64 arithmetic with
    short polynomials and no table, but for pow's and the gamma functions' logarithm. */
 
 /* y · 2^n rounded once into binary64, subnormals included; ERANGE on overflow, and on a subnormal or

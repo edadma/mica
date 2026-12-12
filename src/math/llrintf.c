@@ -1,6 +1,6 @@
 /* llrintf: the float x rounded to the nearest long long, ties to even (C99 §7.12.9.5), on its own
    bits by __yalibc_integralf. Outside the range the result is the conversion's, saturated, with ERANGE;
-   a NaN gives 0 and EDOM (docs/libc.md § math.h). */
+   a NaN gives 0 and EDOM. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

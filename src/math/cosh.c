@@ -1,7 +1,7 @@
 /* cosh (C99 §7.12.5.4, F.9.2.4): for |x| < 0.5, 1 + x^2/2 + x^4 C(x^2), C a minimax polynomial of
    degree 4 (error under 2^-62), x^2/2's top part exact and 1 + it summed exactly; to 22 by __yalibc_ehalf;
    beyond, e^|x|/2 scaled once, overflowing (ERANGE) past 710.4758600739440. cosh ±0 is 1 and cosh ±∞
-   +∞ (docs/libc.md § Transcendental functions). */
+   +∞. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

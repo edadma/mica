@@ -1,7 +1,7 @@
 /* __yalibc_small_cos_k: cos(r + rl) = 1 - r^2/2 + (r^4 C(r^2) - r rl) for |r| <= π/4 and rl below an ulp
    of r, C a minimax polynomial of degree 5 fitted for this library, relative error 2^-63.3 of the
    cosine. w = 1 - r^2/2 is rounded and what the rounding took, (1 - w) - r^2/2, exact, is added back
-   with the small part (docs/libc.md § The small math tier). */
+   with the small part. */
 #include "__math.h"
 
 static const double C[6] = {

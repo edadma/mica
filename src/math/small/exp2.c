@@ -1,7 +1,6 @@
 /* exp2, small tier: 2^x (C99 §7.12.6.2, F.9.3.2): exact for an integer x, by scaling 1; otherwise
    x = k + f with k the nearest integer, f exact, and 2^f = e^(f · log 2) by __yalibc_small_expk. 2^±0 is
-   1, 2^-∞ +0 and 2^+∞ +∞; overflow and underflow set ERANGE, an exact subnormal power not
-   (docs/libc.md § The small math tier). */
+   1, 2^-∞ +0 and 2^+∞ +∞; overflow and underflow set ERANGE, an exact subnormal power not. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

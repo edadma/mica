@@ -1,7 +1,7 @@
 /* __yalibc_lgammaf_big: log Γ(x) as a pair for 8 <= x < 2^40, by Stirling's series: (x - 1/2) log x - x +
    log(2π)/2 + R(x), every term a pair — log x from __yalibc_logf_k, x - 1/2 summed exactly — and the
    remainder R(x) = S(1/x^2)/x, S a polynomial of degree 2 fitted for this library by the Remez algorithm
-   to 2^-36.8 absolutely (docs/libc.md § The float forms). */
+   to 2^-36.8 absolutely. */
 #include "__math.h"
 
 #define HL2PI_HI 0x1.d67f1cp-1f

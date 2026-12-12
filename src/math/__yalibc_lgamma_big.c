@@ -1,4 +1,4 @@
-/* __yalibc_lgamma_big: log Γ(x) as a pair for 8 <= x <= 2^1000 (docs/libc.md § Transcendental functions):
+/* __yalibc_lgamma_big: log Γ(x) as a pair for 8 <= x <= 2^1000:
    Stirling's series, (x - 1/2) log x - x + log(2π)/2 + S(1/x^2)/x, the first terms as pairs (log x by
    __yalibc_log_dd, the product exact) and the series' remainder a minimax polynomial of degree 6 in 1/x^2
    (error under 2^-64), negligible past 2^30. */

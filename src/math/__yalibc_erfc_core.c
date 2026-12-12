@@ -1,5 +1,5 @@
-/* __yalibc_erfc_core: erfc(a) = result · 2^n for 0.5 <= a < 27.3 (docs/libc.md § Transcendental
-   functions), as e^-a^2 f(a)/(a √π) with f(a) = √π a e^(a^2) erfc(a), which lies in [0.55, 1]: e^-a^2
+/* __yalibc_erfc_core: erfc(a) = result · 2^n for 0.5 <= a < 27.3,
+   as e^-a^2 f(a)/(a √π) with f(a) = √π a e^(a^2) erfc(a), which lies in [0.55, 1]: e^-a^2
    from __yalibc_expk on the exact pair a^2, and f, for a < 1.25, as f(0.875) + t D(t), t = a - 0.875 and D
    a minimax polynomial of degree 15 (error under 2^-57); beyond, as 1 + s F(s), s = 1/a^2 and F a
    minimax rational function of degrees 7/7 on [1.25, 2.5] and on [2.5, 28] (errors in f under 2^-59

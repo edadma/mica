@@ -1,7 +1,7 @@
 /* erff (C99 §7.12.8.1, F.9.5.1): below 0.5 in magnitude, x + x R(x^2) (__yalibc_erff_k), a tiny x scaled
    up first so the product keeps its bits; to 4, 1 - erfc |x| with erfc a pair from __yalibc_erfcf_k,
    summed exactly before the one rounding; beyond, ±1. ±0 is ±0, a subnormal result sets ERANGE, ±∞
-   is ±1 (docs/libc.md § The float forms). */
+   is ±1. */
 #include <math.h>
 #include "__math.h"
 

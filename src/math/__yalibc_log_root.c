@@ -1,5 +1,5 @@
 /* __yalibc_log_root: log(a + sqrt(a^2 + one)) as a pair, one = 1 for asinh and -1 for acosh, a below
-   2^28 (docs/libc.md § Transcendental functions). a^2 ± 1 is a pair from exact products, its root a
+   2^28. a^2 ± 1 is a pair from exact products, its root a
    pair (__yalibc_sqrt_dd plus the low part's share), a + root a pair, and its logarithm __yalibc_log_dd's;
    near a = 0 (asinh) and a = 1 (acosh) the argument of the logarithm is 1 + a small part kept whole. */
 #include "__math.h"

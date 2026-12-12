@@ -1,8 +1,7 @@
 /* erfc, small tier (C99 §7.12.8.2, F.9.5.2): below 0.75 in magnitude, 1 - erf x by erf (1 - x itself
    below 2^-56, where erf's own tiny result would be ERANGE); beyond, from
    __yalibc_small_erfc_k: scaled once for x > 0 (0 with ERANGE past 27.3, an inexact tiny result ERANGE
-   too), and 2 - erfc |x| for x < 0, which is 2 below -6. erfc -∞ is 2 and erfc +∞ +0 (docs/libc.md
-   § The small math tier). */
+   too), and 2 - erfc |x| for x < 0, which is 2 below -6. erfc -∞ is 2 and erfc +∞ +0. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

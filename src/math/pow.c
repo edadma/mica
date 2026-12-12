@@ -5,8 +5,7 @@
    integer, +∞ otherwise, with ERANGE (a pole), to a positive one ±0 or +0; |x| < 1 or > 1 to ±∞ is
    +0 or +∞ as the limit says; (±∞)^y is ±0 or ±∞, the sign kept for an odd integer y; a negative
    finite x to a finite non-integer is a NaN with EDOM; overflow and underflow set ERANGE. A tiny
-   result counts as exact only for x a power of two and an integer exponent y · log2 x
-   (docs/libc.md § Range errors). */
+   result counts as exact only for x a power of two and an integer exponent y · log2 x. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

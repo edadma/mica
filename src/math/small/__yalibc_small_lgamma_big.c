@@ -1,7 +1,7 @@
 /* __yalibc_small_lgamma_big: log Γ(x) · sc as a pair for x >= 3, sc 1 or a power of two that keeps the
    product finite: Stirling's series (x - 1/2) log x - x + log(2π)/2 + S(1/x^2)/x, (x - 1/2) log x a
    pair from __yalibc_small_ylogx, the constant a pair, and S a minimax polynomial of degree 11 fitted for
-   this library (absolute error 2^-59.7 in log Γ) (docs/libc.md § The small math tier). */
+   this library (absolute error 2^-59.7 in log Γ). */
 #include "__math.h"
 
 #define C_HI 0x1.d67f1c864beb5p-1

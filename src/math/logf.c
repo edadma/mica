@@ -1,6 +1,5 @@
 /* logf: the natural logarithm (C99 §7.12.6.7, F.9.3.7), the pair of __yalibc_logf_k rounded once. log ±0
-   is -∞ with ERANGE (a pole), log 1 is +0, log +∞ is +∞, and a negative x is a NaN with EDOM
-   (docs/libc.md § The float forms). */
+   is -∞ with ERANGE (a pole), log 1 is +0, log +∞ is +∞, and a negative x is a NaN with EDOM. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

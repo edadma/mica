@@ -1,4 +1,4 @@
-/* __yalibc_mul_dd: a · b as a pair (docs/libc.md § Transcendental functions). Each factor is split into
+/* __yalibc_mul_dd: a · b as a pair. Each factor is split into
    its top 21 bits and the 32 below (Dekker's product, the split made by clearing bits rather than
    by Veltkamp's multiplication): the top parts' product and the two cross products are exact, the
    product of the low parts is rounded, and their sum falls some 2^-72 short of a · b at worst. */

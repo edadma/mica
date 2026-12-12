@@ -1,6 +1,5 @@
 /* __yalibc_small_asin_k: asin(s) - s = s^3 A(s^2) for |s| <= 1/2, z = s^2, A a minimax polynomial of
-   degree 12 fitted for this library, relative error 2^-59.7 of the arcsine (docs/libc.md § The small
-   math tier). */
+   degree 12 fitted for this library, relative error 2^-59.7 of the arcsine. */
 #include "__math.h"
 
 static const double A[13] = {

@@ -1,8 +1,7 @@
 /* __yalibc_lgammaf_neg: log |Γ(x)| as a pair for -2^23 < x <= -8 not an integer, by the reflection formula
    |Γ(x)| = π / (|x| |sin π x| Γ(|x|)): |sin π x| from the fraction of |x|, exact, folded to g in (0, 1/2]
    and taken as sin(π g) or, past 1/4, cos(π (1/2 - g)) by the kernels with π g a pair; the product
-   |x| |sin π x| a pair and its logarithm __yalibc_logf_k's, and log Γ(|x|) __yalibc_lgammaf_big's
-   (docs/libc.md § The float forms). */
+   |x| |sin π x| a pair and its logarithm __yalibc_logf_k's, and log Γ(|x|) __yalibc_lgammaf_big's. */
 #include "__math.h"
 
 #define PI_HI 0x1.921fb6p+1f

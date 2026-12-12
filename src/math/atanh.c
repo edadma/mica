@@ -1,7 +1,6 @@
 /* atanh (C99 §7.12.5.3, F.9.2.3): sign · log((1 + |x|)/(1 - |x|))/2, numerator and denominator exact
    pairs, the quotient a pair (__yalibc_div_dd) and its logarithm __yalibc_log_dd's. ±0 and a tiny x are
-   themselves; ±1 is ±∞ with ERANGE (a pole); |x| > 1 is a NaN with EDOM (docs/libc.md
-   § Transcendental functions). */
+   themselves; ±1 is ±∞ with ERANGE (a pole); |x| > 1 is a NaN with EDOM. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"

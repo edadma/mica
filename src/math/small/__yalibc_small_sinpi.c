@@ -2,7 +2,7 @@
    reduced exactly to f = x - 2 n in [-1, 1], then to a = |f| or 1 - |f| in [0, 1/2], and sin(π a) or
    cos(π (1/2 - a)) by the small tier's kernels, π a carried as a pair: π = P_A + P_R with P_A its top 21
    bits, a = a_h + a_l with a_h its top 21, so P_A a_h and P_A a_l are exact and only P_R a, some 2^-20
-   of the product, is rounded (docs/libc.md § The small math tier). */
+   of the product, is rounded. */
 #include "__math.h"
 
 #define P_A 0x1.921fb00000000p+1

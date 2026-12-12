@@ -1,6 +1,5 @@
 /* __yalibc_sin_k: sin(rh + rl) as a pair for |rh| <= π/4: rh + rh^3 S(rh^2) + rl (1 - rh^2/2), S a
-   minimax polynomial of degree 5 in rh^2 (error under 2^-58 relative) (docs/libc.md
-   § Transcendental functions). */
+   minimax polynomial of degree 5 in rh^2 (error under 2^-58 relative). */
 #include "__math.h"
 
 static const double SS[6] = {

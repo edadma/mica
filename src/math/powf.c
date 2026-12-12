@@ -6,7 +6,7 @@
    one ±0 or +0; |x| < 1 or > 1 to ±∞ is +0 or +∞ as the limit says; (±∞)^y is ±0 or ±∞, the sign
    kept for an odd integer y; a negative finite x to a finite non-integer is a NaN with EDOM;
    overflow and underflow set ERANGE. x = ±2^k to a y making k · y an integer is 2^(k y) exactly, a
-   subnormal one without ERANGE (docs/libc.md § The float forms). */
+   subnormal one without ERANGE. */
 #include <math.h>
 #include <errno.h>
 #include "__math.h"
