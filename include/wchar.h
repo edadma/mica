@@ -122,4 +122,17 @@ size_t wcrtomb(char *restrict s, wchar_t wc, mbstate_t *restrict ps);
 size_t mbsrtowcs(wchar_t *restrict dst, const char **restrict src, size_t len, mbstate_t *restrict ps);
 size_t wcsrtombs(char *restrict dst, const wchar_t **restrict src, size_t len, mbstate_t *restrict ps);
 
+/* POSIX.1-2024's functions of a locale object (docs/libc.md § Locale objects): every locale object is
+   the "C" locale, where wcscoll_l and wcsxfrm_l are wcscoll and wcsxfrm, and the comparisons ignoring
+   case compare what towlower maps each character to. */
+#ifndef __YALIBC_LOCALE_T
+#define __YALIBC_LOCALE_T
+typedef struct __yalibc_locale *locale_t;
+#endif
+
+int wcscasecmp_l(const wchar_t *ws1, const wchar_t *ws2, locale_t locale);
+int wcsncasecmp_l(const wchar_t *ws1, const wchar_t *ws2, size_t n, locale_t locale);
+int wcscoll_l(const wchar_t *ws1, const wchar_t *ws2, locale_t locale);
+size_t wcsxfrm_l(wchar_t *restrict ws1, const wchar_t *restrict ws2, size_t n, locale_t locale);
+
 #endif

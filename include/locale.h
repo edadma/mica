@@ -41,6 +41,34 @@ struct lconv {
 #define LC_MONETARY 3
 #define LC_NUMERIC 4
 #define LC_TIME 5
+#define LC_MESSAGES 6
+
+/* POSIX.1-2024's locale objects (docs/libc.md § Locale objects). Every locale object is the one "C"
+   locale, which is the POSIX locale: newlocale answers it for "C", "POSIX" and "", duplocale answers
+   it again and freelocale has nothing to release. A category's mask is its LC_ number's bit. */
+#define LC_COLLATE_MASK 2
+#define LC_CTYPE_MASK 4
+#define LC_MONETARY_MASK 8
+#define LC_NUMERIC_MASK 16
+#define LC_TIME_MASK 32
+#define LC_MESSAGES_MASK 64
+#define LC_ALL_MASK 126
+
+#ifndef __YALIBC_LOCALE_T
+#define __YALIBC_LOCALE_T
+typedef struct __yalibc_locale *locale_t;
+#endif
+
+/* The one locale object, and the descriptor that stands for the global locale in uselocale,
+   duplocale and getlocalename_l. */
+extern struct __yalibc_locale __yalibc_c_locale;
+#define LC_GLOBAL_LOCALE ((locale_t)-1)
+
+locale_t newlocale(int category_mask, const char *locale, locale_t base);
+locale_t duplocale(locale_t locobj);
+void freelocale(locale_t locobj);
+locale_t uselocale(locale_t newloc);
+const char *getlocalename_l(int category, locale_t locobj);
 
 char *setlocale(int category, const char *locale);
 struct lconv *localeconv(void);

@@ -48,4 +48,15 @@ size_t strlcpy(char *restrict dst, const char *restrict src, size_t dstsize);
 size_t strnlen(const char *s, size_t maxlen);
 char *strtok_r(char *restrict s, const char *restrict sep, char **restrict state);
 
+/* POSIX.1-2024's functions of a locale object (docs/libc.md § Locale objects): every locale object is
+   the "C" locale, so each is strcoll, strxfrm or strerror. */
+#ifndef __YALIBC_LOCALE_T
+#define __YALIBC_LOCALE_T
+typedef struct __yalibc_locale *locale_t;
+#endif
+
+int strcoll_l(const char *a, const char *b, locale_t locale);
+size_t strxfrm_l(char *restrict dst, const char *restrict src, size_t n, locale_t locale);
+char *strerror_l(int errnum, locale_t locale);
+
 #endif
