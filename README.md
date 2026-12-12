@@ -16,7 +16,8 @@ addresses and ports, the databases are empty and there is no interface), `libgen
 `dlfcn.h`, `ndbm.h`, `utmpx.h`, `pwd.h` and `grp.h` (no object to load and empty databases, § Databases and loading),
 its locale objects (`locale_t`, `newlocale` and the functions ending `_l`, `langinfo.h`; § Locale objects),
 and `signal.h`'s signals within the one process (`sigaction`, the mask and the pending set, `kill`, `sigqueue`, the waits, `alarm` and `pause`, `sig2str` and `str2sig`, `psiginfo`, `sigsetjmp`; § Porting),
-the one process as POSIX sees it (`unistd.h`'s `fork`, `_Fork` and exec functions, which fail, the process, user and group ids, `getgroups`, `getlogin`, `gethostname`, `gethostid` and `nice`, `sys/wait.h`, `sys/resource.h`, `sys/times.h`, `sys/utsname.h`, and `stdio.h`'s `popen` and `pclose`; § Porting's families), and
+the one process as POSIX sees it (`unistd.h`'s `fork`, `_Fork` and exec functions, which fail, the process, user and group ids, `getgroups`, `getlogin`, `gethostname`, `gethostid` and `nice`, `sys/wait.h`, `sys/resource.h`, `sys/times.h`, `sys/utsname.h`, and `stdio.h`'s `popen` and `pclose`; § Porting's families),
+`spawn.h` (its attributes and file actions objects, real; `posix_spawn` and `posix_spawnp` answer EAGAIN, no second process existing; § Porting), `swab`, the functions with nothing beneath them, which fail as POSIX says (`getentropy`, `crypt`, `encrypt`, `setkey`: ENOSYS; `posix_openpt`: ENOSYS, `grantpt`, `unlockpt`: EINVAL, `ptsname`, `ptsname_r`: ENOTTY),
 `pthread.h`'s threads, cancellation, `pthread_once`, thread-specific data, thread attributes and mutexes over the one thread (`pthread_create` answers EAGAIN; relocking a held mutex that is not recursive answers EDEADLK and a timed lock of one ETIMEDOUT, never an endless wait; error numbers are returned and `errno` left alone; `tests/posix_pthread/`) —
 and the POSIX functions over a port's system stubs: `unistd.h`'s `read`, `write`, `close`, `lseek`,
 `isatty`, `unlink`, `_exit` and `sleep`, `fcntl.h`'s `open` and `creat`, `stdio.h`'s `fileno` and
@@ -27,7 +28,7 @@ file status of `unistd.h`, `sys/stat.h`, `sys/statvfs.h`, `sys/time.h`, `stdio.h
 ownership, modes, directories and file times, which fail with ENOSYS until a port serves them;
 § Porting), and the rest of the
 descriptor functions (`dup`, `pipe`, `fcntl`, `openat`, `pread`, `readv` of `sys/uio.h`, `fsync`,
-`lockf`, `umask`, `dprintf` and the others; § Porting) — written as a portable core over a port, which each consumer keeps in its own repository (§ Porting).
+`lockf`, `umask`, `dprintf` and the others; § Porting), and memory, interprocess communication and asynchronous I/O as one process has them (`sys/mman.h`, the XSI `sys/ipc.h`, `sys/shm.h`, `sys/sem.h` and `sys/msg.h`, `mqueue.h`, `aio.h`, `devctl.h`; § Porting) — written as a portable core over a port, which each consumer keeps in its own repository (§ Porting).
 It serves targets with an operating system and without one: a function that needs what a target
 lacks fails with the `errno` POSIX prescribes, and each function is a member of the archive on its
 own, so a program links only what it calls. From this directory `sysl run tests/run.sysl` builds the
@@ -40,7 +41,7 @@ whole library with the host's C compiler and runs its suite (`tests/README.md` �
 | `include/` | the public headers, portable templates: a `@NAME@` is written in by the port's sysroot builder — `int`'s width, the types of `size_t`, `intptr_t`, `int16_t` and `int32_t`, the limits, constants and printf and scanf length modifiers that go with them, `BUFSIZ`, `FOPEN_MAX`, `FILENAME_MAX`, and `@CONFIG_HEADER@`, the port's configuration header |
 | `src/dlfcn/`, `src/ndbm/`, `src/utmpx/`, `src/pwd/`, `src/grp/` | `dlfcn.h`'s, `ndbm.h`'s, `utmpx.h`'s, `pwd.h`'s and `grp.h`'s functions, one to a file (§ Databases and loading) |
 | `include/sys/`, `include/netinet/`, `include/arpa/`, `include/net/` | POSIX's `sys/socket.h`, `netinet/in.h`, `arpa/inet.h` and `net/if.h` (`netdb.h` is in `include/`), `sys/stat.h`, a file's status, `sys/wait.h`, `sys/resource.h`, `sys/times.h` and `sys/utsname.h`, the one process's, and the types and constants of `sys/types.h`, `sys/un.h` and `netinet/tcp.h`; `cpio.h` and `tar.h` are in `include/` |
-| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/langinfo/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s, `sys/socket.h`'s, `sys/wait.h`'s, `sys/resource.h`'s, `sys/times.h`'s and `sys/utsname.h`'s), `src/net/` (`net/if.h`'s), `src/netdb/`, `src/threads/`, `src/fenv/`, `src/iconv/`, `src/libintl/`, `src/nl_types/`, `src/monetary/`, `src/fmtmsg/`, `src/syslog/` | each header's functions, one to a file, with the internals only that header uses |
+| `src/ctype/`, `src/string/`, `src/strings/`, `src/stdlib/`, `src/stdio/`, `src/assert/`, `src/inttypes/`, `src/math/`, `src/signal/`, `src/locale/`, `src/langinfo/`, `src/time/`, `src/wchar/`, `src/wctype/`, `src/uchar/`, `src/endian/`, `src/arpa/`, `src/netinet/`, `src/libgen/`, `src/search/`, `src/fnmatch/`, `src/regex/`, `src/unistd/`, `src/fcntl/`, `src/sys/` (`sys/stat.h`'s, `sys/socket.h`'s, `sys/wait.h`'s, `sys/resource.h`'s, `sys/times.h`'s and `sys/utsname.h`'s), `src/net/` (`net/if.h`'s), `src/netdb/`, `src/threads/`, `src/fenv/`, `src/iconv/`, `src/libintl/`, `src/nl_types/`, `src/monetary/`, `src/fmtmsg/`, `src/syslog/`, `src/spawn/`, `src/pthread/`, `src/aio/`, `src/mqueue/`, `src/devctl/` | each header's functions, one to a file, with the internals only that header uses |
 | `src/complex/` | `complex.h`'s functions, each × `f` and `l`, for a compiler with complex types (§ complex.h): not built where the compiler defines `__STDC_NO_COMPLEX__` |
 | `src/stdatomic/` | `stdatomic.h`'s functions — the two fences and the four `atomic_flag` operations — for a compiler with atomic types (§ stdatomic.h): not built where the compiler defines `__STDC_NO_ATOMICS__` |
 | `src/internal/` | what several headers share: `__fp.h`, `__stdio.h`, `__yalibc_pack.c`, `__yalibc_unpack.c`, `__yalibc_fpwork.c` |
@@ -449,6 +450,15 @@ place:
   | `getrusage`, `times` | the processor time of `CLOCK_PROCESS_CPUTIME_ID` (through `__yalibc_clock`), in microseconds and in 100ths of a second; system and children's times 0 |
   | `gethostname`, `uname` (`nodename`), `gethostid` | "localhost", id 0; `uname`'s system is "yalibc", its release and version empty, its machine `__YALIBC_MACHINE` |
   | `getlogin`, `getlogin_r` | no controlling terminal: ENXIO |
+- **Spawning** (`spawn.h`): the attributes and the file actions are the core's objects, laid out in
+  the header — `posix_spawnattr_t`'s six members, and `posix_spawn_file_actions_t`'s list of `struct
+  __yalibc_spawn_action` in the order added, each with its path's copy. A port with processes
+  replaces **together** `posix_spawn` and `posix_spawnp` (EAGAIN here) with `fork`, the `exec`
+  functions and the waits, and reads the two objects as they are. `struct sched_param` is under
+  `__YALIBC_STRUCT_SCHED_PARAM`, which `sched.h` shares.
+- **Families that fail until a port has what they need**, each replaced by name: `getentropy` (ENOSYS:
+  no source of entropy); `posix_openpt` (ENOSYS) **together** with `grantpt`, `unlockpt` (EINVAL),
+  `ptsname` and `ptsname_r` (ENOTTY); `crypt`, `encrypt` and `setkey` (ENOSYS) **together**.
 - **`__yalibc_fstat`**, the status `fstat`, `stat` and `lstat` give: `int __yalibc_fstat(int fd, struct
   stat *st)` writes `*st` with the status of the file open at `fd` and answers 0, or answers an error
   number (EBADF for an fd that is not open) with `*st` untouched; it may change `errno`, which `fstat`
@@ -520,6 +530,30 @@ with a null pointer). The families a port replaces together, for the state or th
 | `utimensat`, `futimens`, `utimes` | ENOSYS |
 | `statvfs`, `fstatvfs` | ENOSYS |
 | `__yalibc_atpath`, where a descriptor can be a directory | EBADF, ENOTDIR |
+
+**Memory, interprocess communication and asynchronous I/O** (`sys/mman.h`, `sys/ipc.h`, `sys/shm.h`,
+`sys/sem.h`, `sys/msg.h`, `mqueue.h`, `aio.h`, `devctl.h`; `src/sys/`, `src/mqueue/`, `src/aio/`,
+`src/devctl/`) ask nothing new of a port: the core is written for one process in one address space,
+over the heap, `fstat`, `stat`, `pread`, `pwrite` and the core's signals. `mmap` gives anonymous
+private memory that can be read and written — whole pages of `sysconf(_SC_PAGESIZE)` bytes, zeroed,
+from the heap — and refuses the rest (ENOTSUP for `MAP_FIXED`, shared anonymous memory and any
+other protection; ENODEV for an open file); `munmap` gives a whole mapping back, `mprotect` and
+`msync` answer for pages of one mapping, and the lock and advice functions succeed, memory never
+being paged. The `aio` functions do the operation before they return, as `pread`, `pwrite` and
+`fsync` do it, leave its statuses for `aio_error` and `aio_return`, and tell its end as
+`aio_sigevent` asks: `SIGEV_SIGNAL`'s signal is sent as the process's own, with `si_code`
+`SI_ASYNCIO`, or queued where it is blocked; `SIGEV_THREAD` is EAGAIN. `ftok` makes its key from
+`stat`. The families a port with the facility replaces together:
+
+| family | the core's answer |
+|---|---|
+| `shm_open`, `shm_unlink` | ENOSYS |
+| `mq_open`, `mq_unlink` and the eight functions on a queue descriptor | ENOSYS; EBADF for a descriptor |
+| `shmget`, `shmat`, `shmctl`, `shmdt` | ENOSYS; EINVAL for an identifier or an address |
+| `semget`, `semctl`, `semop` | ENOSYS; EINVAL for an identifier |
+| `msgget`, `msgctl`, `msgsnd`, `msgrcv` | ENOSYS; EINVAL for an identifier |
+| `posix_devctl` | ENOSYS, as its return value |
+| `mmap` with its mappings (`src/sys/__mman.h`), where files or shared memory can be mapped | as above |
 
 `src/stdio/__format.c`, `__yalibc_scan.c` and `__yalibc_scan_float.c` and `src/time/strftime.c` are each
 **built twice**: as they stand, the narrow functions, and with `__YALIBC_WIDE_BUILD` defined, the wide
@@ -637,9 +671,11 @@ an additive feedback one over the primitive trinomials of degrees 7, 15, 31 and 
 minimal standard generator — is the arrangement published for BSD's `random`, written here from
 that description alone, so from seed 1 it starts 1804289383, 846930886, as other systems' do; and POSIX's signals: the 32
 members from `__yalibc_sig_send` to `getpid` (`src/signal/` but for `signal.c` and `raise.c`,
-`strsignal`, `alarm`, `pause`, `getpid`), and POSIX's process and identity
+`strsignal`, `alarm`, `pause`, `getpid`); POSIX's process and identity
 functions: the 48 members from `fork` to `pclose` (36 in `src/unistd/`, 10 in `src/sys/`, `popen` and
-`pclose`) and the headers `sys/wait.h`, `sys/resource.h`, `sys/times.h` and `sys/utsname.h`. Nothing is taken from PDCLib or
+`pclose`) and the headers `sys/wait.h`, `sys/resource.h`, `sys/times.h` and `sys/utsname.h`; and `spawn.h` with `src/spawn/`'s 24
+members, `swab`, `getentropy`, `crypt`, `encrypt`, `setkey`, `posix_openpt`, `grantpt`, `unlockpt`,
+`ptsname` and `ptsname_r`. Nothing is taken from PDCLib or
 any other library.
 
 C11's additions are yalibc's own, written from C11 (N1570) and C17's defect resolutions alone:
@@ -652,7 +688,9 @@ program has and the table of thread-specific storage they share, `__yalibc_tss`.
 functions and `__yalibc_fe_dfl_env`, is written from C17 §7.6 alone, and `tgmath.h`, its 60 macros,
 from §7.25 and §6.5.1.1 alone. POSIX.1-2024's text and message
 headers — `iconv.h`, `libintl.h`, `nl_types.h`, `monetary.h`, `fmtmsg.h`, `syslog.h` — and `wchar.h`'s
-twelve POSIX functions are written from their pages of POSIX.1-2024 alone.
+twelve POSIX functions are written from their pages of POSIX.1-2024 alone, as are `sys/mman.h`,
+`sys/ipc.h`, `sys/shm.h`, `sys/sem.h`, `sys/msg.h`, `mqueue.h`, `aio.h` and `devctl.h` with their 42
+functions and the internals they share (`__yalibc_mapping_find`, `__yalibc_aio_done`).
 
 ## License
 
