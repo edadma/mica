@@ -131,4 +131,12 @@ int posix_memalign(void **memptr, size_t alignment, size_t size);
 void *reallocarray(void *ptr, size_t nelem, size_t elsize);
 void qsort_r(void *base, size_t nel, size_t width, int (*compar)(const void *, const void *, void *), void *arg);
 
+/* Paths and temporary files (docs/libc.md § Paths): a path made absolute and plain; a file made and
+   opened under a name written over a template's XXXXXX; mkdtemp, no stub making a directory, answers
+   a null pointer with errno ENOSYS. */
+char *realpath(const char *restrict file_name, char *restrict resolved_name);
+int mkstemp(char *template);
+int mkostemp(char *template, int flags);
+char *mkdtemp(char *template);
+
 #endif

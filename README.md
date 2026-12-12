@@ -12,7 +12,11 @@ OS-free parts of `netinet/in.h` and `sys/socket.h`, `libgen.h`, `search.h`, `fnm
 and the POSIX functions over a port's system stubs: `unistd.h`'s `read`, `write`, `close`, `lseek`,
 `isatty`, `unlink`, `_exit` and `sleep`, `fcntl.h`'s `open` and `creat`, `stdio.h`'s `fileno` and
 `fdopen`, `time.h`'s clocks and sleeps (`clock_gettime`, `clock_getres`, `clock_nanosleep`,
-`nanosleep`, C17's `timespec_get`), and `sys/stat.h`'s `fstat`, `stat` and `lstat` — written as a portable core and a port for each target. It is the C library of the
+`nanosleep`, C17's `timespec_get`), `sys/stat.h`'s `fstat`, `stat` and `lstat`, and the paths and
+file status of `unistd.h`, `sys/stat.h`, `sys/statvfs.h`, `sys/time.h`, `stdio.h` and `stdlib.h`
+(`access`, `readlink`, `realpath`, `mkstemp`, the `*at` forms; the working directory, links,
+ownership, modes, directories and file times, which fail with ENOSYS until a port serves them;
+§ Porting) — written as a portable core and a port for each target. It is the C library of the
 [Bitty8](https://github.com/sysl-lang/bitty8) toolchain, which carries it as a submodule at `libc/`
 and builds it as `libc.b8a`; Bitty8's `docs/libc.md` describes it as Bitty8 builds it, and its
 § Porting is the full account of what follows. Below, `docs/…`, `cc/…` and `libccheck/…` are paths
@@ -233,6 +237,29 @@ place:
 
 Bitty8's port supplies all of these, the hooks through weak imports and the loops in assembly.
 
+**Paths and file status** have no hook: each function is its own member, and a port whose system
+serves one supplies a member of the same name. Over the stubs the core's `access` and `faccessat`
+open and close the file (no file is executable: X_OK of one is EACCES; a directory, which `_open`
+answers EISDIR for, is there and can be read and searched); `readlink` and `readlinkat` fail with
+EINVAL for a file that is there, none being a symbolic link; `mkstemp` and `mkostemp` open
+`O_CREAT | O_EXCL` under a count written over the template's `XXXXXX`; `realpath` makes the path
+plain from the name alone and asks `stat` whether it is there; and `faccessat`, `fstatat`,
+`readlinkat`, `renameat` and `unlinkat` are the function without a descriptor for `AT_FDCWD` or an
+absolute path, and EBADF or ENOTDIR for a relative path at any other descriptor, none being a
+directory (`__yalibc_atpath`, the rule they share). The rest fail with ENOSYS (`getcwd` and `mkdtemp`
+with a null pointer). The families a port replaces together, for the state or the system they share:
+
+| family | the core's answer |
+|---|---|
+| `chdir`, `fchdir`, `getcwd`, with `realpath` of a relative name through `getcwd` | ENOSYS |
+| `link`, `linkat`, `symlink`, `symlinkat`, with `readlink`, `readlinkat` | ENOSYS; `readlink` EINVAL or `lstat`'s error |
+| `mkdir`, `mkdirat`, `rmdir` (which `unlinkat` with `AT_REMOVEDIR` calls), `mkdtemp` | ENOSYS |
+| `mkfifo`, `mkfifoat`, `mknod`, `mknodat` | ENOSYS |
+| `chmod`, `fchmod`, `fchmodat`, `chown`, `fchown`, `lchown`, `fchownat` | ENOSYS |
+| `utimensat`, `futimens`, `utimes` | ENOSYS |
+| `statvfs`, `fstatvfs` | ENOSYS |
+| `__yalibc_atpath`, where a descriptor can be a directory | EBADF, ENOTDIR |
+
 `src/stdio/__format.c`, `__yalibc_scan.c` and `__yalibc_scan_float.c` and `src/time/strftime.c` are each
 **built twice**: as they stand, the narrow functions, and with `__YALIBC_WIDE_BUILD` defined, the wide
 ones (`__yalibc_wformat`, `__yalibc_wscan`, `__yalibc_wscan_float`, `wcsftime`), each a member of its own
@@ -319,7 +346,9 @@ the comparison of matches they share), `unistd.h`'s `getopt`, `read`, `write`, `
 `isatty`, `unlink` and `sleep`, `fcntl.h` with `open` and `creat`, `stdio.h`'s `fileno` and
 `fdopen`, and `time.h`'s `gmtime_r`, `localtime_r`, `strptime`, C23's `timegm`, the clocks and
 sleeps with their wait, `__yalibc_wait_until`, C17's `timespec_get`, and `sys/stat.h` with `fstat`,
-`stat`, `lstat` and the status they share, `__yalibc_fstat`. Nothing is taken from PDCLib or
+`stat`, `lstat` and the status they share, `__yalibc_fstat`, and the paths and file status
+(`sys/statvfs.h`, `sys/time.h`, `access` to `unlinkat`, `sys/stat.h`'s `chmod` to `futimens`,
+`renameat`, `realpath`, `mkstemp`, `mkostemp`, `mkdtemp`). Nothing is taken from PDCLib or
 any other library.
 
 C11's additions are yalibc's own, written from C11 (N1570) and C17's defect resolutions alone:

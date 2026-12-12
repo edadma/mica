@@ -367,4 +367,25 @@ long pathconf(const char *path, int name);
 long fpathconf(int fildes, int name);
 size_t confstr(int name, char *buf, size_t len);
 
+/* Paths (docs/libc.md § Paths). access, readlink, unlinkat and their *at forms answer over the port's
+   stubs; the working directory, links, directories and ownership have no stub, and each of those
+   answers -1 (getcwd a null pointer) with errno ENOSYS until a port supplies its own. */
+int access(const char *path, int amode);
+int faccessat(int fd, const char *path, int amode, int flag);
+int chdir(const char *path);
+int fchdir(int fildes);
+char *getcwd(char *buf, size_t size);
+int link(const char *path1, const char *path2);
+int linkat(int fd1, const char *path1, int fd2, const char *path2, int flag);
+int symlink(const char *path1, const char *path2);
+int symlinkat(const char *path1, int fd, const char *path2);
+ssize_t readlink(const char *restrict path, char *restrict buf, size_t bufsize);
+ssize_t readlinkat(int fd, const char *restrict path, char *restrict buf, size_t bufsize);
+int rmdir(const char *path);
+int unlinkat(int fd, const char *path, int flag);
+int chown(const char *path, uid_t owner, gid_t group);
+int fchown(int fildes, uid_t owner, gid_t group);
+int lchown(const char *path, uid_t owner, gid_t group);
+int fchownat(int fd, const char *path, uid_t owner, gid_t group, int flag);
+
 #endif
