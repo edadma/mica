@@ -1,7 +1,8 @@
 // `iconv` between UTF-8, UTF-16, UTF-32, ISO-8859-1 and ASCII: each line is its answer, errno, the
 // input bytes left, the output room left and the bytes written. A character the target does not
 // hold becomes '?' and is counted; an ASCII byte above 0x7F is EILSEQ (84) after what came before
-// it was converted; no room is E2BIG (7); input ending within a character is EINVAL (22)
+// it was converted; no room is E2BIG (7), in each target form, the character it stopped at unread;
+// input ending within a character is EINVAL (22)
 // (POSIX.1-2024 iconv).
 #include "test.h"
 #include "text_prelude.h"
@@ -31,5 +32,9 @@ int main(void) {
     conv("UTF-16BE", "UTF-32LE", "\xff\xff\x10\x00", 4, 16);
     conv("UTF-32LE", "UTF-8", "A", 1, 16);
     conv("UTF-16LE", "UTF-16BE", "\x20\xac", 2, 16);
+    conv("UTF-8", "ISO-8859-1", "a\xe9", 2, 2);
+    conv("ASCII", "UTF-8", "ab", 2, 1);
+    conv("UTF-16BE", "UTF-8", "\xf0\x9f\x98\x80", 4, 3);
+    conv("UTF-32BE", "ASCII", "ab", 2, 6);
     return 0;
 }
