@@ -1,5 +1,5 @@
 // A directive outside the set is written as it stands, each of its wide characters once, whatever
-// wchar_t's width (the narrow functions' rule, docs/libc.md § printf subset): `%y`, `%llc` and `%Ls`
+// wchar_t's width (the narrow functions' rule): `%y`, `%llc` and `%Ls`
 // between other characters, with flags, a width and a precision, and one the format ends within. Each
 // pair: the count swprintf answers is the text's length, and the text is the format's own.
 #include "test.h"
