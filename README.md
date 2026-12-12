@@ -455,12 +455,22 @@ and `src/manifest` (§ The manifest) over it. A port supplies, as newlib's sysca
    `siglongjmp`; `sigsetjmp` saves into `__jmp` what `setjmp` saves and then jumps, its arguments
    and return address as they came, to the core's `__yalibc_sigsetjmp` (Signals, below).
 5. **The header templates' values** and the configuration header.
-6. **The second names**: the `long double` forms of `math.h`'s functions and `strtold`, `nearbyint`,
-   `ldexp` and `nexttoward` in each form — where `long double` is `double`, each the function it equals.
+
+The core takes `long double` to have `double`'s format (`float.h`'s `LDBL_` values are its `DBL_`
+ones), so a port writes none of the functions that are another under a second name: each is a member
+of the core's, one a name, that calls the function it equals, and a program links only those it
+calls.
 
 A port **may** supply its own member of the same name as one of these, which then takes the core's
 place:
 
+- **The second names**: the `long double` forms of `math.h`'s functions (`sinl` is `sin`, and so each
+  of the 56), `strtold` and `wcstold` (`strtod`, `wcstod`), `nearbyint`, `nearbyintf` and `nearbyintl`
+  (`rint`, `rintf`, `rint`: there is no floating-point environment), `ldexp`, `ldexpf` and `ldexpl`
+  (`scalbn`, `scalbnf`, `scalbn`: `FLT_RADIX` is 2) and `nexttoward` and `nexttowardl` (`nextafter`).
+  The core's is a call; a port whose assembler can give one function two names supplies the name as
+  an alias and saves the call. Where `double` is binary32 the core's still serve, each calling the
+  `double` name the port gave to the float function.
 - **`__yalibc_float_hook`**: the core's refers to the floating formatter, so any program using printf
   links it; with weak imports, and a compiler that imports `__yalibc_format_float` into a unit that may
   print a floating value, a program printing only integers links none of it.
