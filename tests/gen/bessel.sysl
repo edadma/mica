@@ -1,0 +1,447 @@
+// The oracle of the Bessel functions' accuracy (README.md § Bessel functions): writes `tests/bessel/`'s
+// and `tests/besselhost/`'s `bes_*.c` programs and their `.out`. For every vector it computes J_n(x) and
+// Y_n(x) in fixed point of 720 bits over `BigInt`, by formulas that are not the library's: to 200 the
+// ascending series (DLMF 10.2.2, 10.8.1 and 10.8.2 — Y0 and Y1 with the harmonic numbers, the higher Y_n
+// by the recurrence upward, in which Y dominates), and past 200 Hankel's expansions (DLMF 10.17.3 and
+// 10.17.4) to their 300th term, with sin x and cos x from x reduced by π/2 held to 1840 bits. π is
+// Machin's, log 2 the atanh series, and Euler's constant Brent and McCurley's sum at n = 128. It writes,
+// for each vector, the value rounded to the type (the double or the float), what is left over in units
+// of the unit it is measured in, and that unit. For the exact tier's functions the unit is an ulp of the
+// value, or, where the value is below 2^-8 of the size the function oscillates with (near one of its
+// zeros), an ulp of 2^-8 of that size, and the bound is 1. For the small tier's and the float ones,
+// which work in the type's own arithmetic, the unit is an ulp of the value or of that size, whichever
+// is greater, and the bounds are `BOUND_SMALL` and `BOUND_FLOAT`. The size is taken as the power of two
+// at or above sqrt(2/(πx)) past 0.75, where the functions oscillate (jn and yn from x = n); below, the
+// unit is always the value's ulp. The program measures ((computed − rounded) / unit) − left over. The `.out` is the count of vectors and of those outside the bound, nothing of yalibc's
+// own run. Run it from yalibc's root: `sysl run tests/gen/bessel.sysl` (`tests/README.md`).
+import sysl.fs.write_text
+import sysl.math.bigint.{BigInt, abs as big_abs, bit_length, from_int as big, from_u64, is_odd, to_u64}
+
+// The bits after the point, and the bits more that π/2 carries to reduce an argument up to 2^1024.
+val F: usize = 720
+val G: usize = 1120
+
+// The bounds, in units, of the small tier's double functions and of the float functions.
+val BOUND_SMALL = 16
+val BOUND_FLOAT = 16
+
+var ONE: BigInt = big(0)
+var PI: BigInt = big(0)
+var PIO2_W: BigInt = big(0)
+var LN2: BigInt = big(0)
+var EULER: BigInt = big(0)
+
+// -- fixed point -------------------------------------------------------------------------------------
+
+shr(a: BigInt, k: usize) -> BigInt = if a.sign() < 0 then -((-a) >> k) else a >> k
+
+fmul(a: BigInt, b: BigInt) -> BigInt = shr(a * b, F)
+
+sdiv(a: BigInt, b: BigInt) -> BigInt
+    val q = big_abs(a) / big_abs(b)
+
+    if (a.sign() < 0) != (b.sign() < 0) then -q else q
+
+fdiv(a: BigInt, b: BigInt) -> BigInt = sdiv(a * ONE, b)
+
+// atan(1/n) or atanh(1/n) · 2^bits, the series summed with 16 guard bits.
+inverse_series(n: long, bits: usize, hyperbolic: bool) -> BigInt
+    val nn = big(n * n)
+    var term = (big(1) << (bits + 16)) / big(n)
+    var sum = term
+    var k: long = 1
+
+    loop
+        term = term / nn
+        if term.is_zero() then break
+        val t = term / big(2 * k + 1)
+
+        if hyperbolic || k % 2 == 0 then sum = sum + t else sum = sum - t
+        k += 1
+
+    sum >> 16
+
+constants()
+    val w = F + G
+    val piw = (inverse_series(5, w, false) * big(16)) - (inverse_series(239, w, false) * big(4))
+
+    ONE = big(1) << F
+    PIO2_W = piw >> 1
+    PI = piw >> G
+    LN2 = inverse_series(3, F, true) * big(2)
+    var t = ONE
+    var bsum = ONE
+    var asum = big(0)
+    var h = big(0)
+    var k: long = 1
+
+    loop
+        t = (t * big(128 * 128)) / big(k * k)
+        if t.is_zero() then break
+        h = h + ONE / big(k)
+        bsum = bsum + t
+        asum = asum + fmul(t, h)
+        k += 1
+    EULER = fdiv(asum, bsum) - LN2 * big(7)
+
+// log v for a fixed v > 0.
+flog(v: BigInt) -> BigInt
+    val sh = long(bit_length(v)) - 1 - long(F)
+    val y = if sh >= 0 then v >> usize(sh) else v << usize(-sh)
+    val z = fdiv(y - ONE, y + ONE)
+    val z2 = fmul(z, z)
+    var term = z
+    var sum = z
+    var k: long = 1
+
+    loop
+        term = fmul(term, z2)
+        if term.is_zero() then break
+        sum = sum + term / big(2 * k + 1)
+        k += 1
+    sum * big(2) + LN2 * big(sh)
+
+// A positive double as m · 2^e.
+man(x: f64) -> u64
+    val b = x.bits()
+
+    if ((b >> 52) & 0x7FF) == 0 then b & 0xFFFFFFFFFFFFF else (b & 0xFFFFFFFFFFFFF) | (u64(1) << 52)
+
+exp2(x: f64) -> long
+    val ex = long((x.bits() >> 52) & 0x7FF)
+
+    if ex == 0 then -1074 else ex - 1075
+
+fixed(x: f64) -> BigInt
+    val s = long(F) + exp2(x)
+
+    if s >= 0 then from_u64(man(x)) << usize(s) else from_u64(man(x)) >> usize(-s)
+
+// -- the functions to 200 ----------------------------------------------------------------------------
+
+// J_n(x) by its ascending series, n >= 0.
+jser(n: long, x: f64) -> BigInt
+    val h = fixed(x) >> 1
+    val q = fmul(h, h)
+    var t = ONE
+    var i: long = 1
+
+    while i <= n
+        t = fmul(t, h) / big(i)
+        i += 1
+    var sum = t
+    var k: long = 1
+
+    loop
+        t = fmul(t, q) / big(k * (k + n))
+        if t.is_zero() then break
+        if k % 2 == 1 then sum = sum - t else sum = sum + t
+        k += 1
+    sum
+
+// Y_0(x) and Y_1(x) by their ascending series.
+yser(x: f64) -> (BigInt, BigInt)
+    val xf = fixed(x)
+    val h = xf >> 1
+    val q = fmul(h, h)
+    val l = flog(h) + EULER
+    var t = ONE
+    var s0 = big(0)
+    var hk = big(0)
+    var k: long = 1
+
+    loop
+        t = fmul(t, q) / big(k * k)
+        if t.is_zero() then break
+        hk = hk + ONE / big(k)
+        if k % 2 == 1 then s0 = s0 + fmul(t, hk) else s0 = s0 - fmul(t, hk)
+        k += 1
+    var u = h
+    var hk1 = ONE
+    var s1 = h
+
+    hk = big(0)
+    k = 1
+    loop
+        u = fmul(u, q) / big(k * (k + 1))
+        if u.is_zero() then break
+        hk = hk1
+        hk1 = hk1 + ONE / big(k + 1)
+        val w = fmul(u, hk + hk1)
+
+        if k % 2 == 1 then s1 = s1 - w else s1 = s1 + w
+        k += 1
+    val y0 = fdiv(fmul(l, jser(0, x)) + s0, PI) * big(2)
+    val y1 = fdiv(fmul(l, jser(1, x)) * big(2) - s1 - fdiv(ONE * big(2), xf), PI)
+
+    (y0, y1)
+
+// Y_n(x), n >= 0, upward from Y_0 and Y_1.
+yrec(n: long, x: f64) -> BigInt
+    val (y0, y1) = yser(x)
+    val xf = fixed(x)
+    var a = y0
+    var b = y1
+    var k: long = 1
+
+    if n == 0 then return y0
+    while k < n
+        val t = fdiv(b * big(2 * k), xf) - a
+
+        a = b
+        b = t
+        k += 1
+    b
+
+// -- the functions past 200 --------------------------------------------------------------------------
+
+// J_n(x) or (`second`) Y_n(x) times 2^j by Hankel's expansion, with j.
+hankel(n: long, x: f64, second: bool) -> (BigInt, long)
+    val m = from_u64(man(x))
+    val e = exp2(x)
+    val mu = 4 * n * n
+    var t = ONE
+    var p = ONE
+    var q = big(0)
+    var k: long = 1
+
+    while k < 300
+        val num = t * big(mu - (2 * k - 1) * (2 * k - 1))
+        val den = big(8 * k) * m
+
+        t = if e >= 0 then sdiv(num, den << usize(e)) else sdiv(num * (big(1) << usize(-e)), den)
+        if t.is_zero() then break
+        if k % 4 == 1 then q = q + t
+        if k % 4 == 2 then p = p - t
+        if k % 4 == 3 then q = q - t
+        if k % 4 == 0 then p = p + t
+        k += 1
+    val xw = m << usize(long(F + G) + e)
+    val quarters = xw / PIO2_W
+    val r = (xw - quarters * PIO2_W) >> G
+    val quad = to_u64(quarters - ((quarters >> 2) << 2)).unwrap()
+    val r2 = fmul(r, r)
+    var ts = r
+    var sn = r
+    var tc = ONE
+    var cs = ONE
+
+    k = 1
+    loop
+        tc = fmul(tc, r2) / big((2 * k - 1) * (2 * k))
+        ts = fmul(ts, r2) / big((2 * k) * (2 * k + 1))
+        if tc.is_zero() && ts.is_zero() then break
+        if k % 2 == 1 then
+            cs = cs - tc
+            sn = sn - ts
+        else
+            cs = cs + tc
+            sn = sn + ts
+        k += 1
+    // sin and cos of x - n π/2 want the quadrant of x less n: the quadrant of x plus 3n.
+    val qd = (quad + u64(3 * (n % 4))) % 4
+    var s = sn
+    var c = cs
+
+    if qd == 1 then
+        s = cs
+        c = -sn
+    if qd == 2 then
+        s = -sn
+        c = -cs
+    if qd == 3 then
+        s = -cs
+        c = sn
+    val top = long(bit_length(m)) + e
+    val j = (top - 1) / 2
+    val xs = m << usize(long(F) + e - 2 * j)
+    val sq = sysl.math.bigint.isqrt(fmul(PI, xs) << F)
+    val cw = c + s
+    val sw = s - c
+
+    if second then return (fdiv(fmul(p, sw) + fmul(q, cw), sq), j)
+    (fdiv(fmul(p, cw) - fmul(q, sw), sq), j)
+
+// J_n(x) or Y_n(x) times 2^j, with j; n of either sign.
+reference(n0: long, x: f64, second: bool) -> (BigInt, long)
+    val n = if n0 < 0 then -n0 else n0
+    var v = big(0)
+    var j: long = 0
+
+    if x > 200.0 then
+        val (w, jj) = hankel(n, x, second)
+
+        v = w
+        j = jj
+    else
+        v = if second then yrec(n, x) else jser(n, x)
+    if n0 < 0 && n % 2 == 1 then v = -v
+    (v, j)
+
+// -- rounding to the types ---------------------------------------------------------------------------
+
+hexdigits(b: u64) -> string
+    var s = ""
+    var i = 0
+
+    while i < 16
+        s = s + "0123456789abcdef"[int((b >> u64(60 - 4 * i)) & 15)..<int((b >> u64(60 - 4 * i)) & 15) + 1]
+        i += 1
+    "0x" + s
+
+// Whether x is a float, well inside the float's range.
+is_float(x: f64) -> bool
+    var m = man(x)
+
+    while m % 2 == 0
+        m = m >> 1
+    m < (u64(1) << 24) && x > 1.0e-30 && x < 1.0e30
+
+// One vector's line: n, x, the value w · 2^(-F-j) rounded to the type, what is left over and the unit.
+// `waves` says that the function oscillates at x (its size there some sqrt(2/(πx))). An empty line for
+// a value outside 2^-120 … 2^120 where `single`.
+line(n: long, x: f64, w: BigInt, j: long, single: bool, waves: bool, slack: long) -> string
+    val a = big_abs(w)
+    val p: long = if single then 24 else 53
+    val sh = long(bit_length(a)) - p
+    val q0 = -long(F) - j
+    val mag = long(bit_length(a)) + q0
+
+    if single && (mag < -120 || mag > 120) then return ""
+    var nn = a >> usize(sh)
+    val rem = a - (nn << usize(sh))
+    val half = big(1) << usize(sh - 1)
+
+    if rem > half || (rem == half && is_odd(nn)) then nn = nn + big(1)
+    var uq = sh
+
+    if waves then
+        val xtop = long(bit_length(from_u64(man(x)))) + exp2(x)
+        val ush = -(xtop - 1) / 2 - slack - p - q0
+
+        if ush > uq then uq = ush
+    var left = sdiv((a - (nn << usize(sh))) * big(1000000000) * big(1000000000), big(1) << usize(uq))
+    val minus = (w.sign() < 0) != (left.sign() < 0)
+    val sign = if w.sign() < 0 then "-" else ""
+    val lsign = if minus then "-" else ""
+
+    left = big_abs(left)
+    s"    { ${n}, ${hexdigits(man(x))}p${exp2(x)}, ${sign}${hexdigits(to_u64(nn).unwrap())}p${sh + q0}, ${lsign}${to_u64(left).unwrap()}e-18, 0x1p${uq + q0} },\n"
+
+// -- the programs ------------------------------------------------------------------------------------
+
+val PRELUDE = raw"""
+#include <math.h>
+#include <stdio.h>
+
+/* A vector: the order, the argument, the exact value rounded to the type, what is left over in units
+   of u, and u. */
+struct v {
+    int n;
+    double x, e, l, u;
+};
+
+/* The count of `t`'s vectors where f is further than `bound` units from the exact value; each is
+   printed with its place and its distance in thousandths of a unit. */
+static void run(const char *name, double (*f)(int, double), const struct v *t, int k, double bound)
+{
+    int i, bad = 0;
+    double d;
+
+    for (i = 0; i < k; i++) {
+        d = (f(t[i].n, t[i].x) - t[i].e) / t[i].u - t[i].l;
+        if (!(d <= bound && d >= -bound)) {
+            bad++;
+            printf("  %d %ld\n", i, (long)(d < 1e6 && d > -1e6 ? d * 1000 : 999999999));
+        }
+    }
+    printf("%s: %d vectors, %d failed\n", name, k, bad);
+}
+"""
+
+// The function `f` (its float one where `single`) as one of an order and a double.
+wrapper(f: string, single: bool) -> string
+    val arg = if single then "(float)x" else "x"
+    val g = if single then f + "f" else f
+
+    if f == "jn" || f == "yn" then return s"static double f_${f}(int n, double x) { return ${g}(n, ${arg}); }\n"
+    s"static double f_${f}(int n, double x) { (void)n; return ${g}(${arg}); }\n"
+
+// The table and its count for the function `name` (`order` 0 or 1, or -1 for jn and yn over `pairs`).
+struct Table
+    text: string
+    count: int
+end Table
+
+table(name: string, order: long, second: bool, single: bool, slack: long) -> Table
+    var s = s"static const struct v t_${name}[] = {\n"
+    var count = 0
+
+    if order >= 0 then
+        for x in [9.5367431640625e-7, 0.015625, 0.125, 0.5, 0.875, 1.0, 1.5, 2.0, 2.375, 2.5, 3.0, 3.75, 4.5, 5.5,
+                  7.0, 8.625, 10.0, 12.5, 15.0, 19.75, 24.0, 24.75, 25.0, 25.5, 28.5, 29.75, 30.0, 30.25, 33.0, 40.0, 55.5,
+                  100.0, 150.25, 199.0, 250.0, 1000.0, 12345.0, 1048576.0, 1.0e10, 3541774862152233910272.0,
+                  11.75, 12.0, 12.25, 0.1, 1.1, 6.3, 17.7, 31.4, 1.0e300, 1.0e22, 0.8935769662791675, 2.404825557695773,
+                  2.197141326031017, 3.8317059702075125, 5.520078110286311, 3.957678419314858, 7.015586669815619,
+                  8.653727912911012, 7.086051060301773, 5.429681040794135, 101.81435366036552]
+            if !single || is_float(x) then
+                val (w, j) = reference(order, x, second)
+                val l = line(order, x, w, j, single, x > 0.75, slack)
+
+                if l != "" then
+                    s = s + l
+                    count += 1
+    else
+        for (n, x) in [(2, 1.0), (2, 0.125), (3, 2.5), (5, 1.0), (10, 1.0), (10, 10.0), (10, 12.5), (20, 10.0),
+                       (7, 30.25), (50, 40.0), (50, 55.5), (100, 100.0), (30, 150.25), (3, 1000.0), (5, 12345.0),
+                       (2, 1.0e10), (4, 1048576.0), (-3, 2.5), (-2, 7.0), (40, 3.0), (2, 1.0e300), (3, 9.5367431640625e-7),
+                       (9, 9.0), (8, 9.0), (12, 25.5), (30, 28.5), (4, 0.1), (6, 17.7), (25, 31.4), (2, 5.135622301840683),
+                       (60, 199.0), (-7, 33.0)]
+            if !single || is_float(x) then
+                val (w, j) = reference(long(n), x, second)
+                val big_order = if n < 0 then f64(-n) > x else f64(n) > x
+                val l = line(long(n), x, w, j, single, !big_order, slack)
+
+                if l != "" then
+                    s = s + l
+                    count += 1
+    Table(s + "};\n", count)
+
+// The program of the functions `names` and its `.out`, in `dir`.
+write(dir: string, name: string, names: []string, single: bool, bound: int)
+    var c = "/* Written by tests/gen/bessel.sysl: each function within its bound of the exact value. */" + PRELUDE
+    var main = "\nint main(void)\n{\n"
+    var out = ""
+
+    for f in names
+        c = c + wrapper(f, single)
+    c = c + "\n"
+    for f in names
+        val order: long = if f == "j0" || f == "y0" then 0 else if f == "j1" || f == "y1" then 1 else -1
+        val t = table(f, order, f == "y0" || f == "y1" || f == "yn", single, if bound == 1 then 8 else 0)
+        val shown = if single then f + "f" else f
+
+        c = c + t.text + "\n"
+        main = main + s"    run(\"${shown}\", f_${f}, t_${f}, ${t.count}, ${bound});\n"
+        out = out + s"${shown}: ${t.count} vectors, 0 failed\n"
+    write_text(s"tests/${dir}/${name}.c", c + main + "    return 0;\n}\n").unwrap()
+    write_text(s"tests/${dir}/${name}.out", out).unwrap()
+
+main()
+    constants()
+    write("bessel", "bes_exact_1", ["j0", "j1"], false, 1)
+    write("bessel", "bes_exact_2", ["y0", "y1"], false, 1)
+    write("bessel", "bes_exact_3", ["jn", "yn"], false, 1)
+    write("bessel", "bes_small_1", ["j0", "j1"], false, BOUND_SMALL)
+    write("bessel", "bes_small_2", ["y0", "y1"], false, BOUND_SMALL)
+    write("bessel", "bes_small_3", ["jn", "yn"], false, BOUND_SMALL)
+    write("bessel", "bes_float_1", ["j0", "j1", "y0", "y1"], true, BOUND_FLOAT)
+    write("bessel", "bes_float_2", ["jn", "yn"], true, BOUND_FLOAT)
+    write_text("tests/bessel/bes_small_1.build", "math-small\n").unwrap()
+    write_text("tests/bessel/bes_small_2.build", "math-small\n").unwrap()
+    write_text("tests/bessel/bes_small_3.build", "math-small\n").unwrap()
+    write("besselhost", "bes_exact_1", ["j0", "j1", "y0", "y1"], false, 1)
+    write("besselhost", "bes_exact_2", ["jn", "yn"], false, 1)
+    write("besselhost", "bes_float_1", ["j0", "j1", "y0", "y1"], true, BOUND_FLOAT)
+    write("besselhost", "bes_float_2", ["jn", "yn"], true, BOUND_FLOAT)
+    write_text("tests/besselhost/host-links", "math\ninternal\n").unwrap()

@@ -19,6 +19,7 @@ double lgamma(double x)
     double a, t, w, q;
     int k, i;
 
+    signgam = 1;
     if (x != x)
         return x;
     if (x == HUGE_VAL || x == -HUGE_VAL)
@@ -26,6 +27,12 @@ double lgamma(double x)
     if (x <= 0 && (x <= -0x1p52 || x == (x - 0x1p52) + 0x1p52)) {
         errno = ERANGE;
         return HUGE_VAL;
+    }
+    if (x < 0) {
+        /* signgam is Γ's sign (as the exact tier's lgamma): negative where the integer below x is odd. */
+        a = floor(x);
+        if (a * 0.5 != floor(a * 0.5))
+            signgam = -1;
     }
     a = x < 0 ? -x : x;
     if (a < 0x1p-54)

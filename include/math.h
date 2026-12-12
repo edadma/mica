@@ -291,4 +291,23 @@ double tgamma(double x);
 float tgammaf(float x);
 long double tgammal(long double x);
 
+/* POSIX.1-2024 (XSI): the sign of Γ(x), 1 or -1, as the last call of lgamma, lgammaf or lgammal left
+   it. */
+extern int signgam;
+
+/* POSIX.1-2024 (XSI): the Bessel functions of the first and second kinds, of orders 0, 1 and n. The
+   float ones are yalibc's own: a library whose double is binary32 has them for the double ones. */
+double j0(double x);
+double j1(double x);
+double jn(int n, double x);
+double y0(double x);
+double y1(double x);
+double yn(int n, double x);
+float j0f(float x);
+float j1f(float x);
+float jnf(int n, float x);
+float y0f(float x);
+float y1f(float x);
+float ynf(int n, float x);
+
 #endif
