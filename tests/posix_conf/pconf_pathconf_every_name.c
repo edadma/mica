@@ -16,13 +16,20 @@ static void show(const char *s, int name) {
     errno = 7; f = fpathconf(fd, name); fe = errno;
     printf("%s %ld %d %ld %d\n", s, p, pe, f, fe);
 }
+// _PC_FILESIZEBITS is the bits of off_t, whatever its width: each answer is that (1), and errno.
+static void bits(void) {
+    long p, f, want = 8 * (long)sizeof(off_t); int pe, fe;
+    errno = 7; p = pathconf("f", _PC_FILESIZEBITS); pe = errno;
+    errno = 7; f = fpathconf(fd, _PC_FILESIZEBITS); fe = errno;
+    printf("_PC_FILESIZEBITS off_t's %d %d %d %d\n", p == want, pe, f == want, fe);
+}
 static void pc(const char *path, int name) { long v; errno = 7; v = pathconf(path, name); printf("%ld %d\n", v, errno); }
 static void fpc(int d, int name) { long v; errno = 7; v = fpathconf(d, name); printf("%ld %d\n", v, errno); }
 #define P(n) show(#n, n)
 int main(void) {
     fd = open("f", O_RDONLY);
     P(_PC_2_SYMLINKS); P(_PC_ALLOC_SIZE_MIN); P(_PC_ASYNC_IO); P(_PC_CHOWN_RESTRICTED); P(_PC_FALLOC);
-    P(_PC_FILESIZEBITS); P(_PC_LINK_MAX); P(_PC_MAX_CANON); P(_PC_MAX_INPUT); P(_PC_NAME_MAX); P(_PC_NO_TRUNC);
+    bits(); P(_PC_LINK_MAX); P(_PC_MAX_CANON); P(_PC_MAX_INPUT); P(_PC_NAME_MAX); P(_PC_NO_TRUNC);
     P(_PC_PATH_MAX); P(_PC_PIPE_BUF); P(_PC_PRIO_IO); P(_PC_REC_INCR_XFER_SIZE); P(_PC_REC_MAX_XFER_SIZE);
     P(_PC_REC_MIN_XFER_SIZE); P(_PC_REC_XFER_ALIGN); P(_PC_SYMLINK_MAX); P(_PC_SYNC_IO); P(_PC_TEXTDOMAIN_MAX);
     P(_PC_TIMESTAMP_RESOLUTION); P(_PC_VDISABLE);
