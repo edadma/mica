@@ -42,7 +42,10 @@ own `getenv` sees none of them):
 | `YALIBC_TEST_HEAP` | the bytes of the heap `_sbrk` hands out; unset, 1 MiB |
 
 Descriptors are numbered by the services, 3 upward and 16 at most, whatever the host process holds.
-`_abort` ends the program with status 134.
+`_abort` ends the program with status 134. The standard streams are a console: `_lseek` of one is
+`ESPIPE`, whatever the runner gave the process for it. A directory does not open (`EISDIR`, the
+stubs' contract, where the host would open one for reading) and `_unlink` of one is `EISDIR`,
+Linux's answer as the error numbers are Linux's.
 
 The clock is not the host's. `_clock` counts cycles at 300,000 a second (`__YALIBC_CYCLES_PER_SECOND`,
 the rate the suite's expectations name), one for each reading the program takes of `_clock` or `_time`,

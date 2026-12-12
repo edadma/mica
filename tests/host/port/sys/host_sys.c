@@ -21,6 +21,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -135,6 +136,7 @@ int __yalibc_host_sys_open(const char *path, int flags, int mode)
 {
     char full[PATH_MAX];
     int e = resolve(path, full), fd, h, f;
+    struct stat st;
 
     if (e)
         return -e;
@@ -154,6 +156,11 @@ int __yalibc_host_sys_open(const char *path, int flags, int mode)
     h = open(full, f, mode & 0777);
     if (h < 0)
         return -number(errno);
+    /* No descriptor is a directory's: the host opens one for reading, the stub's contract is EISDIR. */
+    if (fstat(h, &st) == 0 && S_ISDIR(st.st_mode)) {
+        close(h);
+        return -21;
+    }
     host_fd[fd] = h;
     return fd;
 }
@@ -180,6 +187,10 @@ long __yalibc_host_sys_lseek(int fd, long offset, int whence)
         return -9;
     if (whence < 0 || whence > 2)
         return -22;
+    /* The standard streams are a console and never seek, whatever the runner gave the process for
+       them (a file of input, /dev/null, a pipe), so a program answers the same however it is run. */
+    if (fd <= 2)
+        return -29;
     r = lseek(h, offset, whence == 0 ? SEEK_SET : whence == 1 ? SEEK_CUR : SEEK_END);
     return r < 0 ? -number(errno) : (long)r;
 }
@@ -205,9 +216,13 @@ int __yalibc_host_sys_unlink(const char *path)
 {
     char full[PATH_MAX];
     int e = resolve(path, full);
+    struct stat st;
 
     if (e)
         return -e;
+    /* A directory is EISDIR, Linux's answer as the error numbers are Linux's; the host's is EPERM. */
+    if (lstat(full, &st) == 0 && S_ISDIR(st.st_mode))
+        return -21;
     return unlink(full) < 0 ? -number(errno) : 0;
 }
 

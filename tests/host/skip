@@ -5,6 +5,8 @@
 c11/c11_the_small_headers asserts an alignment of 1 for long and long double
 c99small/lib_localeconv_gives_the_c_values prints sizeof(struct lconv) with 16-bit pointers
 math/mth_errno_and_the_implementations_answers prints lround's and lrint's range for a 32-bit long
+posix_fd/pfd_open_takes_every_flag_and_the_mask expects openat of the absolute path /f to fail, a sandbox's refusal; the host's services serve an absolute path beneath the test's directory
+posix_net/pnet_no_memory expects a freed block of 64 bytes to hold a struct addrinfo and its IPv6 address, their size with 16-bit pointers
 posix_regex/rgx_bounds_answer_reg_espace its .int32.out expects regcomp to run out of a heap of under 64K holding an 8192-byte program; the host's heap holds it
 posix_regex/rgx_without_memory its own malloc's pool of 6000 bytes holds regexec's state machine with 16-bit pointers and size_t alone (it passes with a larger pool)
 posix_stat/pstat_headers_together_1 prints the sizes of types for a 32-bit long and 16-bit pointers
