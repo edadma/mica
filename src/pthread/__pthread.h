@@ -44,4 +44,7 @@ extern void (*__yalibc_pthread_key_hook)(void);
    CLOCK_REALTIME nor CLOCK_MONOTONIC or a tv_nsec outside [0, 1e9). */
 int __yalibc_pthread_wait(clockid_t clock_id, const struct timespec *abstime);
 
+/* The level pthread_setconcurrency last set, 0 until it does. */
+extern int __yalibc_pthread_concurrency;
+
 #endif

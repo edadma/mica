@@ -4,27 +4,15 @@
    will ever be. A mutex is its attributes, an owner and a lock count; thread-specific data is a table
    of PTHREAD_KEYS_MAX keys whose destructors pthread_exit runs after the cleanup handlers; a
    cancellation request, which only the thread itself can make, is acted on at pthread_testcancel, or
-   at once when the type is PTHREAD_CANCEL_ASYNCHRONOUS. The functions answer an error number and
+   at once when the type is PTHREAD_CANCEL_ASYNCHRONOUS. sched.h's names are visible, as POSIX has
+   them. The functions answer an error number and
    leave errno alone. Each is its own member of the library; a program that calls none links none. */
 #ifndef _PTHREAD_H
 #define _PTHREAD_H
 
 #include <sys/types.h>
+#include <sched.h>
 #include <time.h>
-
-/* sched.h's scheduling parameters and policies, which pthread.h makes visible: the one thread runs
-   under SCHED_OTHER at priority 0, the only priority of that policy; SCHED_FIFO's and SCHED_RR's
-   priorities are 1 to 32. */
-#ifndef __YALIBC_STRUCT_SCHED_PARAM
-#define __YALIBC_STRUCT_SCHED_PARAM
-struct sched_param {
-    int sched_priority;
-};
-#endif
-
-#define SCHED_OTHER 0
-#define SCHED_FIFO 1
-#define SCHED_RR 2
 
 /* What pthread_barrier_wait answers the one thread of those it released. */
 #define PTHREAD_BARRIER_SERIAL_THREAD (-1)
@@ -174,7 +162,80 @@ int pthread_mutexattr_setprotocol(pthread_mutexattr_t *attr, int protocol);
 int pthread_mutexattr_getprioceiling(const pthread_mutexattr_t *restrict attr, int *restrict prioceiling);
 int pthread_mutexattr_setprioceiling(pthread_mutexattr_t *attr, int prioceiling);
 
-/* Condition variables, read-write locks, barriers, spin locks, the scheduling of a running thread,
-   pthread_atfork and pthread_getcpuclockid: their types, initializers and constants are above. */
+/* Condition variables. Only another thread could signal one: pthread_cond_wait answers EDEADLK
+   rather than wait for ever, and a timed wait runs to its time and answers ETIMEDOUT. */
+int pthread_cond_init(pthread_cond_t *restrict cond, const pthread_condattr_t *restrict attr);
+int pthread_cond_destroy(pthread_cond_t *cond);
+int pthread_cond_wait(pthread_cond_t *restrict cond, pthread_mutex_t *restrict mutex);
+int pthread_cond_timedwait(pthread_cond_t *restrict cond, pthread_mutex_t *restrict mutex,
+    const struct timespec *restrict abstime);
+int pthread_cond_clockwait(pthread_cond_t *restrict cond, pthread_mutex_t *restrict mutex, clockid_t clock_id,
+    const struct timespec *restrict abstime);
+int pthread_cond_signal(pthread_cond_t *cond);
+int pthread_cond_broadcast(pthread_cond_t *cond);
+
+/* Condition variable attributes. */
+int pthread_condattr_init(pthread_condattr_t *attr);
+int pthread_condattr_destroy(pthread_condattr_t *attr);
+int pthread_condattr_getclock(const pthread_condattr_t *restrict attr, clockid_t *restrict clock_id);
+int pthread_condattr_setclock(pthread_condattr_t *attr, clockid_t clock_id);
+int pthread_condattr_getpshared(const pthread_condattr_t *restrict attr, int *restrict pshared);
+int pthread_condattr_setpshared(pthread_condattr_t *attr, int pshared);
+
+/* Read-write locks. A lock that only the calling thread could release answers EDEADLK, and a timed
+   lock of one ETIMEDOUT at its time. */
+int pthread_rwlock_init(pthread_rwlock_t *restrict rwlock, const pthread_rwlockattr_t *restrict attr);
+int pthread_rwlock_destroy(pthread_rwlock_t *rwlock);
+int pthread_rwlock_rdlock(pthread_rwlock_t *rwlock);
+int pthread_rwlock_tryrdlock(pthread_rwlock_t *rwlock);
+int pthread_rwlock_timedrdlock(pthread_rwlock_t *restrict rwlock, const struct timespec *restrict abstime);
+int pthread_rwlock_clockrdlock(pthread_rwlock_t *restrict rwlock, clockid_t clock_id,
+    const struct timespec *restrict abstime);
+int pthread_rwlock_wrlock(pthread_rwlock_t *rwlock);
+int pthread_rwlock_trywrlock(pthread_rwlock_t *rwlock);
+int pthread_rwlock_timedwrlock(pthread_rwlock_t *restrict rwlock, const struct timespec *restrict abstime);
+int pthread_rwlock_clockwrlock(pthread_rwlock_t *restrict rwlock, clockid_t clock_id,
+    const struct timespec *restrict abstime);
+int pthread_rwlock_unlock(pthread_rwlock_t *rwlock);
+
+/* Read-write lock attributes. */
+int pthread_rwlockattr_init(pthread_rwlockattr_t *attr);
+int pthread_rwlockattr_destroy(pthread_rwlockattr_t *attr);
+int pthread_rwlockattr_getpshared(const pthread_rwlockattr_t *restrict attr, int *restrict pshared);
+int pthread_rwlockattr_setpshared(pthread_rwlockattr_t *attr, int pshared);
+
+/* Barriers. A barrier for one thread lets it through; one for more can never fill and answers
+   EDEADLK. */
+int pthread_barrier_init(pthread_barrier_t *restrict barrier, const pthread_barrierattr_t *restrict attr,
+    unsigned count);
+int pthread_barrier_destroy(pthread_barrier_t *barrier);
+int pthread_barrier_wait(pthread_barrier_t *barrier);
+
+/* Barrier attributes. */
+int pthread_barrierattr_init(pthread_barrierattr_t *attr);
+int pthread_barrierattr_destroy(pthread_barrierattr_t *attr);
+int pthread_barrierattr_getpshared(const pthread_barrierattr_t *restrict attr, int *restrict pshared);
+int pthread_barrierattr_setpshared(pthread_barrierattr_t *attr, int pshared);
+
+/* Spin locks. */
+int pthread_spin_init(pthread_spinlock_t *lock, int pshared);
+int pthread_spin_destroy(pthread_spinlock_t *lock);
+int pthread_spin_lock(pthread_spinlock_t *lock);
+int pthread_spin_trylock(pthread_spinlock_t *lock);
+int pthread_spin_unlock(pthread_spinlock_t *lock);
+
+/* The scheduling of a running thread: the one thread runs under SCHED_OTHER at priority 0 and
+   cannot be moved to another policy. */
+int pthread_getschedparam(pthread_t thread, int *restrict policy, struct sched_param *restrict param);
+int pthread_setschedparam(pthread_t thread, int policy, const struct sched_param *param);
+int pthread_setschedprio(pthread_t thread, int prio);
+
+/* The concurrency level, which earlier issues of POSIX have and POSIX.1-2024 does not. */
+int pthread_getconcurrency(void);
+int pthread_setconcurrency(int new_level);
+
+/* Fork handlers, and a thread's processor-time clock. */
+int pthread_atfork(void (*prepare)(void), void (*parent)(void), void (*child)(void));
+int pthread_getcpuclockid(pthread_t thread_id, clockid_t *clock_id);
 
 #endif
